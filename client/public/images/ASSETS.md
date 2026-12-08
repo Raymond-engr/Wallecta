@@ -37,3 +37,14 @@ Until these files exist the page still builds and runs; the images simply 404 (b
 | Sidebar logo, mark + wordmark (`18:560`) | SVG | 1x | `client/public/images/brand/wallecta-sidebar-logo.svg` |
 | Header avatar circle (`18:430`) | PNG | 3x | `client/public/images/app/avatar.png` |
 | `image 25`, shield (`18:665`) | PNG | 3x | `client/public/images/wallet/shield.png` |
+
+## Gift Cards page (frame `19:32`)
+
+All under `client/public/images/gift-cards/`, PNG.
+
+| Layer (node id) | Save as |
+|---|---|
+| `image 21` hero (`19:372`) | `hero.png` |
+| `image 28` shield (`19:251`) | `security.png` |
+| Amazon (`19:491`), Apple (`19:497`), Google Play (`19:502`), Steam (`19:507`), eBay (`19:512`), Walmart (`19:517`) | `brands/{amazon,apple,google-play,steam,ebay,walmart}.png` |
+| Flags US (`19:430`), UK (`19:435`), EU (`19:533`), CA (`19:436`), AU (`19:437`) | `flags/{us,uk,eu,ca,au}.png` |
