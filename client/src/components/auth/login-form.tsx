@@ -1,15 +1,18 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 import { z } from "zod";
+import { AuthHeader } from "@/components/auth/auth-header";
+import { OrDivider } from "@/components/auth/or-divider";
 import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { underlineLink } from "@/lib/styles";
 import { loginSchema } from "@/lib/validations/auth";
 import { getErrorMessage } from "@/services/api";
 import { login } from "@/services/auth";
@@ -18,18 +21,6 @@ type FieldName = "name" | "email" | "password" | "terms";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 const FIELD_ORDER: FieldName[] = ["name", "email", "password", "terms"];
-
-const linkClass =
-  "underline decoration-from-font [text-underline-position:from-font]";
-
-function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) return null;
-  return (
-    <p id={id} role="alert" className="mt-1.5 text-sm leading-4 text-destructive">
-      {message}
-    </p>
-  );
-}
 
 export function LoginForm() {
   const [values, setValues] = useState({ name: "", email: "", password: "" });
@@ -79,37 +70,13 @@ export function LoginForm() {
 
   return (
     <div className="w-full">
-      <header className="flex flex-col items-center">
-        <Link href="/" aria-label="Wallecta home">
-          <Image
-            src="/images/brand/wallecta-logo.svg"
-            alt="Wallecta"
-            width={121}
-            height={42}
-            preload
-          />
-        </Link>
-        <h1 className="mt-16 text-center text-[28px]/9 font-semibold text-foreground sm:text-4xl/9">
-          Login to Your Account
-        </h1>
-      </header>
+      <AuthHeader title="Login to Your Account" />
 
       <div className="mt-[25px]">
         <SocialAuthButtons />
       </div>
 
-      {/* Figma: 1px rules either side of "or", 7px gaps, starts 4px in from the form edge. */}
-      <div
-        role="separator"
-        aria-label="or"
-        className="mt-[33px] flex items-center gap-[7px] sm:ml-1"
-      >
-        <span aria-hidden="true" className="h-px flex-1 bg-line" />
-        <span aria-hidden="true" className="text-base text-ink-muted">
-          or
-        </span>
-        <span aria-hidden="true" className="h-px flex-1 bg-line" />
-      </div>
+      <OrDivider className="mt-[33px]" />
 
       <form onSubmit={handleSubmit} noValidate className="mt-10">
         <div className="flex flex-col gap-6">
@@ -190,7 +157,7 @@ export function LoginForm() {
                 I agree to
               </Label>{" "}
               {/* TODO: point at the real Terms & Privacy route. */}
-              <Link href="/terms" className={linkClass}>
+              <Link href="/terms" className={underlineLink}>
                 Terms &amp; Privacy.
               </Link>
             </p>
@@ -206,7 +173,7 @@ export function LoginForm() {
       <p className="mt-[22px] text-base leading-4 text-foreground">
         Don’t Have an account?{" "}
         {/* TODO: /signup page arrives with its own Figma frame. */}
-        <Link href="/signup" className={`${linkClass} text-brand`}>
+        <Link href="/signup" className={`${underlineLink} text-brand`}>
           Sign up
         </Link>
       </p>
