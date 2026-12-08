@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { LoginArt } from "@/components/auth/login-art";
 import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = {
@@ -7,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  return <LoginForm />;
+  return (
+    <AuthShell art={<LoginArt />}>
+      <LoginForm />
+    </AuthShell>
+  );
 }
