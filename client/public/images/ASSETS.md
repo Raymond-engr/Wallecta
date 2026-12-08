@@ -75,3 +75,16 @@ All under `client/public/images/gift-cards/`, PNG.
 | `image 28` shield (`19:251`) | `security.png` |
 | Amazon (`19:491`), Apple (`19:497`), Google Play (`19:502`), Steam (`19:507`), eBay (`19:512`), Walmart (`19:517`) | `brands/{amazon,apple,google-play,steam,ebay,walmart}.png` |
 | Flags US (`19:430`), UK (`19:435`), EU (`19:533`), CA (`19:436`), AU (`19:437`) | `flags/{us,uk,eu,ca,au}.png` |
+
+## Dashboard page (frame `18:17`, file `QOO2CoD2JYMiHX3jEChfoX`)
+
+Sidebar logo and avatar already exist from the wallet page. New files, all under `client/public/images/dashboard/`:
+
+| Layer (node id) | Format | Scale | Save as |
+|---|---|---|---|
+| `Wallecta phone 1` (`18:342`) | PNG | 2x | `hero-phone.png` |
+| `image 24`, shield (`18:303`) | PNG | 3x | `kyc-shield.png` |
+| `Spotify` (`18:287`) | PNG | 3x | `brands/spotify.png` |
+| `Bitcoin` (`18:288`) | PNG | 3x | `brands/bitcoin.png` |
+| `ant-design:amazon-circle-filled` (`18:293`) | SVG | 1x | `brands/amazon.svg` |
+| `Frame 427318377`, wallet chart (`18:306`) | SVG | 1x | `overview-chart.svg` |

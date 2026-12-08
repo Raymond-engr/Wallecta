@@ -74,3 +74,10 @@
   --color-lavender: #b9b9f8;
   --radius-card: 16px;
 }
+
+/* Dashboard additions (Figma "Dashboard", node 18:17) */
+@theme inline {
+  --color-ink-strong: #141b34; /* amounts on cards */
+  --color-danger-strong: #bd2915; /* Figma "icon-danger-pressed" */
+  --color-gain: #2bff00; /* % change on the blue balance card */
+}
