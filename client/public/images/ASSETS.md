@@ -1,6 +1,8 @@
-# Assets to export from Figma (Login Page)
+# Assets to export from Figma
 
-Figma file: **Wallecta** (`XU5gND1ZNmAXnyBAGucPpp`), frame **Login Page** (`286:8836`).
+Figma file: **Wallecta** (`XU5gND1ZNmAXnyBAGucPpp`).
+
+## Login Page (`286:8836`)
 
 In Figma: select the layer (Cmd/Ctrl+F, paste the node id, or click it in the Layers panel)
 → right sidebar **Export** → `+` → pick the format/scale below → **Export**.
@@ -29,6 +31,31 @@ The pattern is ~150 vector layers rotated 45 degrees, so it is exported as one i
 4. Delete the duplicate from the Figma file.
 
 Until these files exist the page still builds and runs; the images simply 404 (broken/blank spots).
+
+## Signup page (`297:10060`)
+
+Reuses login's `wallecta-logo.svg`, `google.png`, `apple.png` and `pattern-bg.png`. New files:
+
+| # | What                                   | Format | Scale | Save as                                  | Displays at |
+|---|----------------------------------------|--------|-------|------------------------------------------|-------------|
+| 8 | Facebook icon in the signup social row | PNG    | 3x    | `client/public/images/icons/facebook.png` | about 28 x 28 |
+| 9 | X (Twitter) icon in the signup social row | PNG | 3x    | `client/public/images/icons/x.png`        | about 24 x 24 |
+| 10 | Signup panel artwork (see below)      | PNG    | 2x    | `client/public/images/auth/signup-art.png` | fills panel |
+
+Node ids for these were not read (the Figma MCP quota ran out), so find the layers by name inside frame `297:10060`
+(open the social-button frames for #8 and #9).
+
+### #10 Signup panel artwork
+
+One transparent PNG with the coin, cube, card, shield and second coin in place:
+
+1. In Figma, duplicate the blue panel of the signup frame (the rounded rectangle on the right).
+2. In the **duplicate**, delete the repeating-W pattern layers (the rotated frames) and turn the blue fill **off** so the background is transparent.
+   Keep the big coin, the blue cube, the metal card, the shield and the bottom-right coin.
+3. Select the duplicate (must stay 686 x 976), Export PNG at 2x (about 1372 x 1952), save as `signup-art.png`.
+4. Delete the duplicate from the Figma file.
+
+The blue fill and pattern come from the shared `pattern-bg.png` underneath, so they must not be baked into this file.
 
 ## Wallet page (frame `18:419`, file `QOO2CoD2JYMiHX3jEChfoX`)
 

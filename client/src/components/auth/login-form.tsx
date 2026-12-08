@@ -73,7 +73,7 @@ export function LoginForm() {
       <AuthHeader title="Login to Your Account" />
 
       <div className="mt-[25px]">
-        <SocialAuthButtons />
+        <SocialAuthButtons mode="login" />
       </div>
 
       <OrDivider className="mt-[33px]" />

@@ -16,6 +16,7 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-line: var(--line);
   --color-ink-muted: var(--ink-muted);
+  --color-ink-soft: var(--ink-soft);
   --color-ink-faint: var(--ink-faint);
   --color-destructive: var(--destructive);
   --color-ring: var(--ring);
@@ -34,6 +35,7 @@
   --brand-foreground: #ffffff;
   --line: rgba(0, 0, 0, 0.2); /* borders, dividers, checkbox outline */
   --ink-muted: rgba(0, 0, 0, 0.6); /* labels, "or" */
+  --ink-soft: rgba(0, 0, 0, 0.4); /* password eye icon; estimated from the signup screenshot, confirm in Figma */
   --ink-faint: rgba(0, 0, 0, 0.2); /* placeholders */
   --destructive: #d92d20; /* not in Figma: error state, confirm with design */
   --ring: var(--brand);

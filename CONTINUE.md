@@ -72,7 +72,7 @@ Steps that worked (Figma MCP):
 
 1. `create_session` (fileKey + short description), load the `figma-design-to-code` skill, then `get_design_context` on the node.
 2. **Big frames return only sparse metadata.** Then: call `get_screenshot` for the visual target, and call `get_design_context` (with `excludeScreenshot: true`) on each child node id from the metadata, one component at a time. Use `skillNames: "resource:figma-design-to-code"`.
-3. If a call is rate-limited, run `whoami` (the tool docs ask for it), then retry.
+3. If a call is rate-limited, run `whoami` (the tool docs ask for it), then retry. If the error says the **Starter plan tool call limit** was reached, that is a usage quota: stop, tell the owner, and do not guess the missing design values. Budget calls: one `get_screenshot` + one `get_design_context` per child component adds up quickly on big frames.
 4. Read-only details that `get_design_context` omits (fills/radius/rotation of a huge container) can be fetched with `use_figma` (load the `figma-use` skill first; keep it read-only).
 5. **The sandbox cannot download Figma asset URLs** (host blocked). Do not use the temporary `figma.com/api/mcp/asset/...` URLs in code. Instead: reference a local path under `client/public/images/...` and give the owner a table (layer, node id, format, scale, save-as path), exactly like `client/public/images/ASSETS.md`. Add new rows to that file.
 6. Decorative patterns made of hundreds of vector layers: ask for a single exported image instead of rebuilding them.
@@ -84,12 +84,36 @@ Steps that worked (Figma MCP):
 - Project scaffold (`client/`, empty `server/`), tokens, Sora font, root layout + Toaster.
 - `/` redirects to `/login`.
 - **Login page** (`/login`, Figma node `286:8836`):
-  - `src/app/(auth)/layout.tsx` -> `AuthShell` (reusable two-column auth layout: form left, brand panel right on `lg+`, panel hidden below `lg`).
-  - `src/components/auth/auth-shell.tsx`, `auth-showcase.tsx` (brand panel; artwork positioned in `cqw` units so it scales with the panel), `login-form.tsx`, `social-auth-buttons.tsx`.
-  - `src/components/ui/{button,input,label,checkbox}.tsx`.
+  - `src/app/(auth)/login/page.tsx` composes `<AuthShell art={<LoginArt />}>` (two-column auth layout: form left, brand panel right on `lg+`, panel hidden below `lg`). Each auth page supplies its own `art`; there is no shared `(auth)/layout.tsx`.
+  - `src/components/auth/`: `auth-shell.tsx`, `auth-showcase.tsx` (panel frame + shared pattern; exports `cq()` to position artwork in `cqw` units so it scales with the panel), `login-art.tsx`, `login-form.tsx`, `social-auth-buttons.tsx` (`mode="login" | "signup"`), plus shared `auth-header.tsx` and `or-divider.tsx`.
+  - `src/components/ui/{button,input,label,checkbox,field-error,password-input}.tsx`; `src/lib/styles.ts` (`underlineLink`).
   - `src/lib/validations/auth.ts` (zod), `src/services/{api,auth}.ts`.
   - Responsive: social buttons stack under `sm`; H1 shrinks to 28px on phones.
+- **Signup page** (`/signup`, Figma node `297:10060`): `signup-form.tsx`, `signup-art.tsx`, `PasswordInput` (eye toggle), `signupSchema` (name, email, password >= 8, confirm must match), `signup()` service posting to `/auth/register`. Four icon-only social buttons (Google, Apple, Facebook, X). No terms checkbox (not in the design).
   - Accessible: labels bound to inputs, `aria-invalid`/`aria-describedby` + `role="alert"` errors, first invalid field is focused, visible focus ring, decorative panel is `aria-hidden`.
+
+### Signup values that are ESTIMATED (Figma MCP quota ran out before `get_design_context` could be read)
+
+Everything not listed here reuses the verified login values. These were measured from a screenshot, so check them against Figma:
+
+- Social row top margin (`mt-8`) and divider margin (`mt-[26px]`).
+- Confirm Password sits ~16px under Password (`-mt-2`), vs 24px between the other fields.
+- Signup button top margin (`mt-[35px]`).
+- Social icon-button width (84px) and icon sizes (Facebook 28, others 24).
+- Eye icon: lucide `Eye`/`EyeOff`, 24px, 1.5 stroke, 18px from the right edge, black @ 40% (`ink-soft` token).
+- Copy: placeholder `min of 8 character req.`, link text `Login here.`, `Already have account?` are taken from the screenshot.
+
+### Landing page: NOT BUILT YET (needs Figma MCP quota)
+
+Frames: **light `286:7150`**, **dark `286:7649`** (both 1440 x 1024). Only the light one was seen (screenshot). Build both with a theme system (class-based dark mode, toggle in the navbar; add `@custom-variant dark (&:is(.dark *));` to `globals.css` and dark values for each token on `.dark`). Read the real values with `get_design_context` on the child nodes; do not trust this summary for sizes or colors.
+
+What the light frame contains:
+- Floating pill navbar: Wallecta logo; links Home (active, filled brand pill), Products (with chevron), How it works, About; sun/moon theme toggle; outlined "Log in"; filled "Get Started".
+- Hero left: eyebrow `THE ALL-IN-ONE DIGITAL VALUE PLATFORM` (brand color, uppercase); H1 `Your Digital Value, Simplified.` (very large Sora SemiBold, "Simplified." in brand blue); sub-copy `Trade gift cards, buy and sell crypto, and purchase airtime and data from one simple platform.`; buttons `Get Started` (filled, soft shadow) and `Explore Services` (outlined).
+- Four feature badges (brand-blue circles with icons): Fast Transactions, Competitive Rates, Bank Level Security, 24/7 Support.
+- Hero right: phone mockup (the same asset as the login phone is probably reusable) with 3 floating 3D coins (BNB-style, Solana-style, Bitcoin).
+- Background: very pale lavender page color with large soft lavender blurred blobs top-right and bottom-left.
+- Likely needs new assets: hero phone/coins (maybe reuse `auth/phone.png`), feature icons (SVG), theme-toggle icons (lucide `Sun`/`Moon` may do).
 
 ### Not done / open questions
 - **Assets are not in the repo yet.** The owner exports them from Figma per `client/public/images/ASSETS.md`.
@@ -98,13 +122,13 @@ Steps that worked (Figma MCP):
 - Divider lines ("or") are CSS 1px rules in `line` color, not the exported SVG stroke.
 - Footer copy fixed from the design's `2026 Wallecta , All Rights Reserved.` to `{current year} Wallecta, All Rights Reserved.` (removed stray space; year is dynamic).
 - Social buttons only show a "coming soon" toast. The login service posts to `/auth/login` on a server that does not exist yet (the call will fail with a friendly toast).
-- Links to pages that do not exist yet: `/forgot-password`, `/signup`, `/terms`. Post-login redirect (`/dashboard`) is a TODO comment in `login-form.tsx`.
+- Links to pages that do not exist yet: `/forgot-password`, `/terms`. Post-login redirect (`/dashboard`) is a TODO comment in `login-form.tsx`.
 - Social button content is centered; Figma has it a few px off-center (Google 4px, Apple 6px). Intentional simplification.
 - Left form column is offset with `xl:pl-[102px]` so the form sits at x=170 at 1440px wide, matching the design.
 
 ## 7. Rules for the next pages
 
-- Auth-style pages (signup, forgot/reset password, OTP): put them in `src/app/(auth)/<route>/page.tsx` so they reuse `AuthShell`. Reuse `Button`, `Input`, `Label`, `Checkbox`; add new primitives to `components/ui` only when a page needs them.
+- Auth-style pages (forgot/reset password, OTP): put them in `src/app/(auth)/<route>/page.tsx` and compose `<AuthShell art={...}>` with `AuthHeader`, `OrDivider`, `FieldError`, `PasswordInput`. Put page-specific artwork in its own `*-art.tsx`. Reuse `Button`, `Input`, `Label`, `Checkbox`; add new primitives to `components/ui` only when a page needs them.
 - App pages after login (dashboard etc.): new route group, e.g. `(app)`, with its own layout.
 - Keep text real (from the design), semantic HTML (`main`, `header`, `nav`, `section`, `h1` once per page), and responsive down to 360px.
 - Do not add libraries without a reason; prefer what is already installed.

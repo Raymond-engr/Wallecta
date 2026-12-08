@@ -1,0 +1,177 @@
+"use client";
+
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import Link from "next/link";
+import { toast } from "sonner";
+import { z } from "zod";
+import { AuthHeader } from "@/components/auth/auth-header";
+import { OrDivider } from "@/components/auth/or-divider";
+import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
+import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field-error";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
+import { underlineLink } from "@/lib/styles";
+import { signupSchema } from "@/lib/validations/auth";
+import { getErrorMessage } from "@/services/api";
+import { signup } from "@/services/auth";
+
+type FieldName = "name" | "email" | "password" | "confirmPassword";
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const FIELD_ORDER: FieldName[] = ["name", "email", "password", "confirmPassword"];
+
+export function SignupForm() {
+  const [values, setValues] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    const { name, value } = event.target;
+    setValues((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) =>
+      prev[name as FieldName] ? { ...prev, [name]: undefined } : prev,
+    );
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const result = signupSchema.safeParse(values);
+    if (!result.success) {
+      const { fieldErrors } = z.flattenError(result.error);
+      setErrors({
+        name: fieldErrors.name?.[0],
+        email: fieldErrors.email?.[0],
+        password: fieldErrors.password?.[0],
+        confirmPassword: fieldErrors.confirmPassword?.[0],
+      });
+      const firstInvalid = FIELD_ORDER.find((field) => fieldErrors[field]?.length);
+      if (firstInvalid) document.getElementById(firstInvalid)?.focus();
+      return;
+    }
+
+    setErrors({});
+    setSubmitting(true);
+    try {
+      const { name, email, password } = result.data;
+      await signup({ name, email, password });
+      toast.success("Account created. You can log in now.");
+      // TODO: route to email verification / login once those frames exist.
+    } catch (error) {
+      toast.error(
+        getErrorMessage(error, "We couldn’t create your account. Please try again."),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="w-full">
+      <AuthHeader title="Create an Account" />
+
+      {/* Spacing around the social row and divider is estimated from the screenshot. */}
+      <div className="mt-8">
+        <SocialAuthButtons mode="signup" />
+      </div>
+
+      <OrDivider className="mt-[26px]" />
+
+      <form onSubmit={handleSubmit} noValidate className="mt-10">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-0.5">
+            <Label htmlFor="name">Name</Label>
+            <Input
+              id="name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              placeholder="Vivian Verem"
+              value={values.name}
+              onChange={handleChange}
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? "name-error" : undefined}
+            />
+            <FieldError id="name-error" message={errors.name} />
+          </div>
+
+          <div className="flex flex-col gap-0.5">
+            <Label htmlFor="email">Email Address</Label>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="example@gmail.com"
+              value={values.email}
+              onChange={handleChange}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? "email-error" : undefined}
+            />
+            <FieldError id="email-error" message={errors.email} />
+          </div>
+
+          <div className="flex flex-col gap-0.5">
+            <Label htmlFor="password">Password</Label>
+            <PasswordInput
+              id="password"
+              name="password"
+              autoComplete="new-password"
+              placeholder="min of 8 character req."
+              value={values.password}
+              onChange={handleChange}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "password-error" : undefined}
+            />
+            <FieldError id="password-error" message={errors.password} />
+          </div>
+
+          {/* Figma sits Confirm Password closer to Password (~16px, estimated) than the 24px between other fields. */}
+          <div className="-mt-2 flex flex-col gap-0.5">
+            <Label htmlFor="confirmPassword">Confirm Password</Label>
+            <PasswordInput
+              id="confirmPassword"
+              name="confirmPassword"
+              autoComplete="new-password"
+              placeholder="min of 8 character req."
+              value={values.confirmPassword}
+              onChange={handleChange}
+              aria-invalid={Boolean(errors.confirmPassword)}
+              aria-describedby={
+                errors.confirmPassword ? "confirmPassword-error" : undefined
+              }
+            />
+            <FieldError
+              id="confirmPassword-error"
+              message={errors.confirmPassword}
+            />
+          </div>
+        </div>
+
+        <Button
+          type="submit"
+          className="mt-[35px] w-full"
+          disabled={submitting}
+          aria-busy={submitting}
+        >
+          {submitting ? "Creating account…" : "Signup"}
+        </Button>
+      </form>
+
+      <p className="mt-[22px] text-base leading-4 text-foreground">
+        Already have account?{" "}
+        <Link href="/login" className={`${underlineLink} text-brand`}>
+          Login here.
+        </Link>
+      </p>
+    </div>
+  );
+}
