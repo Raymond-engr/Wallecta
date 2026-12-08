@@ -29,3 +29,11 @@ The pattern is ~150 vector layers rotated 45 degrees, so it is exported as one i
 4. Delete the duplicate from the Figma file.
 
 Until these files exist the page still builds and runs; the images simply 404 (broken/blank spots).
+
+## Wallet page (frame `18:419`, file `QOO2CoD2JYMiHX3jEChfoX`)
+
+| Layer (node id) | Format | Scale | Save as |
+|---|---|---|---|
+| Sidebar logo, mark + wordmark (`18:560`) | SVG | 1x | `client/public/images/brand/wallecta-sidebar-logo.svg` |
+| Header avatar circle (`18:430`) | PNG | 3x | `client/public/images/app/avatar.png` |
+| `image 25`, shield (`18:665`) | PNG | 3x | `client/public/images/wallet/shield.png` |

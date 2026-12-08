@@ -57,3 +57,18 @@
     outline-offset: 2px;
   }
 }
+
+/* App pages (Figma "Wallet", node 18:419) */
+@theme inline {
+  --font-menu: var(--font-manrope), ui-sans-serif, sans-serif;
+  --font-amount: var(--font-space-grotesk), ui-sans-serif, sans-serif;
+  --color-navy: #06064a;
+  --color-surface: #f7f8ff;
+  --color-canvas: #fafbff;
+  --color-success: #14ae5c;
+  --color-danger: #f24822;
+  --color-warning: #e78805;
+  --color-pending: #ffaf4a;
+  --color-lavender: #b9b9f8;
+  --radius-card: 16px;
+}
