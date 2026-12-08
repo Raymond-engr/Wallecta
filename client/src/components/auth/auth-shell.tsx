@@ -1,0 +1,26 @@
+import { AuthShowcase } from "@/components/auth/auth-showcase";
+
+/**
+ * Two-column auth layout shared by login, signup, forgot-password, etc.
+ * Left: the page's form. Right (lg+): the Wallecta brand panel.
+ * Figma frame: 1440x1024 with a 24px gutter around the panel.
+ */
+export function AuthShell({ children }: { children: React.ReactNode }) {
+  const year = new Date().getFullYear();
+
+  return (
+    <div className="min-h-dvh lg:flex lg:pr-6">
+      <div className="flex min-h-dvh flex-1 flex-col items-center px-6 pt-10 pb-6 sm:px-10 lg:pt-[111px] xl:pl-[102px]">
+        <main id="main" className="w-full max-w-[492px]">
+          {children}
+        </main>
+        <footer className="mt-auto pt-[72px]">
+          <p className="text-center text-[13px]/[13px] font-extralight text-foreground">
+            {year} Wallecta, All Rights Reserved.
+          </p>
+        </footer>
+      </div>
+      <AuthShowcase />
+    </div>
+  );
+}
