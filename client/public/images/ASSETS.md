@@ -166,3 +166,20 @@ All under `client/public/images/landing/how-it-works/`, SVG, 1x. The gift-card a
 | `gift-card-02` (`53:5227`, card-type field, dark frame) | `gift-card-dark.svg` | 24 x 24 |
 
 Reused, nothing to export: `image 21` / `image 22` (`53:5318` light, `53:5238` dark) is the same artwork as the Gift Cards hero, so the card uses `gift-cards/hero.png`.
+
+### "Trusted by millions" figures and testimonials (frames `54:5326` dark and `54:5413` light, same file)
+
+Run `./fetch-testimonials-assets.sh` from the repo root (links expire 7 days after 2026-12-09), or export by hand.
+All under `client/public/images/landing/testimonials/`. The avatars and the star are the same in both frames.
+
+| Layer (node id, dark frame) | Format | Scale | Save as | Drawn at |
+|---|---|---|---|---|
+| `Ellipse 28`, Albert N.'s photo (`54:5368`) | PNG | original image | `albert.png` | 64 x 64, round |
+| `Ellipse 28`, Cosmos A.'s photo (`54:5380`) | PNG | original image | `cosmos.png` | 64 x 64, round |
+| `Ellipse 28`, Rita O.'s photo (`54:5392`) | PNG | original image | `rita.png` | 64 x 64, round |
+| `Star` (`54:5372`, same image in every star) | PNG | original image | `star.png` | 24 x 24 |
+| `globe-02` (`54:5351`) | SVG | 1x | `icons/globe.svg` | 24 x 24 |
+| `chat` (`54:5361`) | SVG | 1x | `icons/chat.svg` | 24 x 24 |
+
+Reused, nothing to export: `user-02` (`54:5335`) is `landing/how-it-works/user.svg` and `arrow-data-transfer-horizontal`
+(`54:5343`) is `landing/how-it-works/transfer.svg`. The glows are CSS circles; the "Line 18" dash and the arrows are CSS and lucide.

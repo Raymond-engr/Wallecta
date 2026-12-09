@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Lines } from "@/components/landing/lines";
 import { cn } from "@/lib/utils";
 
 /** Figma 53:5170, 53:5179, 53:5188 (dark 53:5250, 53:5259, 53:5268 in the light frame). */
@@ -26,17 +27,6 @@ const steps = [
     className: "md:border-l md:pl-6 xl:pl-[22px]",
   },
 ] as const;
-
-/** Figma's line breaks only fit at the full 1440px layout; below that the text wraps naturally. */
-function Lines({ lines }: { lines: readonly string[] }) {
-  return lines.map((line, index) => (
-    <span key={line}>
-      {index > 0 && <br className="max-[1439px]:hidden" />}
-      {index > 0 && " "}
-      {line}
-    </span>
-  ));
-}
 
 /**
  * Three steps on a horizontal timeline (Figma 53:5170 to 53:5202, 1200px wide, 170px tall).
