@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { card } from "@/components/wallet/sections";
+import { card } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 const regions = ["US", "UK", "EU", "CA", "AU"];

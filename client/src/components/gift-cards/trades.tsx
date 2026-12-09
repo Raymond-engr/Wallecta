@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, EllipsisVertical } from "lucide-react";
-import { card } from "@/components/wallet/sections";
-import { cn } from "@/lib/utils";
+import { StatusBadge, type Status } from "@/components/app/status-badge";
+import { card } from "@/lib/styles";
 import { brands } from "./data";
 
-const trades = [
+const trades: [string, string, string, string, string, string, Status][] = [
   ["Aug 28, 2026", "10:24 AM", "Amazon", "$100", "₦1500.00", "₦150,000.00", "Completed"],
   ["Aug 27, 2026", "02:33 PM", "Apple", "$50", "₦1480.00", "₦74,000.00", "Processing"],
   ["Aug 26, 2026", "11:05 AM", "Google Play", "$25", "₦1460.00", "₦36,500.00", "Completed"],
@@ -40,7 +40,7 @@ export function Trades() {
                 <td className="px-2 font-amount text-[9px] font-bold">{rate}</td>
                 <td className="px-2 font-amount text-[9px] font-bold">{receive}</td>
                 <td className="px-2">
-                  <span className={cn("rounded-full px-1.5 py-0.5 text-[8px]", status === "Completed" ? "bg-success/20 text-success" : "bg-pending/20 text-pending")}>{status}</span>
+                  <StatusBadge status={status} />
                 </td>
                 <td className="px-2">
                   <button type="button" className="rounded-full bg-brand/20 px-2 text-[8px] text-brand">View</button>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ArrowRight, BookOpen, Check, MessageCircleMore, ShieldCheck, Star, Zap } from "lucide-react";
-import { card } from "@/components/wallet/sections";
+import { card } from "@/lib/styles";
 
 const reasons = [
   { title: "Best Rates", text: "Get competitive rates for all major brands", icon: Star },

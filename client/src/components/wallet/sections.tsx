@@ -3,8 +3,10 @@ import {
   ArrowRight, ArrowUp, Check, ChevronDown, ChevronRight, Download, EllipsisVertical,
   History, Landmark, Plus, Upload,
 } from "lucide-react";
+import { card } from "@/lib/styles";
 
-export const card = "rounded-card border border-navy/[0.03] bg-canvas shadow-[10px_10px_5px_0_rgba(0,0,0,0.02)]";
+// Re-exported for older imports; new code imports `card` from "@/lib/styles".
+export { card };
 
 export function Intro() {
   return (

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ArrowRight, ArrowUp, BriefcaseBusiness, Ellipsis, Gift, TrendingUp } from "lucide-react";
-import { card } from "@/components/wallet/sections";
+import { card } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { brands } from "./data";
 
