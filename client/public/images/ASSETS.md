@@ -4,6 +4,10 @@ Figma file: **Wallecta** (`XU5gND1ZNmAXnyBAGucPpp`).
 
 ## Login Page (`286:8836`)
 
+> **Shortcut:** `./fetch-landing-assets.sh` (repo root) downloads rows 1, 4, 5 and 6 from the landing frames,
+> which use the same artwork (same layer names and sizes), and derives row 1 from the dark logo.
+> Rows 2, 3, 7 and the signup rows 8 to 10 still need a manual export; they live in the Wallecta file.
+
 In Figma: select the layer (Cmd/Ctrl+F, paste the node id, or click it in the Layers panel)
 → right sidebar **Export** → `+` → pick the format/scale below → **Export**.
 Then rename the file and drop it at the path shown. Names and paths must match exactly;
@@ -104,3 +108,29 @@ All under `client/public/images/crypto/`.
 | Portfolio wave (`36:213`) | SVG | 1x | `portfolio-wave.svg` |
 
 The shield reuses `gift-cards/security.png`.
+
+## Landing page (frames `18:892` light and `18:956` dark, file `QOO2CoD2JYMiHX3jEChfoX`)
+
+Run `./fetch-landing-assets.sh` from the repo root (links expire 7 days after 2026-12-09), or export by hand:
+
+| Layer (node id) | Format | Scale | Save as |
+|---|---|---|---|
+| Logo, `Group 7` (`18:908`, light frame) | SVG | 1x | `brand/wallecta-logo-nav.svg` |
+| Logo, `Group 7` (`18:971`, dark frame, white) | SVG | 1x | `brand/wallecta-logo-nav-dark.svg` |
+| `flash` (`18:935`) | SVG | 1x | `landing/icons/flash.svg` |
+| `trophy` (`18:938`) | SVG | 1x | `landing/icons/trophy.svg` |
+| `security-validation` (`18:945`) | SVG | 1x | `landing/icons/security-validation.svg` |
+| `headset` (`18:950`) | SVG | 1x | `landing/icons/headset.svg` |
+| `image 19`, bitcoin coin (`18:922`) | PNG | 2x | `landing/coin-bitcoin.png` |
+
+Shared with the login panel (same files, so they are not duplicated):
+
+| Layer (node id) | Format | Scale | Save as |
+|---|---|---|---|
+| `Wallecta phone 1` (`18:921`) | PNG | original image (4000 x 3000) | `auth/phone.png` |
+| `Gemini_Generated_Image...` (`18:919`) | PNG | original image | `auth/coin-left.png` |
+| `image 20` (`18:918`) | PNG | original image | `auth/coin-right.png` |
+
+The phone sticks out of the frame, so use the layer's original image, not a clipped export of the node.
+The glows behind the hero are CSS circles, so there are no files for them. The right coin is the same image in
+light and dark; the dark tint comes from the glow above it.

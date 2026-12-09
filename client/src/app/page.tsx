@@ -1,6 +1,18 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { Hero } from "@/components/landing/hero";
+import { LandingShell } from "@/components/landing/landing-shell";
+import { SiteNav } from "@/components/landing/site-nav";
 
-// TODO: replace with the real landing page when its Figma frame arrives.
+export const metadata: Metadata = {
+  title: { absolute: "Wallecta | Your digital value, simplified" },
+};
+
+/** Figma 18:892 (light) and 18:956 (dark). Theme comes from the `dark` class on <html>. */
 export default function HomePage() {
-  redirect("/login");
+  return (
+    <LandingShell>
+      <SiteNav />
+      <Hero />
+    </LandingShell>
+  );
 }

@@ -26,7 +26,7 @@ Per-page status of the app pages is in `docs/handoff/`.
 | HTTP | axios (`src/services/api.ts`) | base URL from `NEXT_PUBLIC_API_URL` |
 | Toasts | sonner (`<Toaster />` in root layout) | |
 | Icons | lucide-react | |
-| Font | **Sora** via `next/font/google` (`--font-sora`), weights 200/400/600 | |
+| Font | **Sora** via `next/font/google` (`--font-sora`), weights 200/400/600/700 | |
 
 Revisit the two pinned versions when Next ships TS 7 / ESLint 10 support.
 
@@ -84,7 +84,7 @@ Steps that worked (Figma MCP):
 
 ### Done
 - Project scaffold (`client/`, empty `server/`), tokens, Sora font, root layout + Toaster.
-- `/` redirects to `/login`.
+- `/` is the landing page (hero, light and dark). See `docs/handoff/landing-page.md`.
 - **Login page** (`/login`, Figma node `286:8836`):
   - `src/app/(auth)/login/page.tsx` composes `<AuthShell art={<LoginArt />}>` (two-column auth layout: form left, brand panel right on `lg+`, panel hidden below `lg`). Each auth page supplies its own `art`; there is no shared `(auth)/layout.tsx`.
   - `src/components/auth/`: `auth-shell.tsx`, `auth-showcase.tsx` (panel frame + shared pattern; exports `cq()` to position artwork in `cqw` units so it scales with the panel), `login-art.tsx`, `login-form.tsx`, `social-auth-buttons.tsx` (`mode="login" | "signup"`), plus shared `auth-header.tsx` and `or-divider.tsx`.
@@ -105,20 +105,17 @@ Everything not listed here reuses the verified login values. These were measured
 - Eye icon: lucide `Eye`/`EyeOff`, 24px, 1.5 stroke, 18px from the right edge, black @ 40% (`ink-soft` token).
 - Copy: placeholder `min of 8 character req.`, link text `Login here.`, `Already have account?` are taken from the screenshot.
 
-### Landing page: NOT BUILT YET (needs Figma MCP quota)
+### Landing page and theme (`/`, Figma `18:892` light / `18:956` dark)
 
-Frames: **light `286:7150`**, **dark `286:7649`** (both 1440 x 1024). Only the light one was seen (screenshot). Build both with a theme system (class-based dark mode, toggle in the navbar; add `@custom-variant dark (&:is(.dark *));` to `globals.css` and dark values for each token on `.dark`). Read the real values with `get_design_context` on the child nodes; do not trust this summary for sizes or colors.
-
-What the light frame contains:
-- Floating pill navbar: Wallecta logo; links Home (active, filled brand pill), Products (with chevron), How it works, About; sun/moon theme toggle; outlined "Log in"; filled "Get Started".
-- Hero left: eyebrow `THE ALL-IN-ONE DIGITAL VALUE PLATFORM` (brand color, uppercase); H1 `Your Digital Value, Simplified.` (very large Sora SemiBold, "Simplified." in brand blue); sub-copy `Trade gift cards, buy and sell crypto, and purchase airtime and data from one simple platform.`; buttons `Get Started` (filled, soft shadow) and `Explore Services` (outlined).
-- Four feature badges (brand-blue circles with icons): Fast Transactions, Competitive Rates, Bank Level Security, 24/7 Support.
-- Hero right: phone mockup (the same asset as the login phone is probably reusable) with 3 floating 3D coins (BNB-style, Solana-style, Bitcoin).
-- Background: very pale lavender page color with large soft lavender blurred blobs top-right and bottom-left.
-- Likely needs new assets: hero phone/coins (maybe reuse `auth/phone.png`), feature icons (SVG), theme-toggle icons (lucide `Sun`/`Moon` may do).
+- Components in `src/components/landing/` (`landing-shell`, `site-nav`, `hero`, `hero-art`, `hero-features`, `glow`, `landing-glows`); page is `src/app/page.tsx`.
+- Dark mode is class-based: `<html class="dark">`, set by an inline script in `<head>` (saved choice in `localStorage["wallecta-theme"]`, else the OS preference) and by `ThemeToggle`. Hook: `src/lib/theme.ts`.
+- **Only the landing tokens change in dark** (`page`, `nav-surface`, `feature`, `heading`, `eyebrow`, `cta`, `nav-cta`, `outline-*`). Auth and app pages have no dark frames and stay light even when `.dark` is set. When a dark frame arrives for a page, add its dark values to `.dark` in `globals.css`.
+- The navbar pill token is `nav-surface` (not `surface`, which the app pages already use).
+- Glows are CSS circles (Figma layer blur 200/800 = CSS `blur(100px)` / `blur(400px)`); the phone and coins are the same files the login panel uses.
+- Status, open questions and differences from Figma: `docs/handoff/landing-page.md`.
 
 ### Not done / open questions
-- **Assets are not in the repo yet.** The owner exports them from Figma per `client/public/images/ASSETS.md`.
+- **Assets:** run the `fetch-*-assets.sh` scripts at the repo root while their links are valid; the rest are exported by hand per `client/public/images/ASSETS.md`. Login/signup rows that no script covers: Google, Apple, Facebook and X icons, `pattern-bg.png`, `signup-art.png`.
 - Figma shows a **Name** field on a *login* form. Probably a design slip. It is rendered as designed and is optional in the zod schema; it is not sent to the API. Ask the owner.
 - Invented (not in Figma): hover color, error color/states, loading label "Logging in…", toast copy.
 - Divider lines ("or") are CSS 1px rules in `line` color, not the exported SVG stroke.
