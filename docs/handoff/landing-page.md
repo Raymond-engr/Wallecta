@@ -1,6 +1,6 @@
 # Handoff: Landing page (`/`)
 
-Source: Figma file `QOO2CoD2JYMiHX3jEChfoX`. Hero: `18:892` (light) and `18:956` (dark). "Our services" section: `50:5134` (light) and `50:5104` (dark). "How Wallecta works" section: `53:5247` (light) and `53:5167` (dark). Figures and testimonials section: `54:5413` (light) and `54:5326` (dark). Read `client/CONVENTIONS.md` first.
+Source: Figma file `QOO2CoD2JYMiHX3jEChfoX`. Hero: `18:892` (light) and `18:956` (dark). "Our services" section: `50:5134` (light) and `50:5104` (dark). "How Wallecta works" section: `53:5247` (light) and `53:5167` (dark). Figures and testimonials section: `54:5413` (light) and `54:5326` (dark). Call-to-action banner and footer: `65:333` (light) and `64:148` (dark). Read `client/CONVENTIONS.md` first.
 Components are in `client/src/components/landing/`. The theme lives in `client/src/lib/theme.ts` and `client/src/components/theme-toggle.tsx`.
 
 ## Done
@@ -18,14 +18,19 @@ Components are in `client/src/components/landing/`. The theme lives in `client/s
 - **Figures and testimonials section** (`testimonials.tsx`, `trust-stats.tsx`, `testimonial-carousel.tsx`, `testimonial-card.tsx`; `lines.tsx` is the `Lines` helper moved out of `steps-timeline.tsx` so both use it): "Trusted by millions" heading, intro, four figures (1M+, 5M+, 100+, 24/7), then "What our users say" with three rating cards and previous / next buttons. Section id is `testimonials`. Built like the other sections: full-bleed `bg-section`, its own 1440px `@container`, dark-only glows (top right and bottom left).
 - Checked in a headless browser with the real Sora font and placeholder images (the three photos, the star, the globe and chat icons were stand-ins). At 1440, in both themes: eyebrow y=54, heading y=102, intro y=162, figures y=234, second eyebrow y=379, second heading y=413, cards y=530 (x=122, 527, 933; Figma 932 for the third), name y=52 and quote y=119 inside card 2, arrows y=822 (centred on x=720), section height 1024. No sideways scroll at 360, 390, 768, 1024, 1280, 1920 in both themes. The buttons scroll the track by one card and wrap at the ends (tested at 1024); at 1440 all three cards fit, so they do nothing.
 
+- **Call to action and footer** (`cta-banner.tsx`, `site-footer.tsx`, `footer-theme-switch.tsx`, `footer-icons.tsx`): the "Ready to move your digital value" banner and the footer with logo, four link columns, social icons, copyright and a Light | Dark switch. Both sit after `<Testimonials />` in `page.tsx` (the banner follows the section directly, with the testimonials' own bottom padding as the gap).
+- The two Figma groups hold the banner and footer content only (their coordinates were all 0,0 in the generated code, so positions come from the Figma plugin API). Checked in a headless browser with real Sora and Manrope: at 1440 every banner and footer element sits within 1px of the frames in both themes (banner 260px tall, footer starts 260px below the banner top; lockup x=118.5, columns x=527.5 / 676.5 / 830.5 / 971.5, socials x=1195, switch pill x=1200). No sideways scroll at 360, 390, 768, 1024, 1280, 1920. The switch changes the theme and its `aria-pressed` state.
+
 ## Remaining
 - Add the six testimonial assets: `./fetch-testimonials-assets.sh` (see `client/public/images/ASSETS.md`). Compare with the frames again once the real photos, star and icons are in.
 - Testimonials: the three quotes and the "1M+ / 5M+ / 100+ / 24/7" figures are the design's sample content, kept in `testimonials.tsx` and `trust-stats.tsx`. Replace with API data. With only three testimonials the previous / next buttons have nothing to scroll from 1280px up.
+- Footer: confirm the background. The frames have none, so the banner and footer use the shared `section` token (`#06064a` dark, `#fafbff` light), like the testimonials frames. Bottom padding under the switch is 64px, measured from the screenshot because the frame ends at the switch.
+- Footer links point at planned routes (`/crypto`, `/airtime`, `/about`, `/careers`, `/blog`, `/help`, `/contact`, `/faq`, `/terms`, `/privacy`, `/aml-kyc`); only `/gift-cards` exists. Social links are `#` placeholders (TODO in `site-footer.tsx`).
 - Add the six icons: `./fetch-how-it-works-assets.sh` (see `client/public/images/ASSETS.md`). Compare with the frames again once the real icons are in.
 - "Get Quote" validates the form (zod, `lib/validations/gift-card-quote.ts`) and then only shows a "coming soon" toast. Wire it to a rates service (`services/gift-cards.ts`) when the API exists. The card-type list is a local copy of the brands in `gift-cards/data.ts`.
 - "Start Trading" goes to `/signup`, like the hero's "Get Started".
 - Add the assets: `./fetch-services-assets.sh` for the airtime art, and `./fetch-landing-assets.sh` if the hero art is still missing (see `client/public/images/ASSETS.md`). Compare with the frames again once the real files are in.
-- Sections after the testimonials (probably About) and a footer are not designed yet. When they arrive, add them next to `<Testimonials />` in `page.tsx`.
+- A section for the navbar's `#about` link is not designed yet. When it arrives, add it between `<Testimonials />` and `<CtaBanner />` in `page.tsx`.
 - Nav links still point at `#products`, `#how-it-works`, `#about`. "Products" may belong on `#services`; ask the designer.
 - Card links go to the app routes `/gift-cards`, `/crypto` and `/airtime`. There is no auth guard yet, and `/airtime` may not exist until the other branch lands. Route through `/login` once the guard exists.
 - "View all Services" has no destination in the design; it points at `/signup` with a TODO.
@@ -43,6 +48,9 @@ Components are in `client/src/components/landing/`. The theme lives in `client/s
 - Testimonials: the eyebrows here are 16px; the Services and How it works eyebrows are 20px. Kept as designed.
 - Testimonials: dark cards have a 24px radius and a brand border; light cards have a 48px radius and no border.
 - Testimonials: there is no frame for the previous / next buttons beyond the two circles. Hover, focus and the scrolling are mine.
+- Footer: link text is regular black in the light frame but semibold lavender (`#E5E5FC`) in the dark frame. Kept per theme (`font-normal dark:font-semibold`); probably one of them is a slip.
+- Banner: 1410px wide with 24px radius in the light frame, 1404px with 12px radius in the dark one. Kept per theme (15px / 18px side margins).
+- Footer: light social icons are spaced unevenly in Figma (manually placed); both themes use the dark frame's even 16px gap, which ends at the same x.
 - How it works: the dark frame's step 3 uses the `user-02` icon (same as step 1); the light frame uses `arrow-data-transfer-horizontal`. Looks like a copy slip in the dark frame, so both themes use the transfer icon.
 - How it works: light background is `#F9FAFF` ("main-sections") here, but `#FAFBFF` ("cleanest-bg") in Services, and the section uses the shared `section` token. One level of difference, not visible.
 - The dark frame places the gift-card art outside the card (about 7px right, 6px higher than in the light frame). Both themes use the light frame's position, inside the card.
@@ -65,6 +73,10 @@ Components are in `client/src/components/landing/`. The theme lives in `client/s
 - Testimonials: the quote line breaks only apply from 1440px (the `Lines` helper); below that the text wraps naturally. The rating is a `role="img"` group labelled "Rated 5 out of 5". "Trusted by millions" and "What our users say" are typed in normal case and uppercased with CSS.
 - Testimonials layout: the four figures are in one row from `lg`, two columns from `sm`, one column below. The cards are a three-column grid from `xl`; below it they keep their 385px width (at most the viewport minus 48px) in a sideways scroll-snap track, which the buttons move.
 - Testimonials: the two glows are CSS circles (`Ellipse 30` top right, `Ellipse 29` bottom left; 864px, brand, blur 400px), dark only.
+- Footer and banner copy fixes: "Comapny" to "Company", "Terms of Services" to "Terms of Service", "Your digital Value simplified" to "Your digital value simplified", "Join wallecta today" to "Join Wallecta today", "was to trade" to "way to trade".
+- Footer: the logo lockup and the four social icons are inline SVG from the Figma exports (`footer-icons.tsx`), coloured with `currentColor` (brand blue or white for the logo; black or brand blue for the icons). The wordmark is outlined text, so no Nohemi font is needed. The sun and copyright icons are lucide (`SunMedium`, `Copyright`).
+- Banner: the phone is `/images/auth/phone.png` (same "Wallecta phone 1" layer as the login page), so there is nothing new to download. Below lg the phone is cropped and centred under the copy.
+- Footer: from lg every block is absolutely positioned at its Figma coordinates (x as cqw of the 1440 canvas, y in px); below lg it stacks and the link columns wrap into a 2 or 4 column grid.
 - How it works copy fixes: "Complete the" to "complete the", "Trade i through wallecta" to "Trade it through Wallecta", "unneccesary" to "unnecessary", the double space in "Complete your  transaction" removed. The eyebrows are typed in normal case and uppercased with CSS.
 - How it works: the chevron in the card-type field and the arrow in "Start Trading" are lucide (`ChevronDown`, `ArrowRight`), not the Figma exports; they follow the theme colour. The user, check, transfer, check-circle and gift-card icons are the Figma exports.
 - How it works: lines (dividers, baseline, dots) are CSS. The card and quote-panel borders are CSS gradient borders (`service-card-frame`, `service-panel-frame` in `globals.css`) using the stops and angles of Figma's gradient strokes (111deg and 134deg).

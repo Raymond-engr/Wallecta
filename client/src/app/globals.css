@@ -42,6 +42,7 @@
   --color-service-field: var(--service-field);
   --color-service-select: var(--service-select);
   --color-service-field-line: var(--service-field-line);
+  --color-footer-link: var(--footer-link);
 
   --radius-control: 12px; /* inputs, buttons */
   --radius-checkbox: 5px;
@@ -88,6 +89,9 @@
   --service-field-line: transparent;
   --service-card-border: linear-gradient(111deg, #62a4fa 0%, #f9faff 27%, #88b9fb 52%, #f9faff 77%, #62a4fa 100%);
   --service-panel-border: linear-gradient(134deg, #62a4fa 0%, #f9faff 24%, #88b9fb 50%, #ffffff 75%, #62a4fa 100%);
+
+  /* Footer link text: black in the light frame (65:333), lavender in the dark one (64:148) */
+  --footer-link: var(--heading);
 }
 
 /*
@@ -122,6 +126,9 @@
   --service-field-line: #2f2fe4;
   --service-card-border: linear-gradient(111deg, #2f2fe4 0%, rgb(47 47 228 / 0.1) 23%, rgb(47 47 228 / 0.1) 72%, #2f2fe4 100%);
   --service-panel-border: linear-gradient(134deg, #2f2fe4 0%, rgb(47 47 228 / 0.1) 25%, rgb(47 47 228 / 0.1) 75%, #2f2fe4 100%);
+
+  /* Footer link text: black in the light frame (65:333), lavender in the dark one (64:148) */
+  --footer-link: #e5e5fc;
 }
 
 @layer base {

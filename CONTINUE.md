@@ -84,7 +84,7 @@ Steps that worked (Figma MCP):
 
 ### Done
 - Project scaffold (`client/`, empty `server/`), tokens, Sora font, root layout + Toaster.
-- `/` is the landing page (hero, "Our services", "How Wallecta works" and the figures and testimonials section, light and dark). See `docs/handoff/landing-page.md`.
+- `/` is the landing page (hero, "Our services", "How Wallecta works", the figures and testimonials section, call to action and footer, light and dark). See `docs/handoff/landing-page.md`.
 - **Login page** (`/login`, Figma node `286:8836`):
   - `src/app/(auth)/login/page.tsx` composes `<AuthShell art={<LoginArt />}>` (two-column auth layout: form left, brand panel right on `lg+`, panel hidden below `lg`). Each auth page supplies its own `art`; there is no shared `(auth)/layout.tsx`.
   - `src/components/auth/`: `auth-shell.tsx`, `auth-showcase.tsx` (panel frame + shared pattern; exports `cq()` to position artwork in `cqw` units so it scales with the panel), `login-art.tsx`, `login-form.tsx`, `social-auth-buttons.tsx` (`mode="login" | "signup"`), plus shared `auth-header.tsx` and `or-divider.tsx`.
@@ -105,11 +105,11 @@ Everything not listed here reuses the verified login values. These were measured
 - Eye icon: lucide `Eye`/`EyeOff`, 24px, 1.5 stroke, 18px from the right edge, black @ 40% (`ink-soft` token).
 - Copy: placeholder `min of 8 character req.`, link text `Login here.`, `Already have account?` are taken from the screenshot.
 
-### Landing page and theme (`/`, Figma hero `18:892` light / `18:956` dark; services `50:5134` light / `50:5104` dark; how it works `53:5247` light / `53:5167` dark; figures and testimonials `54:5413` light / `54:5326` dark)
+### Landing page and theme (`/`, Figma hero `18:892` light / `18:956` dark; services `50:5134` light / `50:5104` dark; how it works `53:5247` light / `53:5167` dark; figures and testimonials `54:5413` light / `54:5326` dark; call to action and footer `65:333` light / `64:148` dark)
 
-- Components in `src/components/landing/` (`landing-shell` is only the themed page frame; `hero-stage` is the hero's 1440 canvas with the glows; then `site-nav`, `hero`, `hero-art`, `hero-features`, `services`, `service-card`, `how-it-works`, `steps-timeline`, `featured-service`, `gift-card-quote-form`, `trust-stats`, `testimonials`, `testimonial-carousel`, `testimonial-card`, `lines`, `glow`, `landing-glows`). Each section brings its own `@container` canvas, so a new section goes next to `HeroStage` in `page.tsx`, not inside it; page is `src/app/page.tsx`.
+- Components in `src/components/landing/` (`landing-shell` is only the themed page frame; `hero-stage` is the hero's 1440 canvas with the glows; then `site-nav`, `hero`, `hero-art`, `hero-features`, `services`, `service-card`, `how-it-works`, `steps-timeline`, `featured-service`, `gift-card-quote-form`, `trust-stats`, `testimonials`, `testimonial-carousel`, `testimonial-card`, `cta-banner`, `site-footer`, `footer-theme-switch`, `footer-icons`, `lines`, `glow`, `landing-glows`). Each section brings its own `@container` canvas, so a new section goes next to `HeroStage` in `page.tsx`, not inside it; page is `src/app/page.tsx`.
 - Dark mode is class-based: `<html class="dark">`, set by an inline script in `<head>` (saved choice in `localStorage["wallecta-theme"]`, else the OS preference) and by `ThemeToggle`. Hook: `src/lib/theme.ts`.
-- **Only the landing tokens change in dark** (`page`, `nav-surface`, `feature`, `heading`, `eyebrow`, `cta`, `nav-cta`, `outline-*`, `section`, `section-accent`, `service-*`). Auth and app pages have no dark frames and stay light even when `.dark` is set. When a dark frame arrives for a page, add its dark values to `.dark` in `globals.css`.
+- **Only the landing tokens change in dark** (`page`, `nav-surface`, `feature`, `heading`, `eyebrow`, `cta`, `nav-cta`, `outline-*`, `section`, `section-accent`, `service-*`, `footer-link`). Auth and app pages have no dark frames and stay light even when `.dark` is set. When a dark frame arrives for a page, add its dark values to `.dark` in `globals.css`.
 - The navbar pill token is `nav-surface` (not `surface`, which the app pages already use).
 - Glows are CSS circles (Figma layer blur 200/800 = CSS `blur(100px)` / `blur(400px)`); the phone and coins are the same files the login panel uses.
 - Status, open questions and differences from Figma: `docs/handoff/landing-page.md`.
