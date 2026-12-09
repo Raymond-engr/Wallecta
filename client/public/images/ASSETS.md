@@ -88,3 +88,19 @@ Sidebar logo and avatar already exist from the wallet page. New files, all under
 | `Bitcoin` (`18:288`) | PNG | 3x | `brands/bitcoin.png` |
 | `ant-design:amazon-circle-filled` (`18:293`) | SVG | 1x | `brands/amazon.svg` |
 | `Frame 427318377`, wallet chart (`18:306`) | SVG | 1x | `overview-chart.svg` |
+
+## Crypto page (frame `36:38`, file `QOO2CoD2JYMiHX3jEChfoX`)
+
+All under `client/public/images/crypto/`.
+
+| Layer (node id) | Format | Scale | Save as |
+|---|---|---|---|
+| Bitcoin (`36:449`) | PNG | 3x | `coins/bitcoin.png` |
+| Ethereum (`36:399`) | PNG | 3x | `coins/ethereum.png` |
+| Tether (`36:450`) | PNG | 3x | `coins/tether.png` |
+| Solana, `540291286568722251-removebg-preview 1` (`36:423`) | PNG | 3x | `coins/solana.png` |
+| BNB, `Frame` (`36:551`) | PNG | 3x | `coins/bnb.png` |
+| Donut ring (`36:539`) | SVG | 1x | `portfolio-ring.svg` |
+| Portfolio wave (`36:213`) | SVG | 1x | `portfolio-wave.svg` |
+
+The shield reuses `gift-cards/security.png`.
