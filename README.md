@@ -21,4 +21,5 @@ Other scripts: `npm run typecheck`, `npm run lint`, `npm run build`.
 Before the login page looks right, add the Figma exports listed in
 [`client/public/images/ASSETS.md`](client/public/images/ASSETS.md).
 
-Working on this with an AI assistant or picking it up later? Read [`CONTINUE.md`](CONTINUE.md) first.
+Before writing code, read [`client/CONVENTIONS.md`](client/CONVENTIONS.md).
+Working on this with an AI assistant or picking it up later? Read [`CONTINUE.md`](CONTINUE.md) too.

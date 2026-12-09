@@ -1,6 +1,8 @@
 # CONTINUE.md: handoff for the next session / model
 
 Read this fully before touching code. It is the source of truth for how this project is built.
+Code structure and style rules are in [`client/CONVENTIONS.md`](client/CONVENTIONS.md); where the two differ, that file wins.
+Per-page status of the app pages is in `docs/handoff/`.
 
 ## 1. What this project is
 
