@@ -8,10 +8,10 @@ export const metadata: Metadata = { title: "Gift Cards" };
 
 export default function GiftCardsPage() {
   return (
-    <div className="grid gap-2">
+    <div className="grid grid-cols-1 gap-2">
       <Hero />
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,718fr)_minmax(0,360fr)]">
-        <div className="grid min-w-0 gap-2">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,718fr)_minmax(0,360fr)]">
+        <div className="grid grid-cols-1 min-w-0 gap-2">
           <Shortcuts />
           <Brands />
           <Regions />

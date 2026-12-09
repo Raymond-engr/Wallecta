@@ -11,7 +11,7 @@ const reasons = [
 
 export function Aside() {
   return (
-    <aside className="grid gap-2 xl:pt-3">
+    <aside className="grid min-w-0 grid-cols-1 gap-2 xl:pt-3">
       <section className={`${card} bg-surface p-5 text-[10px]`}>
         <h2 className="flex items-center gap-3 text-xs font-semibold">
           <span className="grid size-7 place-items-center rounded-full bg-lavender/25 text-brand"><BookOpen className="size-5" aria-hidden /></span>

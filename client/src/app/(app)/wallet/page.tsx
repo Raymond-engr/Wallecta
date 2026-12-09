@@ -7,14 +7,14 @@ export const metadata: Metadata = { title: "Wallet" };
 
 export default function WalletPage() {
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,636fr)_minmax(0,448fr)] xl:gap-x-[22px]">
-      <div className="grid min-w-0 gap-3">
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,636fr)_minmax(0,448fr)] xl:gap-x-[22px]">
+      <div className="grid grid-cols-1 min-w-0 gap-3">
         <Intro />
         <WalletActions />
         <BankAccounts />
         <Transactions />
       </div>
-      <div className="grid min-w-0 gap-6">
+      <div className="grid grid-cols-1 min-w-0 gap-6">
         <BalanceCard />
         <Overview />
         <Security />
