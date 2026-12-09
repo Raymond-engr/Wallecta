@@ -2,64 +2,36 @@
 
 Figma file: **Wallecta** (`XU5gND1ZNmAXnyBAGucPpp`).
 
-## Login Page (`286:8836`)
+## Login and signup pages (frames `46:1126` login, `46:4084` signup, file `QOO2CoD2JYMiHX3jEChfoX`)
 
-> **Shortcut:** `./fetch-landing-assets.sh` (repo root) downloads rows 1, 4, 5 and 6 from the landing frames,
-> which use the same artwork (same layer names and sizes), and derives row 1 from the dark logo.
-> Rows 2, 3, 7 and the signup rows 8 to 10 still need a manual export; they live in the Wallecta file.
+Run `./fetch-auth-assets.sh` from the repo root, and `./fetch-landing-assets.sh` for the phone and the two coins, which
+the login panel, the signup panel and the landing hero all share (identical images in the frames). Links expire
+7 days after 2026-12-09. Or export by hand:
 
-In Figma: select the layer (Cmd/Ctrl+F, paste the node id, or click it in the Layers panel)
-→ right sidebar **Export** → `+` → pick the format/scale below → **Export**.
-Then rename the file and drop it at the path shown. Names and paths must match exactly;
-the code already points at them.
+| Layer (node id) | Format | Scale | Save as |
+|---|---|---|---|
+| `Group 7`, the Wallecta logo (`46:2067`) | SVG | 1x | `brand/wallecta-logo.svg` |
+| `Search`, Google "G" (`46:2076`) | PNG | original image (128 x 128) | `icons/google.png` |
+| `Apple black logo` (`46:2080`) | PNG | original image | `icons/apple.png` |
+| Facebook icon (`46:5040`) | PNG | original image | `icons/facebook.png` |
+| X / Twitter icon (`46:5042`) | PNG | original image | `icons/x.png` |
+| `image 21`, card + cube + shield on the signup panel (`46:4868`) | PNG | original image (1134 x 944) | `auth/signup-cards.png` |
+| Blue panel pattern (steps below) | PNG | 2x | `auth/pattern-bg.png` |
+| `Wallecta phone 1` (`46:1910`), `Gemini_Generated_Image...` (`46:1908`), `image 20` (`46:1909`) | PNG | original image | `auth/phone.png`, `auth/coin-left.png`, `auth/coin-right.png` |
 
-| # | Layer (node id)                            | Format | Scale | Save as                                     | Displays at |
-|---|--------------------------------------------|--------|-------|---------------------------------------------|-------------|
-| 1 | `Group 7` (`286:9777`), the Wallecta logo  | SVG    | 1x    | `client/public/images/brand/wallecta-logo.svg` | 121 x 42    |
-| 2 | `Search` (`286:9784`), Google "G" icon     | PNG    | 3x    | `client/public/images/icons/google.png`        | 24 x 24     |
-| 3 | `Apple black logo` (`286:9787`)            | PNG    | 3x    | `client/public/images/icons/apple.png`         | 24 x 24     |
-| 4 | `Wallecta phone 1` (`286:9620`), phone mockup | PNG | 1x    | `client/public/images/auth/phone.png`          | 1691 x 1268 (clipped by panel) |
-| 5 | `Gemini_Generated_Image_...` (`286:9618`), left coin | PNG | 2x | `client/public/images/auth/coin-left.png`  | 298 x 298   |
-| 6 | `image 20` (`286:9619`), right coin        | PNG    | 2x    | `client/public/images/auth/coin-right.png`     | 356 x 356   |
-| 7 | Background pattern (see below)             | PNG    | 2x    | `client/public/images/auth/pattern-bg.png`     | fills panel |
+Keep PNG (not JPG) for the artwork: it needs transparency. The signup panel is three layers (the two shared coins at
+752 and 773 px, plus `signup-cards.png`), placed like the login panel's; there is no composite image.
+`image 21` has a drop shadow as a layer effect, which `signup-art.tsx` reproduces in CSS.
 
-Keep PNG (not JPG) for 4 to 6: they need transparency.
+### Panel pattern (`auth/pattern-bg.png`)
 
-## #7 Background pattern (the blue panel with the repeating W marks)
+The pattern is five rotated frames of vector glyphs, so it is one image instead of rebuilt in code. The same pattern is on both panels.
 
-The pattern is ~150 vector layers rotated 45 degrees, so it is exported as one image instead of rebuilt in code:
+1. In Figma, duplicate the login panel (`46:1127`).
+2. In the **duplicate**, delete the three image layers (`46:1908`, `46:1909`, `46:1910`).
+3. Export the duplicate as PNG at 2x (1372 x 1952), save as `pattern-bg.png`, then delete the duplicate.
 
-1. In Figma, duplicate `Frame 427318306` (`286:8837`), the whole right-hand blue panel.
-2. In the **duplicate**, delete the three image layers: `286:9618`, `286:9619`, `286:9620`.
-3. Select the duplicate, Export PNG at 2x (should be about 1372 x 1952), save as `pattern-bg.png`.
-4. Delete the duplicate from the Figma file.
-
-Until these files exist the page still builds and runs; the images simply 404 (broken/blank spots).
-
-## Signup page (`297:10060`)
-
-Reuses login's `wallecta-logo.svg`, `google.png`, `apple.png` and `pattern-bg.png`. New files:
-
-| # | What                                   | Format | Scale | Save as                                  | Displays at |
-|---|----------------------------------------|--------|-------|------------------------------------------|-------------|
-| 8 | Facebook icon in the signup social row | PNG    | 3x    | `client/public/images/icons/facebook.png` | about 28 x 28 |
-| 9 | X (Twitter) icon in the signup social row | PNG | 3x    | `client/public/images/icons/x.png`        | about 24 x 24 |
-| 10 | Signup panel artwork (see below)      | PNG    | 2x    | `client/public/images/auth/signup-art.png` | fills panel |
-
-Node ids for these were not read (the Figma MCP quota ran out), so find the layers by name inside frame `297:10060`
-(open the social-button frames for #8 and #9).
-
-### #10 Signup panel artwork
-
-One transparent PNG with the coin, cube, card, shield and second coin in place:
-
-1. In Figma, duplicate the blue panel of the signup frame (the rounded rectangle on the right).
-2. In the **duplicate**, delete the repeating-W pattern layers (the rotated frames) and turn the blue fill **off** so the background is transparent.
-   Keep the big coin, the blue cube, the metal card, the shield and the bottom-right coin.
-3. Select the duplicate (must stay 686 x 976), Export PNG at 2x (about 1372 x 1952), save as `signup-art.png`.
-4. Delete the duplicate from the Figma file.
-
-The blue fill and pattern come from the shared `pattern-bg.png` underneath, so they must not be baked into this file.
+The blue fill is part of this image; the panel also has the same blue behind it.
 
 ## Wallet page (frame `18:419`, file `QOO2CoD2JYMiHX3jEChfoX`)
 

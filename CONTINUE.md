@@ -94,16 +94,9 @@ Steps that worked (Figma MCP):
 - **Signup page** (`/signup`, Figma node `297:10060`): `signup-form.tsx`, `signup-art.tsx`, `PasswordInput` (eye toggle), `signupSchema` (name, email, password >= 8, confirm must match), `signup()` service posting to `/auth/register`. Four icon-only social buttons (Google, Apple, Facebook, X). No terms checkbox (not in the design).
   - Accessible: labels bound to inputs, `aria-invalid`/`aria-describedby` + `role="alert"` errors, first invalid field is focused, visible focus ring, decorative panel is `aria-hidden`.
 
-### Signup values that are ESTIMATED (Figma MCP quota ran out before `get_design_context` could be read)
+### Login and signup geometry (verified)
 
-Everything not listed here reuses the verified login values. These were measured from a screenshot, so check them against Figma:
-
-- Social row top margin (`mt-8`) and divider margin (`mt-[26px]`).
-- Confirm Password sits ~16px under Password (`-mt-2`), vs 24px between the other fields.
-- Signup button top margin (`mt-[35px]`).
-- Social icon-button width (84px) and icon sizes (Facebook 28, others 24).
-- Eye icon: lucide `Eye`/`EyeOff`, 24px, 1.5 stroke, 18px from the right edge, black @ 40% (`ink-soft` token).
-- Copy: placeholder `min of 8 character req.`, link text `Login here.`, `Already have account?` are taken from the screenshot.
+Both pages were measured in a headless browser at 1440 x 1024 against Figma `46:1126` and `46:4084`: the form column, every field, buttons, divider, the panel (730, 24, 686 x 976) and every artwork layer are at their exact Figma positions. The footer text is 3px narrower only because the stray space before the comma was removed. Details and the few deliberate differences: `docs/handoff/login-signup-pages.md`.
 
 ### Landing page and theme (`/`, Figma hero `18:892` light / `18:956` dark; services `50:5134` light / `50:5104` dark; how it works `53:5247` light / `53:5167` dark; figures and testimonials `54:5413` light / `54:5326` dark; call to action and footer `65:333` light / `64:148` dark)
 
@@ -115,7 +108,7 @@ Everything not listed here reuses the verified login values. These were measured
 - Status, open questions and differences from Figma: `docs/handoff/landing-page.md`.
 
 ### Not done / open questions
-- **Assets:** run the `fetch-*-assets.sh` scripts at the repo root while their links are valid; the rest are exported by hand per `client/public/images/ASSETS.md`. Login/signup rows that no script covers: Google, Apple, Facebook and X icons, `pattern-bg.png`, `signup-art.png`.
+- **Assets:** run `./fetch-auth-assets.sh` and `./fetch-landing-assets.sh` (and the other `fetch-*-assets.sh` scripts) from the repo root while their links are valid. Nothing for login, signup or landing needs a manual export any more; `client/public/images/ASSETS.md` has the by-hand steps.
 - Figma shows a **Name** field on a *login* form. Probably a design slip. It is rendered as designed and is optional in the zod schema; it is not sent to the API. Ask the owner.
 - Invented (not in Figma): hover color, error color/states, loading label "Logging in…", toast copy.
 - Divider lines ("or") are CSS 1px rules in `line` color, not the exported SVG stroke.
