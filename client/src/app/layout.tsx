@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Sora } from "next/font/google";
 import { Toaster } from "sonner";
+import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
 const sora = Sora({
@@ -28,7 +29,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={sora.variable}>
+    // suppressHydrationWarning: the inline script below adds the `dark` class
+    // to <html> before React hydrates.
+    <html lang="en" className={sora.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         {children}
         <Toaster position="top-center" richColors closeButton />

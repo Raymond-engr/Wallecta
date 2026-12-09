@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Dark mode is class-based: <html class="dark">, toggled by ThemeToggle (see lib/theme.ts). */
+@custom-variant dark (&:is(.dark *));
+
 /*
  * Wallecta design tokens (source: Figma "Login Page", node 286:8836).
  * Never hardcode these values in components; use the Tailwind utilities
@@ -21,6 +24,19 @@
   --color-destructive: var(--destructive);
   --color-ring: var(--ring);
 
+  /* Landing page (themed). Light/dark values live on :root and .dark below. */
+  --color-page: var(--page);
+  --color-nav-surface: var(--nav-surface);
+  --color-feature: var(--feature);
+  --color-heading: var(--heading);
+  --color-eyebrow: var(--eyebrow);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-nav-cta: var(--nav-cta);
+  --color-nav-cta-foreground: var(--nav-cta-foreground);
+  --color-outline-line: var(--outline-line);
+  --color-outline-foreground: var(--outline-foreground);
+
   --radius-control: 12px; /* inputs, buttons */
   --radius-checkbox: 5px;
   --radius-panel: 38px; /* brand panel */
@@ -39,6 +55,41 @@
   --ink-faint: rgba(0, 0, 0, 0.2); /* placeholders */
   --destructive: #d92d20; /* not in Figma: error state, confirm with design */
   --ring: var(--brand);
+
+  /* Landing page, light (Figma "Desktop - 3", node 18:892) */
+  --page: #f7f8ff; /* "Main website background" */
+  --nav-surface: #f9faff; /* "Main sections": navbar pill */
+  --feature: #eef0ff; /* "CTA backgrounds / feature areas": theme toggle track */
+  --heading: #000000;
+  --eyebrow: #2f2fe4;
+  --cta: #2f2fe4;
+  --cta-foreground: #ffffff;
+  --nav-cta: #2f2fe4;
+  --nav-cta-foreground: #ffffff;
+  --outline-line: #2f2fe4;
+  --outline-foreground: #2f2fe4;
+  --outline-width: 1px;
+}
+
+/*
+ * Dark overrides. Only the landing tokens change on purpose: the auth and app
+ * pages have no dark frames yet, so --background/--foreground/--line and the
+ * app tokens (navy, surface, canvas...) stay light even when the dark class is set.
+ */
+.dark {
+  /* Landing page, dark (Figma "Desktop - 4", node 18:956) */
+  --page: #06064a;
+  --nav-surface: #0a0a59; /* brand @ 10% over --page, as in Figma; computed */
+  --feature: #eef0ff; /* same in dark */
+  --heading: #ffffff;
+  --eyebrow: #b9b9f8;
+  --cta: #ffffff;
+  --cta-foreground: #06064a;
+  --nav-cta: #f1f1fd;
+  --nav-cta-foreground: #07074c;
+  --outline-line: #ffffff;
+  --outline-foreground: #ffffff;
+  --outline-width: 0.5px;
 }
 
 @layer base {

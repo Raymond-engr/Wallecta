@@ -14,9 +14,23 @@ const buttonVariants = cva(
         // Figma: "Frame 427318307 / 308" (social buttons)
         outline:
           "border-line bg-background font-normal text-foreground hover:bg-black/[0.03]",
+
+        // Landing page. Pill buttons; colours come from the themed tokens.
+        // Figma: hero "Get Started" (200x56, soft shadow)
+        cta: "rounded-full border-cta bg-cta font-semibold text-cta-foreground shadow-[5px_10px_5px_rgba(0,0,0,0.05)] hover:opacity-90",
+        // Figma: hero "Explore Services"
+        ctaOutline:
+          "rounded-full border-[length:var(--outline-width)] border-outline-line bg-transparent font-semibold text-outline-foreground shadow-[5px_10px_5px_rgba(0,0,0,0.1)] hover:bg-outline-foreground/10",
+        // Figma: navbar "Get Started"
+        navCta:
+          "rounded-full border-brand bg-nav-cta font-semibold text-nav-cta-foreground hover:opacity-90",
+        // Figma: navbar "Log in"
+        navOutline:
+          "rounded-full border-[length:var(--outline-width)] border-outline-line bg-transparent font-semibold text-outline-foreground hover:bg-outline-foreground/10",
       },
       size: {
         default: "h-14 px-6", // 56px
+        nav: "h-11 px-8", // 44px, navbar buttons
       },
     },
     defaultVariants: { variant: "default", size: "default" },
