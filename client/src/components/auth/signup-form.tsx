@@ -75,14 +75,14 @@ export function SignupForm() {
 
   return (
     <div className="w-full">
-      <AuthHeader title="Create an Account" />
+      {/* Figma 46:4084: heading at y=219 (login: 217), social row y=284, divider y=367 */}
+      <AuthHeader title="Create an Account" titleClassName="mt-[66px]" />
 
-      {/* Spacing around the social row and divider is estimated from the screenshot. */}
-      <div className="mt-8">
+      <div className="mt-[29px]">
         <SocialAuthButtons mode="signup" />
       </div>
 
-      <OrDivider className="mt-[26px]" />
+      <OrDivider className="mt-[27px]" />
 
       <form onSubmit={handleSubmit} noValidate className="mt-10">
         <div className="flex flex-col gap-6">
@@ -134,8 +134,8 @@ export function SignupForm() {
             <FieldError id="password-error" message={errors.password} />
           </div>
 
-          {/* Figma sits Confirm Password closer to Password (~16px, estimated) than the 24px between other fields. */}
-          <div className="-mt-2 flex flex-col gap-0.5">
+          {/* Figma: Confirm Password label is 14px under the Password field (24px between the other fields). */}
+          <div className="-mt-2.5 flex flex-col gap-0.5">
             <Label htmlFor="confirmPassword">Confirm Password</Label>
             <PasswordInput
               id="confirmPassword"

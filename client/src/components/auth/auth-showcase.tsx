@@ -13,7 +13,7 @@ export function AuthShowcase({ children }: { children?: React.ReactNode }) {
   return (
     <aside
       aria-hidden="true"
-      className="@container relative hidden shrink-0 overflow-hidden rounded-panel bg-brand lg:sticky lg:top-6 lg:my-6 lg:block lg:h-[calc(100dvh-3rem)] lg:w-[47.64%] lg:max-w-[686px]"
+      className="@container relative hidden shrink-0 overflow-hidden rounded-panel bg-brand lg:sticky lg:top-6 lg:my-6 lg:block lg:h-[calc(100dvh-3rem)] lg:w-[47.639vw] lg:max-w-[686px]"
     >
       {/* Background pattern: exported from Figma (see public/images/ASSETS.md). */}
       <div className="absolute inset-0 bg-[url('/images/auth/pattern-bg.png')] bg-cover bg-center" />
