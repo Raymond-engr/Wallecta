@@ -150,3 +150,19 @@ Shared with the login panel (same files, so they are not duplicated):
 The phone sticks out of the frame, so use the layer's original image, not a clipped export of the node.
 The glows behind the hero are CSS circles, so there are no files for them. The right coin is the same image in
 light and dark; the dark tint comes from the glow above it.
+
+### "How Wallecta works" section (frames `53:5167` dark and `53:5247` light, same file)
+
+Run `./fetch-how-it-works-assets.sh` from the repo root (links expire 7 days after 2026-12-09), or export by hand.
+All under `client/public/images/landing/how-it-works/`, SVG, 1x. The gift-card artwork is not new (see below).
+
+| Layer (node id) | Save as | Drawn at |
+|---|---|---|
+| `user-02` (`53:5172`, step 1 icon) | `user.svg` | 24 x 24 |
+| `square-check` (`53:5181`, step 2 icon) | `square-check.svg` | 24 x 24 |
+| `arrow-data-transfer-horizontal` (`53:5270`, step 3 icon, **light frame**; the dark frame reuses `user-02` there) | `transfer.svg` | 24 x 24 |
+| `mdi:check-circle` (`53:5288`, benefit list; same in both frames) | `check-circle.svg` | 24 x 24 |
+| `gift-card-02` (`53:5307`, card-type field, light frame) | `gift-card.svg` | 24 x 24 |
+| `gift-card-02` (`53:5227`, card-type field, dark frame) | `gift-card-dark.svg` | 24 x 24 |
+
+Reused, nothing to export: `image 21` / `image 22` (`53:5318` light, `53:5238` dark) is the same artwork as the Gift Cards hero, so the card uses `gift-cards/hero.png`.

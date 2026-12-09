@@ -38,6 +38,10 @@
   --color-outline-foreground: var(--outline-foreground);
   --color-section: var(--section);
   --color-section-accent: var(--section-accent);
+  --color-service-panel: var(--service-panel);
+  --color-service-field: var(--service-field);
+  --color-service-select: var(--service-select);
+  --color-service-field-line: var(--service-field-line);
 
   --radius-control: 12px; /* inputs, buttons */
   --radius-checkbox: 5px;
@@ -75,6 +79,15 @@
   /* Landing "Our services" section, light (Figma node 50:5134) */
   --section: #fafbff; /* Figma variable "cleanest-bg" */
   --section-accent: #2f2fe4; /* eyebrow and "View all Services" */
+
+  /* Landing "How Wallecta works" and featured service, light (Figma node 53:5247) */
+  --service-card: #ffffff;
+  --service-panel: #f7f8ff; /* Figma variable "main-website-background" */
+  --service-field: #ffffff;
+  --service-select: #ffffff;
+  --service-field-line: transparent;
+  --service-card-border: linear-gradient(111deg, #62a4fa 0%, #f9faff 27%, #88b9fb 52%, #f9faff 77%, #62a4fa 100%);
+  --service-panel-border: linear-gradient(134deg, #62a4fa 0%, #f9faff 24%, #88b9fb 50%, #ffffff 75%, #62a4fa 100%);
 }
 
 /*
@@ -100,6 +113,15 @@
   /* Landing "Our services" section, dark (Figma node 50:5104) */
   --section: #06064a;
   --section-accent: #8e8ef4;
+
+  /* Landing "How Wallecta works" and featured service, dark (Figma node 53:5167) */
+  --service-card: #06064a;
+  --service-panel: #0a0a59; /* brand @ 10% over --page, computed */
+  --service-field: #0a0a59; /* same blend, as the quote form's value field */
+  --service-select: #0e0e67; /* brand @ 10% over #0a0a59, computed (the card-type field has an extra base layer) */
+  --service-field-line: #2f2fe4;
+  --service-card-border: linear-gradient(111deg, #2f2fe4 0%, rgb(47 47 228 / 0.1) 23%, rgb(47 47 228 / 0.1) 72%, #2f2fe4 100%);
+  --service-panel-border: linear-gradient(134deg, #2f2fe4 0%, rgb(47 47 228 / 0.1) 25%, rgb(47 47 228 / 0.1) 75%, #2f2fe4 100%);
 }
 
 @layer base {
@@ -141,4 +163,26 @@
   --color-ink-strong: #141b34; /* amounts on cards */
   --color-danger-strong: #bd2915; /* Figma "icon-danger-pressed" */
   --color-gain: #2bff00; /* % change on the blue balance card */
+}
+
+/*
+ * Featured-service card and quote panel: 1px gradient borders over an opaque fill, so the stroke
+ * fades in and out like Figma's gradient strokes. Gradient angles come from the Figma transforms.
+ */
+@utility service-card-frame {
+  border: 1px solid transparent;
+  background-color: var(--service-card);
+  background-image:
+    linear-gradient(var(--service-card), var(--service-card)), var(--service-card-border);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+@utility service-panel-frame {
+  border: 1px solid transparent;
+  background-color: var(--service-panel);
+  background-image:
+    linear-gradient(var(--service-panel), var(--service-panel)), var(--service-panel-border);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
 }

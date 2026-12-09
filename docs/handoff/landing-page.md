@@ -1,6 +1,6 @@
 # Handoff: Landing page (`/`)
 
-Source: Figma file `QOO2CoD2JYMiHX3jEChfoX`. Hero: `18:892` (light) and `18:956` (dark). "Our services" section: `50:5134` (light) and `50:5104` (dark). Read `client/CONVENTIONS.md` first.
+Source: Figma file `QOO2CoD2JYMiHX3jEChfoX`. Hero: `18:892` (light) and `18:956` (dark). "Our services" section: `50:5134` (light) and `50:5104` (dark). "How Wallecta works" section: `53:5247` (light) and `53:5167` (dark). Read `client/CONVENTIONS.md` first.
 Components are in `client/src/components/landing/`. The theme lives in `client/src/lib/theme.ts` and `client/src/components/theme-toggle.tsx`.
 
 ## Done
@@ -12,7 +12,13 @@ Components are in `client/src/components/landing/`. The theme lives in `client/s
 - **Our services section** (`services.tsx`, `service-card.tsx`): eyebrow, heading, intro, "View all Services" link and three cards (Trade Gift Cards, Buy & Sell Crypto, Airtime and Data), light and dark from one markup. Section id is `services`, so the hero's "Explore Services" button now lands on it.
 - Checked in a headless browser with the real Sora font and the real gift-card and coin art (airtime art was a placeholder). At 1440 every x/y in both frames matches: eyebrow y=112, heading y=145, intro y=261, cards y=366 (x=120, 527, 934), card titles y=268, body y=312, CTA arrows y=459, section height 1024. The hero measurements above are unchanged. No sideways scroll at 360, 390, 768, 1024, 1280, 1440 and 1920 in both themes.
 
+- **How Wallecta works section** (`how-it-works.tsx`, `steps-timeline.tsx`, `featured-service.tsx`, `gift-card-quote-form.tsx`): heading, three-step timeline, and the "Turn your gift cards into value" featured-service card with a working "Sell Gift Card" quote form. Section id is `how-it-works`, so the navbar link lands on it. Built like Services: full-bleed `bg-section`, its own 1440px `@container`, same side margins.
+- Checked in a headless browser with the real Sora and Manrope fonts and placeholder icons (the six SVGs were stand-in circles). At 1440 every y/x matches both frames in light and dark: eyebrow y=112, heading y=145, timeline y=206 to 376, card y=430 (1200 x 484), quote panel y=475 (408 x 399), field tops at 152 / 243 / 338 inside the card, CTA y=396, art x=1023 y=570, section height 1024. No sideways scroll at 360, 390, 768, 1024, 1280, 1920 in both themes.
+
 ## Remaining
+- Add the six icons: `./fetch-how-it-works-assets.sh` (see `client/public/images/ASSETS.md`). Compare with the frames again once the real icons are in.
+- "Get Quote" validates the form (zod, `lib/validations/gift-card-quote.ts`) and then only shows a "coming soon" toast. Wire it to a rates service (`services/gift-cards.ts`) when the API exists. The card-type list is a local copy of the brands in `gift-cards/data.ts`.
+- "Start Trading" goes to `/signup`, like the hero's "Get Started".
 - Add the assets: `./fetch-services-assets.sh` for the airtime art, and `./fetch-landing-assets.sh` if the hero art is still missing (see `client/public/images/ASSETS.md`). Compare with the frames again once the real files are in.
 - Sections below Services (Products, How it works, About) and a footer are not designed yet.
 - Nav links still point at `#products`, `#how-it-works`, `#about`. "Products" may belong on `#services`; ask the designer.
@@ -22,6 +28,10 @@ Components are in `client/src/components/landing/`. The theme lives in `client/s
 - "Get Started" goes to `/signup`, "Log in" to `/login`.
 
 ## Confirm with the designer
+- How it works: the dark frame's step 3 uses the `user-02` icon (same as step 1); the light frame uses `arrow-data-transfer-horizontal`. Looks like a copy slip in the dark frame, so both themes use the transfer icon.
+- How it works: light background is `#F9FAFF` ("main-sections") here, but `#FAFBFF` ("cleanest-bg") in Services, and the section uses the shared `section` token. One level of difference, not visible.
+- The dark frame places the gift-card art outside the card (about 7px right, 6px higher than in the light frame). Both themes use the light frame's position, inside the card.
+- Dark "Card Type" field has an extra base layer (`#0A0A59` under the brand tint), so it is slightly lighter than the value field. Kept as designed.
 - Services copy is placeholder: all three cards repeat the gift-card text ("Sell your gifts cards and recieve a competitive rates...") and all three CTAs read "Trade Gift Cards". I kept the body text (typo-fixed) and gave each CTA its own label (Trade Gift Cards, Trade Crypto, Buy Airtime and Data) because a link must say where it goes. Real copy is needed for the crypto and airtime cards.
 - The Trade Gift Cards title sits 4px lower than the other two titles (y 272 vs 268), and its art is 12px right and 16px lower in the dark frame than in the light one. Titles are aligned at 268 in both themes; the art offset is kept per theme.
 - Light services background is `#fafbff` ("cleanest-bg"), the hero's is `#f7f8ff`, so there is a faint band at the seam. Intended?
@@ -36,6 +46,11 @@ Components are in `client/src/components/landing/`. The theme lives in `client/s
 - There is no mobile or tablet frame. Behavior below 1440px is described below.
 
 ## Differences from Figma
+- How it works copy fixes: "Complete the" to "complete the", "Trade i through wallecta" to "Trade it through Wallecta", "unneccesary" to "unnecessary", the double space in "Complete your  transaction" removed. The eyebrows are typed in normal case and uppercased with CSS.
+- How it works: the chevron in the card-type field and the arrow in "Start Trading" are lucide (`ChevronDown`, `ArrowRight`), not the Figma exports; they follow the theme colour. The user, check, transfer, check-circle and gift-card icons are the Figma exports.
+- How it works: lines (dividers, baseline, dots) are CSS. The card and quote-panel borders are CSS gradient borders (`service-card-frame`, `service-panel-frame` in `globals.css`) using the stops and angles of Figma's gradient strokes (111deg and 134deg).
+- How it works: line breaks inside the step texts only apply from 1440px; the timeline is three columns from `md` (icon above text) and icon-beside-text from `xl`; the featured card is three columns from `xl`, two from `md` (art centred below), one below. Paragraphs use a 20px line height, as in Services.
+- How it works: the card-type field is a native `<select>` (styled), so keyboard and screen readers work. The value field shows a `$` prefix and accepts digits and one decimal point.
 - Services: arrows are lucide `ArrowRight` (1.5 stroke), not the rotated `ic:twotone-arrow-downward` exports. They follow the text colour, which matches the frames (dark card arrows `#B9B9F8`, dark link arrow `#8E8EF4`, light `#2F2FE4`).
 - Services copy fixes: "gifts cards" to "gift cards", "recieve" to "receive", "a competitive rates" to "a competitive rate"; the intro ("From trading gifts cards buy and sell crypto, and purchase and purchase airtime and data...") is rewritten as "Trade gift cards, buy and sell crypto, and purchase airtime and data, all from one digital platform." to match the hero wording. The eyebrow is typed in normal case and uppercased with CSS.
 - Services layout: three columns from `lg`, stacked and centred below it (cards max 387px wide). The heading scales with the viewport from `lg` like the hero H1. Card artwork and side padding are in `cqw` of the card (385px inner width), so they shrink with the column. Card text wraps naturally at 300px, which gives Figma's three-line breaks.
