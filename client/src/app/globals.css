@@ -36,6 +36,8 @@
   --color-nav-cta-foreground: var(--nav-cta-foreground);
   --color-outline-line: var(--outline-line);
   --color-outline-foreground: var(--outline-foreground);
+  --color-section: var(--section);
+  --color-section-accent: var(--section-accent);
 
   --radius-control: 12px; /* inputs, buttons */
   --radius-checkbox: 5px;
@@ -69,6 +71,10 @@
   --outline-line: #2f2fe4;
   --outline-foreground: #2f2fe4;
   --outline-width: 1px;
+
+  /* Landing "Our services" section, light (Figma node 50:5134) */
+  --section: #fafbff; /* Figma variable "cleanest-bg" */
+  --section-accent: #2f2fe4; /* eyebrow and "View all Services" */
 }
 
 /*
@@ -90,6 +96,10 @@
   --outline-line: #ffffff;
   --outline-foreground: #ffffff;
   --outline-width: 0.5px;
+
+  /* Landing "Our services" section, dark (Figma node 50:5104) */
+  --section: #06064a;
+  --section-accent: #8e8ef4;
 }
 
 @layer base {

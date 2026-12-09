@@ -123,6 +123,22 @@ Run `./fetch-landing-assets.sh` from the repo root (links expire 7 days after 20
 | `headset` (`18:950`) | SVG | 1x | `landing/icons/headset.svg` |
 | `image 19`, bitcoin coin (`18:922`) | PNG | 2x | `landing/coin-bitcoin.png` |
 
+### "Our services" section (frames `50:5104` dark and `50:5134` light, same file)
+
+Run `./fetch-services-assets.sh` from the repo root (links expire 7 days after 2026-12-09), or export by hand.
+Only one new file is needed; the other two cards reuse existing images.
+
+| Layer (node id) | Format | Scale | Save as |
+|---|---|---|---|
+| `image 22`, airtime and data art (`50:5120` dark frame, `50:5150` light frame) | PNG | 3x | `landing/service-airtime.png` (drawn at 176 x 176) |
+
+Reused, nothing to export:
+
+| Card | Layer (node id, dark frame) | File |
+|---|---|---|
+| Trade Gift Cards | `image 21` (`50:5114`), same artwork as the Gift Cards hero | `gift-cards/hero.png` |
+| Buy & Sell Crypto | `image 19` (`50:5127`), same as the hero's bitcoin coin | `landing/coin-bitcoin.png` |
+
 Shared with the login panel (same files, so they are not duplicated):
 
 | Layer (node id) | Format | Scale | Save as |
