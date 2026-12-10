@@ -85,6 +85,7 @@ Steps that worked (Figma MCP):
 ### Done
 - Project scaffold (`client/`, empty `server/`), tokens, Sora font, root layout + Toaster.
 - `/` is the landing page (hero, "Our services", "How Wallecta works", the figures and testimonials section, call to action and footer, light and dark). See `docs/handoff/landing-page.md`.
+- **Referrals page** (`/referrals`, app Figma file `QOO2CoD2JYMiHX3jEChfoX`, node `76:1636`): `src/components/referrals/` (header, stats, link + copy button, steps, rewards). Needs `./fetch-referral-assets.sh` for two icons. Status and open questions: `docs/handoff/referrals-page.md`.
 - **Login page** (`/login`, Figma node `286:8836`):
   - `src/app/(auth)/login/page.tsx` composes `<AuthShell art={<LoginArt />}>` (two-column auth layout: form left, brand panel right on `lg+`, panel hidden below `lg`). Each auth page supplies its own `art`; there is no shared `(auth)/layout.tsx`.
   - `src/components/auth/`: `auth-shell.tsx`, `auth-showcase.tsx` (panel frame + shared pattern; exports `cq()` to position artwork in `cqw` units so it scales with the panel), `login-art.tsx`, `login-form.tsx`, `social-auth-buttons.tsx` (`mode="login" | "signup"`), plus shared `auth-header.tsx` and `or-divider.tsx`.

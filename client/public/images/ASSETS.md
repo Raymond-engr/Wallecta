@@ -155,3 +155,14 @@ All under `client/public/images/landing/testimonials/`. The avatars and the star
 
 Reused, nothing to export: `user-02` (`54:5335`) is `landing/how-it-works/user.svg` and `arrow-data-transfer-horizontal`
 (`54:5343`) is `landing/how-it-works/transfer.svg`. The glows are CSS circles; the "Line 18" dash and the arrows are CSS and lucide.
+
+### Referrals page (frame `76:1636`, file `QOO2CoD2JYMiHX3jEChfoX`)
+
+Run `./fetch-referral-assets.sh` from the repo root (links expire 7 days after 2026-12-10), or export by hand.
+Both files go in `client/public/images/referrals/`, SVG, 1x, drawn at 48 x 48 inside the round badge on the stat cards.
+Every other icon on this page is lucide, and the circles, step dots and connector line are CSS.
+
+| Layer (node id) | Format | Scale | Save as |
+|---|---|---|---|
+| `user-group-03`, Total Referrals icon (`76:1836`) | SVG | 1x | `referrals/user-group.svg` |
+| `money-bag-02`, Total Earned icon (`76:1824`) | SVG | 1x | `referrals/money-bag.svg` |
