@@ -26,7 +26,7 @@ Per-page status of the app pages is in `docs/handoff/`.
 | HTTP | axios (`src/services/api.ts`) | base URL from `NEXT_PUBLIC_API_URL` |
 | Toasts | sonner (`<Toaster />` in root layout) | |
 | Icons | lucide-react | |
-| Font | **Sora** via `next/font/google` (`--font-sora`), weights 200/400/600/700 | |
+| Font | **Sora** via `next/font/google` (`--font-sora`), weights 200/400/600/700/800 (800 is only the mobile hero H1) | |
 
 Revisit the two pinned versions when Next ships TS 7 / ESLint 10 support.
 
@@ -99,7 +99,7 @@ Steps that worked (Figma MCP):
 
 Both pages were measured in a headless browser at 1440 x 1024 against Figma `46:1126` and `46:4084`: the form column, every field, buttons, divider, the panel (730, 24, 686 x 976) and every artwork layer are at their exact Figma positions. The footer text is 3px narrower only because the stray space before the comma was removed. Details and the few deliberate differences: `docs/handoff/login-signup-pages.md`.
 
-### Landing page and theme (`/`, Figma hero `18:892` light / `18:956` dark; services `50:5134` light / `50:5104` dark; how it works `53:5247` light / `53:5167` dark; figures and testimonials `54:5413` light / `54:5326` dark; call to action and footer `65:333` light / `64:148` dark)
+### Landing page and theme (`/`, Figma hero `18:892` light / `18:956` dark; services `50:5134` light / `50:5104` dark; how it works `53:5247` light / `53:5167` dark; figures and testimonials `54:5413` light / `54:5326` dark; call to action and footer `65:333` light / `64:148` dark; mobile, whole page, dark only `65:357`)
 
 - Components in `src/components/landing/` (`landing-shell` is only the themed page frame; `hero-stage` is the hero's 1440 canvas with the glows; then `site-nav`, `hero`, `hero-art`, `hero-features`, `services`, `service-card`, `how-it-works`, `steps-timeline`, `featured-service`, `gift-card-quote-form`, `trust-stats`, `testimonials`, `testimonial-carousel`, `testimonial-card`, `cta-banner`, `site-footer`, `footer-theme-switch`, `footer-icons`, `lines`, `glow`, `landing-glows`). Each section brings its own `@container` canvas, so a new section goes next to `HeroStage` in `page.tsx`, not inside it; page is `src/app/page.tsx`.
 - Dark mode is class-based: `<html class="dark">`, set by an inline script in `<head>` (saved choice in `localStorage["wallecta-theme"]`, else the OS preference) and by `ThemeToggle`. Hook: `src/lib/theme.ts`.

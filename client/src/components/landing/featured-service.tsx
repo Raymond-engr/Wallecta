@@ -14,29 +14,34 @@ const benefits = [
 /**
  * "Featured service" card (Figma 53:5203 dark / 53:5283 light, 1200 x 484, 48px radius).
  * Three columns from xl (copy 404, quote form 408, art 343 of the 1155px after the 45px left
- * padding). md: copy and form side by side with the art centred below. Below md everything stacks.
+ * padding). md: copy and form side by side with the art centred below. Below md (mobile frame
+ * 65:449 to 65:465) the copy and the quote form are two separate cards, 48px apart, with the
+ * artwork centred under them; the outer card frame only exists from md.
  */
 export function FeaturedService() {
   return (
     <article
       aria-labelledby="featured-service-heading"
-      className="service-card-frame mt-10 grid grid-cols-1 items-start gap-8 rounded-[48px] p-6 shadow-[10px_10px_5px_0_rgba(98,164,250,0.05)] sm:p-8 md:grid-cols-2 xl:mt-[54px] xl:min-h-[484px] xl:grid-cols-[404fr_408fr_343fr] xl:gap-0 xl:py-[38px] xl:pr-0 xl:pl-[44px]"
+      className="mt-10 grid grid-cols-1 items-start gap-12 md:service-card-frame md:grid-cols-2 md:gap-8 md:rounded-[48px] md:p-8 md:shadow-[10px_10px_5px_0_rgba(98,164,250,0.05)] xl:mt-[54px] xl:min-h-[484px] xl:grid-cols-[404fr_408fr_343fr] xl:gap-0 xl:py-[38px] xl:pr-0 xl:pl-[44px]"
     >
-      <div>
-        <p className="text-sm leading-5 uppercase text-section-accent sm:text-xl">Featured service</p>
+      {/* Below md this block is a card of its own (solid brand border in dark, as in the frame). */}
+      <div className="max-md:service-card-frame max-md:rounded-3xl max-md:px-6 max-md:pt-[29px] max-md:pb-8 max-md:text-center max-md:shadow-[10px_10px_5px_0_rgba(98,164,250,0.05)] max-md:dark:[--service-card-border:linear-gradient(var(--color-brand),var(--color-brand))]">
+        <p className="text-base leading-5 uppercase text-eyebrow sm:text-xl md:text-left lg:text-section-accent">
+          Featured service
+        </p>
         <h3
           id="featured-service-heading"
-          className="mt-[13px] text-[28px] leading-[1.1] font-semibold sm:text-4xl sm:leading-9 md:text-[28px] md:leading-[1.1] xl:text-4xl xl:leading-9"
+          className="mt-2 text-[34px] leading-[normal] font-bold sm:text-4xl md:mt-[13px] md:text-left md:text-[28px] md:leading-[1.1] md:font-semibold xl:text-4xl xl:leading-9"
         >
-          Turn your gift cards
-          <br className="max-xl:hidden" /> into value.
+          Turn your gift<br className="md:hidden" /> cards
+          <br className="max-xl:hidden" /> into <br className="md:hidden" />value.
         </h3>
-        <p className="mt-4 max-w-[303px] text-base leading-5">
+        <p className="mx-auto mt-3.5 max-w-[303px] text-base leading-5 md:mx-0 md:mt-4 md:text-left">
           Have a gift card you don’t need? Trade it through Wallecta and receive value without the
           unnecessary complexity.
         </p>
 
-        <ul className="mt-[26px] flex flex-col gap-2">
+        <ul className="mt-3 flex flex-col gap-2 pl-[5px] text-left md:mt-[26px] md:pl-0">
           {benefits.map((benefit) => (
             <li key={benefit} className="flex items-center gap-1">
               <Image
@@ -53,7 +58,7 @@ export function FeaturedService() {
         <Button
           asChild
           variant="ctaOutline"
-          className="mt-[10px] h-12 w-[200px] justify-between border-[length:1px] border-eyebrow pr-[14px] pl-[23px] text-eyebrow shadow-none hover:bg-eyebrow/10"
+          className="mt-5 h-12 w-[200px] justify-between max-md:mx-auto max-md:flex md:mt-[10px] border-[length:1px] border-eyebrow pr-[14px] pl-[23px] text-eyebrow shadow-none hover:bg-eyebrow/10"
         >
           <Link href="/signup">
             Start Trading

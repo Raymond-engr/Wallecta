@@ -26,14 +26,14 @@ function Logo() {
         width={77}
         height={28}
         preload
-        className="dark:hidden"
+        className="h-auto w-14 sm:w-[77px] dark:hidden"
       />
       <Image
         src="/images/brand/wallecta-logo-nav-dark.svg"
         alt="Wallecta"
         width={82}
         height={29}
-        className="hidden max-w-none xl:-ml-[3px] dark:block"
+        className="hidden h-auto w-14 max-w-none sm:w-[82px] xl:-ml-[3px] dark:block"
       />
     </Link>
   );
@@ -49,9 +49,9 @@ export function SiteNav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="relative z-20 px-6 pt-6 xl:pt-[58px]">
+    <header className="relative z-20 px-3 pt-4 sm:px-6 sm:pt-6 xl:pt-[58px]">
       <div className="relative mx-auto max-w-[1200px]">
-        <div className="flex h-16 items-center rounded-full bg-nav-surface px-5 shadow-[10px_10px_5px_2px_rgba(0,0,0,0.02)] xl:h-[76px] xl:px-0">
+        <div className="flex h-11 items-center sm:h-16 sm:rounded-full sm:bg-nav-surface sm:px-5 sm:shadow-[10px_10px_5px_2px_rgba(0,0,0,0.02)] xl:h-[76px] xl:px-0">
           {/* Desktop */}
           {/* Fixed-width slot: the dark logo is wider than the light one but must not shift the links. */}
           <div className="ml-[25px] hidden w-[77px] shrink-0 xl:block">
@@ -98,7 +98,7 @@ export function SiteNav() {
           {/* Below xl */}
           <div className="flex w-full items-center justify-between xl:hidden">
             <Logo />
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-0 sm:gap-3">
               <ThemeToggle />
               <Button asChild variant="navCta" size="nav" className="hidden px-6 sm:inline-flex">
                 <Link href="/signup">Get Started</Link>
@@ -109,7 +109,7 @@ export function SiteNav() {
                 aria-expanded={open}
                 aria-controls="mobile-menu"
                 aria-label={open ? "Close menu" : "Open menu"}
-                className="grid size-11 place-content-center rounded-full text-heading"
+                className="-mr-2 grid size-11 place-content-center rounded-full text-heading sm:mr-0"
               >
                 {open ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
               </button>

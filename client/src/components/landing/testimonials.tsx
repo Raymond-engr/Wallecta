@@ -34,7 +34,8 @@ const testimonials: Testimonial[] = [
  * `bg-section` with its own 1440px canvas. Content is 1195px wide (x=122 to 1317), so the side
  * margin is 8.472cqw; the cards fill it. Figma centres the heading block, intro and figures at
  * x=703, 17px left of the canvas centre, so that block is nudged the same way from lg.
- * Vertical rhythm at 1440: eyebrow y=54, heading y=102, intro y=162, figures y=234, second
+ * Mobile (Figma 65:466 to 65:497, dark only) is one centred column: heading, intro, four figures
+ * in a row, the second heading and one card at a time. Vertical rhythm at 1440: eyebrow y=54, heading y=102, intro y=162, figures y=234, second
  * eyebrow y=379, heading y=413, cards y=530, arrows y=822, section height 1024.
  */
 export function Testimonials() {
@@ -42,48 +43,54 @@ export function Testimonials() {
     <section
       id="testimonials"
       aria-labelledby="testimonials-heading"
-      className="relative isolate overflow-clip bg-section"
+      className="relative isolate overflow-x-clip bg-section lg:overflow-y-clip dark:max-lg:bg-transparent"
     >
       <div className="@container relative mx-auto max-w-[1440px]">
         {/* Dark only: "Ellipse 30" (top right) and "Ellipse 29" (bottom left), 864px, brand, blur 400px. */}
         <Glow
           variant="strong"
-          className="hidden dark:block"
+          className="hidden dark:lg:block"
           style={{ right: px(-785), top: px(-692), width: px(864), height: px(864) }}
         />
         <Glow
           variant="strong"
-          className="hidden dark:block"
+          className="hidden dark:lg:block"
           style={{ left: px(-673), bottom: px(-752), width: px(864), height: px(864) }}
         />
+        {/* Dark, below lg: Figma 65:378, 864px circle bleeding in from the right edge. */}
+        <Glow
+          variant="strong"
+          className="hidden dark:max-lg:block"
+          style={{ right: -770, bottom: -735, width: 864, height: 864 }}
+        />
 
-        <div className="relative px-6 py-16 lg:px-[8.472cqw] lg:pt-[3.75cqw] lg:pb-[10.694cqw]">
+        <div className="relative px-4 pt-9 pb-12 sm:px-6 lg:px-[8.472cqw] lg:pt-[3.75cqw] lg:pb-[10.694cqw]">
           <div className="text-center lg:-translate-x-[1.181cqw]">
-            <p className="text-sm leading-4 font-semibold uppercase text-section-accent sm:text-base">
+            <p className="text-base leading-4 uppercase text-eyebrow sm:font-semibold lg:font-semibold lg:text-section-accent">
               Trusted by millions
             </p>
             <h2
               id="testimonials-heading"
-              className="mt-6 text-[28px] leading-[1.1] font-bold sm:text-[40px] lg:mt-8 lg:text-[min(3.333cqw,48px)] lg:leading-none"
+              className="mt-3 text-[34px] leading-[normal] font-bold text-balance sm:text-[40px] lg:mt-8 lg:text-[min(3.333cqw,48px)] lg:leading-none"
             >
               Real People. Real Transactions.
             </h2>
-            <p className="mx-auto mt-3 max-w-[720px] text-base leading-5 text-section-accent">
+            <p className="mx-auto mt-3 max-w-[720px] text-base leading-5 text-eyebrow lg:text-section-accent">
               Join thousands of users who trust Wallecta with their digital value needs.
             </p>
             <TrustStats />
           </div>
 
-          <div className="mt-16 lg:mt-[81px]">
-            <p className="text-sm leading-4 font-semibold uppercase text-section-accent sm:text-base lg:pl-[3px]">
+          <div className="mt-12 text-center lg:mt-[81px] lg:text-left">
+            <p className="text-base leading-4 font-semibold uppercase text-eyebrow lg:pl-[3px] lg:text-section-accent">
               What our users say
             </p>
-            <h3 className="mt-[18px] text-[28px] leading-[1.1] font-semibold sm:text-4xl sm:leading-9">
+            <h3 className="mt-2 text-[34px] leading-[normal] font-bold text-balance sm:text-[40px] lg:mt-[18px] lg:text-4xl lg:leading-9 lg:font-semibold">
               Trusted by people, loved for simplicity.
             </h3>
           </div>
 
-          <div className="mt-8 lg:mt-[81px]">
+          <div className="mt-6 lg:mt-[81px]">
             <TestimonialCarousel testimonials={testimonials} />
           </div>
         </div>

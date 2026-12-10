@@ -68,7 +68,7 @@ const socials = [
  */
 export function SiteFooter() {
   return (
-    <footer className="bg-section">
+    <footer className="bg-section dark:max-lg:bg-transparent">
       <div className="@container mx-auto max-w-[1440px]">
         <div className="relative flex flex-col gap-10 px-6 pt-12 pb-12 lg:block lg:h-[231px] lg:p-0">
           <div className="flex flex-col gap-4 lg:contents">

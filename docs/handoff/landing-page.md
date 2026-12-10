@@ -1,6 +1,6 @@
 # Handoff: Landing page (`/`)
 
-Source: Figma file `QOO2CoD2JYMiHX3jEChfoX`. Hero: `18:892` (light) and `18:956` (dark). "Our services" section: `50:5134` (light) and `50:5104` (dark). "How Wallecta works" section: `53:5247` (light) and `53:5167` (dark). Figures and testimonials section: `54:5413` (light) and `54:5326` (dark). Call-to-action banner and footer: `65:333` (light) and `64:148` (dark). Read `client/CONVENTIONS.md` first.
+Source: Figma file `QOO2CoD2JYMiHX3jEChfoX`. Hero: `18:892` (light) and `18:956` (dark). "Our services" section: `50:5134` (light) and `50:5104` (dark). "How Wallecta works" section: `53:5247` (light) and `53:5167` (dark). Figures and testimonials section: `54:5413` (light) and `54:5326` (dark). Call-to-action banner and footer: `65:333` (light) and `64:148` (dark). **Mobile (402px, dark only, whole page): `65:357`.** Read `client/CONVENTIONS.md` first.
 Components are in `client/src/components/landing/`. The theme lives in `client/src/lib/theme.ts` and `client/src/components/theme-toggle.tsx`.
 
 ## Done
@@ -21,7 +21,14 @@ Components are in `client/src/components/landing/`. The theme lives in `client/s
 - **Call to action and footer** (`cta-banner.tsx`, `site-footer.tsx`, `footer-theme-switch.tsx`, `footer-icons.tsx`): the "Ready to move your digital value" banner and the footer with logo, four link columns, social icons, copyright and a Light | Dark switch. Both sit after `<Testimonials />` in `page.tsx` (the banner follows the section directly, with the testimonials' own bottom padding as the gap).
 - The two Figma groups hold the banner and footer content only (their coordinates were all 0,0 in the generated code, so positions come from the Figma plugin API). Checked in a headless browser with real Sora and Manrope: at 1440 every banner and footer element sits within 1px of the frames in both themes (banner 260px tall, footer starts 260px below the banner top; lockup x=118.5, columns x=527.5 / 676.5 / 830.5 / 971.5, socials x=1195, switch pill x=1200). No sideways scroll at 360, 390, 768, 1024, 1280, 1920. The switch changes the theme and its `aria-pressed` state.
 
+- **Mobile and tablet** (everything above the footer; the footer was left as it already was). Below `lg` the page follows the mobile frame `65:357` (402px wide, dark only): centred hero with the phone drawn at full size and cropped by the page, centred services header with cards 24px apart, three centred steps, the featured card and the quote form as two separate cards with the art under them, centred figures and one testimonial at a time, and a centred banner with the top of the phone. Tablet (`sm` to `lg`) is the same composition with larger type; `md` and up keep the existing timeline and two-column featured card, services go to two columns (the third card centred) and the testimonial track keeps its sideways scroll. Light mode below `lg` has no frame: it reuses the dark layout with the light tokens.
+- How it is built: no new components, only responsive classes. Desktop (`lg` and up) is unchanged: a pixel diff of the original and new build at 1440, 1280 and 1024 in both themes differs only in sub-pixel text rendering of one heading and in image resampling (the `sizes` attributes changed). `hero-art.tsx` keeps one set of images and gives each layer two position sets as CSS variables (`--m*` mobile px from the centre, `--d*` desktop cqw), picked with `lg:`.
+- Checked in a headless browser with real Sora and the real artwork at 360, 402 and 768 (dark) and 402 (light); no sideways scroll. Hero eyebrow, H1, buttons, feature row and phone sit within 1 to 6px of the frame's y positions (the frame's own status bar offsets everything by 45px).
+
 ## Remaining
+- Mobile: if the owner wants the frame's exact 7px labels or 4.5px step text back, they are in `hero-features.tsx`, `steps-timeline.tsx` and `trust-stats.tsx` (see "Differences from Figma"). I did not copy them because they are unreadable.
+- Mobile: there is no light-mode mobile frame. Ask the designer for one, or accept the derived layout.
+- Tablet has no frame at all (`sm` to `lg`). It is the mobile layout scaled up; check it with the designer.
 - Add the six testimonial assets: `./fetch-testimonials-assets.sh` (see `client/public/images/ASSETS.md`). Compare with the frames again once the real photos, star and icons are in.
 - Testimonials: the three quotes and the "1M+ / 5M+ / 100+ / 24/7" figures are the design's sample content, kept in `testimonials.tsx` and `trust-stats.tsx`. Replace with API data. With only three testimonials the previous / next buttons have nothing to scroll from 1280px up.
 - Footer: confirm the background. The frames have none, so the banner and footer use the shared `section` token (`#06064a` dark, `#fafbff` light), like the testimonials frames. Bottom padding under the switch is 64px, measured from the screenshot because the frame ends at the switch.
@@ -66,9 +73,20 @@ Components are in `client/src/components/landing/`. The theme lives in `client/s
 - The nav chevron is dark grey on navy in the dark frame, so it is nearly invisible. I let it follow the text color.
 - The dark logo is 82px wide and sits 3px further left than the 76.5px light logo.
 - Below 1280px the full navbar does not fit. The collapsed version (logo, toggle, Get Started, menu button) is my own.
-- There is no mobile or tablet frame. Behavior below 1440px is described below.
+- Mobile exists for dark only (`65:357`); there is no light mobile frame and no tablet frame. Behavior below 1440px is described below.
+- Mobile frame: the "View all Services" link is missing from it. I kept it, centred under the cards.
+- Mobile frame: the "Trusted by people, loved for simplicity." heading is left-aligned at x=28 while its eyebrow is centred. I centred both.
+- Mobile frame: the hero feature labels are 7px, the step texts 4.5 to 8px and the figure labels 6px (the frame looks scaled down from a larger one). Readable sizes are used instead (see below).
+- Mobile frame: eyebrows are `#B9B9F8` (the `eyebrow` token) where desktop dark uses `#8E8EF4` (`section-accent`). Mobile and tablet use `eyebrow`.
+- Mobile frame: the banner heading ends in a full stop ("digital value."); the desktop frame does not. Kept without.
 
 ## Differences from Figma
+- Mobile and tablet (below `lg`): hero feature row is four columns with the label under a 34px circle (11px label; the frame has 7px labels beside the circle). Steps are three centred columns with 12px text (the frame has 4.5 to 8px). The four figures are a row of four with the label under the icon (12px label, 22px figure). Tablet makes these circles and labels larger.
+- Mobile and tablet: the navbar is a plain row (logo, toggle, menu) below `sm`, as in the frame, and the pill from `sm`. The theme toggle keeps its 45px size (the frame draws it 33px).
+- Mobile and tablet: the hero art glow behind the phone is hidden below `lg` (the mobile frame has none). The dark page glows below `lg` are fixed-pixel 864px circles at the frame's positions (hero, services, how it works, testimonials; `dark:max-lg:block`). So that they are not cut at section edges, the sections, the banner and the footer have a transparent background and no vertical clipping in dark below `lg`; the page colour comes from `LandingShell`. Light mode is unchanged.
+- Mobile and tablet: the dark gift-card art offset of the first service card only applies from `lg` (the mobile frame uses the light offset in dark).
+- Mobile and tablet: below `md` the featured service card and the quote form are separate cards with a solid brand border in dark (the frame), and the quote fields use the page colour in dark and are 51px tall. From `md` they are inside one card as before.
+- Mobile and tablet: heading sizes follow the frame (34px bold section headings, 48px for "Simple from Start to finish.", 42px ExtraBold hero H1). Sora 800 was added to the font weights in `app/layout.tsx` for the hero H1.
 - Testimonials: the arrows are lucide `ArrowLeft` / `ArrowRight` (1.5 stroke), not the rotated `ic:twotone-arrow-downward` exports. They are brand blue in light and white in dark. The dash before "verified user." is a CSS rule, not the exported SVG. The user and transfer icons reuse the How it works files.
 - Testimonials: the quote line breaks only apply from 1440px (the `Lines` helper); below that the text wraps naturally. The rating is a `role="img"` group labelled "Rated 5 out of 5". "Trusted by millions" and "What our users say" are typed in normal case and uppercased with CSS.
 - Testimonials layout: the four figures are in one row from `lg`, two columns from `sm`, one column below. The cards are a three-column grid from `xl`; below it they keep their 385px width (at most the viewport minus 48px) in a sideways scroll-snap track, which the buttons move.

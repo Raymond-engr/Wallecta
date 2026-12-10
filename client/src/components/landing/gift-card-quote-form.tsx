@@ -19,6 +19,8 @@ const cardTypes = ["Amazon", "Apple", "Google Play", "Steam", "eBay", "Walmart"]
 /**
  * "Sell Gift Card" quote panel (Figma 53:5222 dark / 53:5302 light, 408 x 399). Fields are 56px
  * tall with an 8px radius. Light fields are plain white; dark fields add a 1px brand border.
+ * Below md it is a card of its own (mobile frame 65:459, 372 x 364, 51px fields on the page
+ * colour, solid brand border).
  */
 export function GiftCardQuoteForm() {
   const id = useId();
@@ -46,9 +48,9 @@ export function GiftCardQuoteForm() {
       onSubmit={onSubmit}
       noValidate
       aria-labelledby={`${id}-title`}
-      className="service-panel-frame rounded-[32px] px-[22px] pt-[42px] pb-[49px] shadow-[10px_10px_5px_0_rgba(98,164,250,0.05)]"
+      className="service-panel-frame rounded-[29px] px-[22px] pt-[39px] pb-[46px] shadow-[10px_10px_5px_0_rgba(98,164,250,0.05)] max-md:dark:[--service-panel-border:linear-gradient(var(--color-brand),var(--color-brand))] md:rounded-[32px] md:pt-[42px] md:pb-[49px]"
     >
-      <h4 id={`${id}-title`} className="text-lg leading-[18px] font-semibold">
+      <h4 id={`${id}-title`} className="text-base leading-[18px] font-semibold md:text-lg">
         Sell Gift Card
       </h4>
 
@@ -76,7 +78,7 @@ export function GiftCardQuoteForm() {
           onChange={(event) => setCardType(event.target.value)}
           aria-invalid={errors.cardType ? true : undefined}
           aria-describedby={errors.cardType ? `${id}-type-error` : undefined}
-          className="h-14 w-full appearance-none rounded-lg border border-service-field-line bg-service-select pr-12 pl-[53px] text-base leading-4 text-heading/60 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
+          className="h-[51px] w-full appearance-none rounded-lg border border-service-field-line bg-service-select pr-12 pl-[53px] text-base leading-4 text-heading/60 max-md:dark:bg-service-card md:h-14 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
         >
           {cardTypes.map((type) => (
             <option key={type} value={type}>
@@ -105,12 +107,12 @@ export function GiftCardQuoteForm() {
         aria-invalid={errors.amount ? true : undefined}
         aria-describedby={errors.amount ? `${id}-amount-error` : undefined}
         className={cn(
-          "mt-2 rounded-lg border-service-field-line bg-service-field px-[9px] font-menu font-semibold text-heading/80 placeholder:text-heading/40",
+          "mt-2 h-[51px] rounded-lg border-service-field-line bg-service-field px-[9px] font-menu font-semibold text-heading/80 placeholder:text-heading/40 max-md:dark:bg-service-card md:h-14",
         )}
       />
       <FieldError id={`${id}-amount-error`} message={errors.amount} />
 
-      <Button type="submit" className="mt-[39px] w-full rounded-full">
+      <Button type="submit" className="mt-[39px] h-[51px] w-full rounded-full md:h-14">
         Get Quote
       </Button>
     </form>

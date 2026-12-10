@@ -41,12 +41,12 @@ export function TestimonialCarousel({ testimonials }: { testimonials: readonly T
       <ul
         id={trackId}
         ref={trackRef}
-        className="-mx-6 -my-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 py-4 [scrollbar-width:none] scroll-px-6 lg:-mx-[8.472cqw] lg:px-[8.472cqw] lg:scroll-px-[8.472cqw] xl:mx-0 xl:grid xl:grid-cols-3 xl:overflow-visible xl:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 -my-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 py-4 [scrollbar-width:none] scroll-px-4 sm:-mx-6 sm:px-6 sm:scroll-px-6 lg:-mx-[8.472cqw] lg:px-[8.472cqw] lg:scroll-px-[8.472cqw] xl:mx-0 xl:grid xl:grid-cols-3 xl:overflow-visible xl:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {testimonials.map((testimonial) => (
           <li
             key={testimonial.name}
-            className="w-[min(385px,calc(100cqw-3rem))] shrink-0 snap-start xl:w-auto"
+            className="w-[min(385px,calc(100cqw-2rem))] shrink-0 snap-start sm:w-[min(385px,calc(100cqw-3rem))] xl:w-auto"
           >
             <TestimonialCard testimonial={testimonial} />
           </li>
