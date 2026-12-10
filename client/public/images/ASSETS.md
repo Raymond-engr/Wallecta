@@ -179,3 +179,20 @@ Both under `client/public/images/transactions/`, SVG.
 
 The shield in "Stay safe, Stay Secure" (`image 28`, `76:2693`) is the same image as the gift-cards one (`19:251`), so the
 page uses `images/gift-cards/security.png`.
+
+### Airtime & Data page (frame `77:3015`, file `QOO2CoD2JYMiHX3jEChfoX`)
+
+Run `./fetch-airtime-assets.sh` from the repo root (links expire 7 days after 2026-12-10), or export by hand.
+All files go in `client/public/images/airtime/`, PNG, original image (not a render of the layer).
+Every icon on this page is lucide, and the circles, bars and tab tint are CSS.
+
+| Layer (node id) | Format | Scale | Save as | Drawn at |
+|---|---|---|---|---|
+| `image 42`, MTN logo (`77:3310`) | PNG | original image | `networks/mtn.png` | 44 x 44 round (22 x 22 in data plans, 24 x 18 in the network field) |
+| `image 41`, Airtel logo (`77:3299`) | PNG | original image | `networks/airtel.png` | same sizes |
+| `image 43`, Glo logo (`77:3321`) | PNG | original image | `networks/glo.png` | same sizes |
+| `image 44`, 9mobile logo (`77:3433`) | PNG | original image | `networks/9mobile.png` | same sizes |
+| `Nigeria` flag (`77:3405`) | PNG | original image | `flags/ng.png` | 18 x 18 round |
+
+Reused, nothing to export: the shield on the "Secured & Verified" card (`image 28`, `77:3275`, 92 x 69) has the same
+proportions as `gift-cards/security.png`, so the card uses that file. Check it looks the same.
