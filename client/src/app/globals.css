@@ -193,3 +193,12 @@
   background-origin: border-box;
   background-clip: padding-box, border-box;
 }
+
+/* Transactions page (Figma "Transactions", node 76:2458): donut chart and legend colors */
+@theme inline {
+  --color-chart-sky: #88b8fe; /* Airtime */
+  --color-chart-azure: #6ba5fd; /* Data */
+  --color-chart-amber: #efa33c; /* Deposits */
+  --color-chart-green: #11a66f; /* Withdrawal */
+  --color-chart-violet: #746afc; /* Others */
+}

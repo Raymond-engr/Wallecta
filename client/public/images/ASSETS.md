@@ -166,3 +166,16 @@ Every other icon on this page is lucide, and the circles, step dots and connecto
 |---|---|---|---|
 | `user-group-03`, Total Referrals icon (`76:1836`) | SVG | 1x | `referrals/user-group.svg` |
 | `money-bag-02`, Total Earned icon (`76:1824`) | SVG | 1x | `referrals/money-bag.svg` |
+
+## Transactions page (frame `76:2458`, file `QOO2CoD2JYMiHX3jEChfoX`)
+
+Run `./fetch-transactions-assets.sh` from the repo root (links expire 7 days after 2026-12-10), or export by hand.
+Both under `client/public/images/transactions/`, SVG.
+
+| Layer (node id) | Format | Scale | Save as |
+|---|---|---|---|
+| `Vector 37`, Total Volume wave (`76:2641`) | SVG | 1x | `insights-wave.svg` |
+| `Ellipse 73`, grey dot before each Type (`76:2905`) | SVG | 1x | `type-dot.svg` |
+
+The shield in "Stay safe, Stay Secure" (`image 28`, `76:2693`) is the same image as the gift-cards one (`19:251`), so the
+page uses `images/gift-cards/security.png`.

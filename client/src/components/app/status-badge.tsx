@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 const tones = {
   Completed: "bg-success/20 text-success",
   Processing: "bg-pending/20 text-pending",
+  Pending: "bg-pending/20 text-pending",
   Failed: "bg-danger/20 text-danger",
 };
 
