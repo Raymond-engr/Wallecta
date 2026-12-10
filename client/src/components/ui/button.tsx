@@ -15,6 +15,10 @@ const buttonVariants = cva(
         outline:
           "border-line bg-background font-normal text-foreground hover:bg-black/[0.03]",
 
+        // Figma: support page "Send Email", "Call Now", "Browse FAQs" (tinted, 0.5px brand border)
+        soft:
+          "border-[0.5px] border-brand/20 bg-brand/5 font-semibold text-brand hover:bg-brand/10",
+
         // Landing page. Pill buttons; colours come from the themed tokens.
         // Figma: hero "Get Started" (200x56, soft shadow)
         cta: "rounded-full border-cta bg-cta font-semibold text-cta-foreground shadow-[5px_10px_5px_rgba(0,0,0,0.05)] hover:opacity-90",
@@ -31,6 +35,7 @@ const buttonVariants = cva(
       size: {
         default: "h-14 px-6", // 56px
         nav: "h-11 px-8", // 44px, navbar buttons
+        compact: "h-12 px-6", // 48px, buttons inside the app pages
       },
     },
     defaultVariants: { variant: "default", size: "default" },
