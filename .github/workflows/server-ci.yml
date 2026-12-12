@@ -1,0 +1,109 @@
+name: server-ci
+
+on:
+  push:
+    branches: [main, server]
+    paths:
+      - 'server/**'
+      - '.github/workflows/server-ci.yml'
+  pull_request:
+    paths:
+      - 'server/**'
+      - '.github/workflows/server-ci.yml'
+
+concurrency:
+  group: server-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: wallecta
+          POSTGRES_PASSWORD: wallecta
+          POSTGRES_DB: wallecta
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wallecta -d wallecta"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+
+    # Throwaway values for CI only. The keys are 32 bytes of base64, and differ.
+    env:
+      API_URL: http://localhost:5000
+      WEB_MAIN_ORIGIN: http://localhost:3000
+      CORS_ORIGINS: http://localhost:3000
+      DATABASE_URL: postgresql://wallecta:wallecta@localhost:5432/wallecta
+      REDIS_URL: redis://localhost:6379
+      TEST_DATABASE_URL: postgresql://wallecta:wallecta@localhost:5432/wallecta_test
+      TEST_REDIS_URL: redis://localhost:6379/1
+      JWT_ACCESS_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789
+      ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      BLIND_INDEX_KEY: ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=
+      PROVIDERS_MODE: fake
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: server/.nvmrc
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run db:generate
+
+      - name: Create test database
+        run: psql "postgresql://wallecta:wallecta@localhost:5432/postgres" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE wallecta_test'
+
+      # Applies migrations to the dev and the test database. Until the first
+      # migration is committed (docs/handoff/foundation.md), it builds the schema
+      # from schema.prisma plus prisma/sql/constraints.sql instead.
+      # Delete the `else` branch once prisma/migrations exists.
+      - name: Apply schema
+        run: |
+          for url in "$DATABASE_URL" "$TEST_DATABASE_URL"; do
+            if [ -n "$(ls -A prisma/migrations 2>/dev/null)" ]; then
+              DATABASE_URL="$url" npm run db:deploy
+            else
+              DATABASE_URL="$url" npx prisma db push --skip-generate
+              psql "$url" -v ON_ERROR_STOP=1 -f prisma/sql/constraints.sql
+            fi
+          done
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Lint rule self-test
+        run: npm run lint:selftest
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build

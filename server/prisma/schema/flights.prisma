@@ -1,0 +1,41 @@
+// Owner: flights.
+
+enum FlightTripType {
+  ONE_WAY
+  ROUND_TRIP
+
+  @@map("flight_trip_type")
+}
+
+/// passengersEncrypted is AES-256-GCM ciphertext of the passenger list (names, passport data).
+model FlightBooking {
+  id                  String         @id @default(uuid(7)) @db.Uuid
+  userId              String         @map("user_id") @db.Uuid
+  transactionId       String         @map("transaction_id") @db.Uuid
+  tripType            FlightTripType @map("trip_type")
+  originIata          String         @map("origin_iata")
+  destinationIata     String         @map("destination_iata")
+  departureDate       DateTime       @map("departure_date") @db.Timestamptz(3)
+  returnDate          DateTime?      @map("return_date") @db.Timestamptz(3)
+  airlineName         String         @map("airline_name")
+  pnrCode             String?        @map("pnr_code")
+  eTicketNumber       String?        @map("e_ticket_number")
+  passengersEncrypted String         @map("passengers_encrypted")
+  baseFareNgn         Decimal        @map("base_fare_ngn") @db.Decimal(18, 2)
+  markupNgn           Decimal        @map("markup_ngn") @db.Decimal(18, 2)
+  totalNgn            Decimal        @map("total_ngn") @db.Decimal(18, 2)
+  status              OrderStatus    @default(PENDING)
+  ticketPdfUrl        String?        @map("ticket_pdf_url")
+  createdAt           DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transaction    Transaction     @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  supportTickets SupportTicket[]
+
+  @@unique([transactionId])
+  @@index([userId, createdAt])
+  @@index([pnrCode])
+  @@index([status, createdAt])
+  @@map("flight_bookings")
+}

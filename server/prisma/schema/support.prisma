@@ -1,0 +1,44 @@
+// Owner: support.
+
+enum SupportTicketType {
+  FLIGHT_MODIFICATION
+  REFUND
+  OTHER
+
+  @@map("support_ticket_type")
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+
+  @@map("support_ticket_status")
+}
+
+model SupportTicket {
+  id              String              @id @default(uuid(7)) @db.Uuid
+  userId          String              @map("user_id") @db.Uuid
+  type            SupportTicketType
+  transactionId   String?             @map("transaction_id") @db.Uuid
+  flightBookingId String?             @map("flight_booking_id") @db.Uuid
+  status          SupportTicketStatus @default(OPEN)
+  message         String
+  resolution      String?
+  handledById     String?             @map("handled_by_id") @db.Uuid
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User           @relation("TicketOwner", fields: [userId], references: [id], onDelete: Restrict)
+  transaction   Transaction?   @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  flightBooking FlightBooking? @relation(fields: [flightBookingId], references: [id], onDelete: Restrict)
+  handledBy     User?          @relation("TicketHandler", fields: [handledById], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([transactionId])
+  @@index([flightBookingId])
+  @@index([handledById])
+  @@map("support_tickets")
+}
