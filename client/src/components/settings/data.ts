@@ -15,5 +15,5 @@ export const settingsSections: SettingsSection[] = [
   { id: "appearance", title: "Appearance", description: "Theme, Language, display", icon: SunMedium },
   { id: "language", title: "Language", description: "Data sharing, account visibility", icon: Globe },
   { id: "privacy", title: "Privacy", description: "Data sharing, account visibility", icon: LockKeyhole },
-  { id: "help", title: "Help & Support", description: "Data sharing, account visibility", icon: Headset },
+  { id: "help", title: "Help & Support", description: "FAQs, live chat, and customer support", icon: Headset },
 ];

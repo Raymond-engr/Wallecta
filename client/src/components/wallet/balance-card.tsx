@@ -1,40 +1,78 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Eye, EyeOff, Upload } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Download, Eye, EyeOff, Upload } from "lucide-react";
+import { formatNaira } from "@/lib/money";
+import { useGetWalletQuery } from "@/store/api/walletApi";
 
 export function BalanceCard() {
   const [hidden, setHidden] = useState(false);
+  const { data, isLoading } = useGetWalletQuery();
+
+  const available = data?.data.availableBalance;
+  const formattedBalance = available ? formatNaira(available) : "₦204,678.33";
   const money = (v: string) => (hidden ? "₦••••••" : v);
   const Icon = hidden ? EyeOff : Eye;
 
   return (
-    <section aria-labelledby="balance" className="rounded-card bg-brand p-5 text-white sm:min-h-[260px] sm:px-[29px] sm:pb-[19px] sm:pt-[27px]">
-      <div className="flex items-center gap-3">
-        <h2 id="balance" className="text-base">Total Balance</h2>
-        <button type="button" onClick={() => setHidden(!hidden)} aria-pressed={hidden} aria-label="Hide balances">
-          <Icon className="size-4" />
-        </button>
+    <section
+      aria-labelledby="balance"
+      className="relative overflow-hidden rounded-[20px] bg-gradient-to-br from-brand via-brand to-brand-hover p-5 text-white shadow-[0_12px_28px_rgba(47,47,228,0.25)] sm:px-7 sm:py-6"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <h2 id="balance" className="text-xs font-medium text-white/85 sm:text-sm">
+            Total Balance
+          </h2>
+          <button
+            type="button"
+            onClick={() => setHidden(!hidden)}
+            aria-pressed={hidden}
+            aria-label={hidden ? "Show balance" : "Hide balance"}
+            className="grid size-6 place-items-center rounded-full bg-white/15 transition-colors hover:bg-white/25"
+          >
+            <Icon className="size-3.5" aria-hidden />
+          </button>
+        </div>
+
+        <Link
+          href="/transactions"
+          className="inline-flex items-center gap-0.5 rounded-full bg-white/12 px-2.5 py-1 text-[11px] font-semibold text-white/95 transition-colors hover:bg-white/20"
+        >
+          Transaction History
+          <ChevronRight className="size-3.5" aria-hidden />
+        </Link>
       </div>
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <p className="font-amount text-4xl font-bold">{money("₦204,678.33")}</p>
-        <p className="text-base text-[#2bff00]">12.5%<span className="block text-[10px] text-canvas">vs. last week</span></p>
+
+      {/* Clicking specifically on the money value navigates to /wallet */}
+      <div className="mt-3">
+        <Link
+          href="/wallet"
+          aria-label="Open wallet details"
+          className="inline-block rounded-lg py-0.5 pr-2 font-amount text-3xl font-bold tabular-nums tracking-tight transition-colors hover:bg-white/10 sm:text-4xl"
+        >
+          {isLoading && !data ? (
+            <span className="inline-block h-9 w-44 animate-pulse rounded-lg bg-white/20 align-middle" />
+          ) : (
+            money(formattedBalance)
+          )}
+        </Link>
       </div>
-      <dl className="mt-9 flex flex-wrap gap-x-[30px] gap-y-2 text-xs">
-        {["₦205,687.88", "₦14,600.77", "₦10,000.00"].map((v) => (
-          <div key={v}>
-            <dt className="font-extralight">Available Balance</dt>
-            <dd className="mt-1 font-semibold">{money(v)}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-5 grid grid-cols-2 gap-[9px] text-base font-semibold">
-        <button type="button" className="flex h-9 items-center justify-center gap-3 rounded-lg bg-canvas text-brand">
-          <Download className="size-5" aria-hidden /> Deposit
-        </button>
-        <button type="button" className="flex h-9 items-center justify-center gap-3 rounded-lg border-[0.5px] border-canvas">
-          <Upload className="size-5" aria-hidden /> Withdraw
-        </button>
+
+      <div className="mt-5 grid grid-cols-2 gap-2.5 text-sm font-semibold">
+        <Link
+          href="/wallet"
+          className="flex h-10 items-center justify-center gap-2 rounded-xl bg-canvas text-brand transition-colors hover:bg-white"
+        >
+          <Download className="size-4" aria-hidden /> Add Money
+        </Link>
+        <Link
+          href="/wallet"
+          className="flex h-10 items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 text-white transition-colors hover:bg-white/20"
+        >
+          <Upload className="size-4" aria-hidden /> Withdraw
+        </Link>
       </div>
     </section>
   );

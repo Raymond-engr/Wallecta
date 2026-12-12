@@ -1,34 +1,54 @@
 import Link from "next/link";
-import { ArrowRight, Bitcoin, ChartNoAxesColumn, CreditCard, History, Wifi } from "lucide-react";
-import { card } from "@/components/wallet/sections";
+import {
+  Bitcoin, ChevronRight, Gift, Globe, Plane, Smartphone, Users, Wallet, Wifi,
+} from "lucide-react";
+import { card } from "@/lib/styles";
+import { cn } from "@/lib/utils";
 
-const actions = [
-  { title: "Gift Cards", text: "Trade Gift Cards", href: "/gift-cards", icon: CreditCard },
-  { title: "Crypto", text: "Buy & Sell Crypto", href: "/crypto", icon: Bitcoin },
-  { title: "Internet", text: "Buy Data Plans", href: "/airtime", icon: Wifi },
-  { title: "Airtime", text: "Top up airtime", href: "/airtime", icon: ChartNoAxesColumn },
-  { title: "Transactions", text: "View history", href: "/transactions", icon: History },
+const services = [
+  { title: "Airtime", href: "/airtime", icon: Smartphone, featured: true },
+  { title: "Data", href: "/airtime", icon: Wifi, featured: true },
+  { title: "Gift Cards", href: "/gift-cards", icon: Gift, badge: "HOT" },
+  { title: "Crypto", href: "/crypto", icon: Bitcoin },
+  { title: "eSIM", href: "/esim", icon: Globe },
+  { title: "Flights", href: "/flights", icon: Plane },
+  { title: "Refer & Earn", href: "/referrals", icon: Users },
+  { title: "Wallet", href: "/wallet", icon: Wallet },
 ];
 
-/** Figma 18:343 (636x200). Tiles are 112x136. */
+/** PalmPay/OPay-style 4-column service grid with Airtime and Data prioritized first. */
 export function QuickActions() {
   return (
-    <section aria-labelledby="quick-actions" className={`${card} px-[21px] pb-5 pt-4`}>
-      <div className="flex h-[18px] items-center justify-between text-xs font-semibold">
-        <h2 id="quick-actions" className="text-navy">Quick Actions</h2>
-        <Link href="/services" className="flex items-center gap-1.5 text-brand">
-          View all services <ArrowRight className="size-3" aria-hidden />
+    <section aria-labelledby="quick-actions" className={cn(card, "px-3.5 py-4 sm:px-5")}>
+      <div className="flex items-center justify-between">
+        <h2 id="quick-actions" className="text-sm font-bold text-navy">
+          Services
+        </h2>
+        <Link href="/airtime" className="inline-flex items-center gap-0.5 text-xs font-semibold text-brand hover:underline">
+          More <ChevronRight className="size-3.5" aria-hidden />
         </Link>
       </div>
-      <ul className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
-        {actions.map(({ title, text, href, icon: Icon }) => (
+
+      <ul className="mt-3.5 grid grid-cols-4 gap-x-2 gap-y-4">
+        {services.map(({ title, href, icon: Icon, featured, badge }) => (
           <li key={title}>
-            <Link href={href} className="flex h-34 flex-col items-center rounded-card border border-lavender/50 bg-surface px-2 pt-[11px] text-center transition-colors hover:border-brand/40">
-              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-lavender/24 text-brand">
-                <Icon className="size-6" strokeWidth={1.5} aria-hidden />
+            <Link href={href} className="group flex flex-col items-center gap-1.5 py-1 text-center">
+              <span
+                className={cn(
+                  "relative grid size-12 place-items-center rounded-2xl text-brand transition-transform group-active:scale-95",
+                  featured
+                    ? "bg-brand/15 group-hover:bg-brand/20"
+                    : "bg-surface group-hover:bg-brand/10",
+                )}
+              >
+                {badge && (
+                  <span className="absolute -right-2 -top-1.5 rounded-full border-[1.5px] border-canvas bg-danger-strong px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                    {badge}
+                  </span>
+                )}
+                <Icon className="size-[22px]" strokeWidth={1.7} aria-hidden />
               </span>
-              <span className="mt-2 text-xs font-semibold leading-[18px] text-navy">{title}</span>
-              <span className="text-[10px] leading-4 text-black">{text}</span>
+              <span className="text-[11px] font-semibold leading-tight text-navy">{title}</span>
             </Link>
           </li>
         ))}
