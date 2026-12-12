@@ -1,22 +1,49 @@
-import { ArrowRight, Check } from "lucide-react";
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, Check, ShieldAlert } from "lucide-react";
 import { card } from "@/lib/styles";
 import { cn } from "@/lib/utils";
-import { tradeButton } from "./styles";
+import { useAppSelector } from "@/store/hooks";
 
-/** Figma 36:265. */
+/**
+ * Displays live Tier 2 KYC readiness for crypto trading from authSlice.
+ */
 export function SecurityKyc() {
+  const kycTier = useAppSelector((state) => state.auth.user?.kycTier ?? 0);
+  const isTier2Verified = kycTier >= 2;
+
   return (
-    <section aria-labelledby="security-kyc" className={cn(card, "min-h-[131px] px-[34px] py-4 text-navy")}>
-      <div className="flex items-start justify-between gap-2">
-        <h2 id="security-kyc" className="text-sm font-semibold leading-[14px]">Security &amp; KYC</h2>
-        <span className="-mr-5 flex items-center gap-0.5 rounded-full bg-success/20 px-1 text-[8px] leading-[14px] text-success">
-          <Check className="size-3" aria-hidden /> Verified
-        </span>
+    <section aria-labelledby="crypto-security-kyc" className={cn(card, "p-4 text-navy")}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="crypto-security-kyc" className="text-sm font-bold text-navy">
+          Security &amp; KYC
+        </h2>
+        {isTier2Verified ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2.5 py-0.5 text-[11px] font-semibold text-success-strong">
+            <Check className="size-3" aria-hidden /> Tier 2 Verified
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-semibold text-navy">
+            <ShieldAlert className="size-3 text-warning" aria-hidden /> Tier {kycTier} Account
+          </span>
+        )}
       </div>
-      <p className="max-w-[180px] text-[10px]">Your account is fully verified and secure for crypto transactions</p>
-      <button type="button" className={cn(tradeButton, "mt-4 border-[0.5px] border-brand")}>
-        Start Trading <ArrowRight className="size-4" aria-hidden />
-      </button>
+
+      <p className="mt-2 text-xs leading-relaxed text-navy/75">
+        {isTier2Verified
+          ? "Your account is Tier 2 verified for NGN crypto buy and sell up to ₦5,000,000 daily."
+          : "Crypto buy and sell requires Tier 2 KYC verification (Government ID and selfie check)."}
+      </p>
+
+      {!isTier2Verified && (
+        <Link
+          href="/kyc"
+          className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-xl border border-brand/25 bg-surface px-3.5 text-xs font-bold text-brand transition-colors hover:bg-brand/10"
+        >
+          Upgrade to Tier 2 <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      )}
     </section>
   );
 }
