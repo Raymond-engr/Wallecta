@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChartNoAxesColumn, EllipsisVertical, Gift, Wallet, type LucideIcon } from "lucide-react";
 import { mapApiStatus, StatusBadge } from "@/components/app/status-badge";
-import { card } from "@/components/wallet/sections";
+import { card } from "@/lib/styles";
 import { formatNaira } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useGetTransactionsQuery } from "@/store/api/walletApi";

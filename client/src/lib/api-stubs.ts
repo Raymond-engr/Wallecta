@@ -1,6 +1,14 @@
 import type { FetchArgs } from "@reduxjs/toolkit/query";
-import type { AuthUser, RefreshTokenData } from "@/types/api/auth";
-import type { ApiSuccess } from "@/types/api/common";
+import { isCompanion } from "@/lib/app-mode";
+import type {
+  AuthUser,
+  CreateBeneficiaryArgs,
+  RefreshTokenData,
+  SavedBeneficiary,
+  UpdateProfileArgs,
+  UserPreferences,
+} from "@/types/api/auth";
+import type { ApiFailure, ApiSuccess } from "@/types/api/common";
 import type {
   AirtimePurchaseRecord,
   BillReceipt,
@@ -23,9 +31,18 @@ import type {
   SellGiftCardReceipt,
 } from "@/types/api/services";
 import type {
+  BankAccountResolution,
+  FundWalletArgs,
+  FundWalletResult,
+  P2pTransferArgs,
+  P2pTransferResult,
   TransactionItem,
+  UserLookupResult,
+  VirtualAccountInfo,
   WalletOverviewStats,
   WalletSummary,
+  WithdrawArgs,
+  WithdrawResult,
 } from "@/types/api/wallet";
 
 /**
@@ -47,6 +64,55 @@ const stubUser: AuthUser = {
   role: "USER",
   kycTier: 0,
   referralCode: "VIVIAN25",
+  location: "Lagos, Nigeria",
+  dateOfBirth: "1995-01-12",
+  hasTransactionPin: true,
+};
+
+const stubBeneficiaries: SavedBeneficiary[] = [
+  {
+    id: "ben-1",
+    type: "PHONE",
+    label: "Mum's Airtel",
+    identifier: "07084028447",
+    provider: "Airtel",
+    createdAtLabel: "Aug 14, 2026",
+  },
+  {
+    id: "ben-2",
+    type: "BANK",
+    label: "Chinedu GTBank",
+    identifier: "0123456789",
+    provider: "Guaranty Trust Bank (GTBank)",
+    bankCode: "058",
+    accountName: "CHINEDU OKAFOR",
+    createdAtLabel: "Aug 20, 2026",
+  },
+  {
+    id: "ben-3",
+    type: "METER",
+    label: "Lekki Home Prepaid",
+    identifier: "45120987654",
+    provider: "IKEDC",
+    createdAtLabel: "Aug 22, 2026",
+  },
+  {
+    id: "ben-4",
+    type: "P2P",
+    label: "Adaeze",
+    identifier: "@adaeze",
+    provider: "Wallecta",
+    createdAtLabel: "Aug 26, 2026",
+  },
+];
+
+const stubPreferences: UserPreferences = {
+  emailAlerts: true,
+  pushAlerts: true,
+  smsAlerts: false,
+  marketingEmails: false,
+  language: "en-NG",
+  hideBalancesOnDashboard: false,
 };
 
 const stubDataPlans: DataPlanItem[] = [
@@ -98,61 +164,246 @@ const stubAirtimePurchases: AirtimePurchaseRecord[] = [
 const stubTransactions: TransactionItem[] = [
   {
     id: "tx-1",
+    reference: "WLC-GCB-904182",
     title: "Spotify Gift Card",
     category: "GIFTCARD",
     categoryLabel: "Gift Cards",
-    detail: "5000 NGN",
-    amount: "5000.00",
+    detail: "10 USD E-Code",
+    amount: "14300.00",
+    fee: "0.00",
     direction: "DEBIT",
     status: "SUCCESS",
+    createdAt: "2026-08-28T10:24:00Z",
     createdAtLabel: "2 hours ago",
     logo: "/images/dashboard/brands/spotify.png",
+    metadata: { Brand: "Spotify US", Denomination: "$10.00", Delivery: "Instant E-Code" },
   },
   {
     id: "tx-2",
+    reference: "WLC-CRB-882104",
     title: "BTC Purchase",
     category: "CRYPTO",
     categoryLabel: "Crypto",
-    detail: "0.00005 BTC",
+    detail: "0.00072 BTC",
     amount: "75000.00",
+    fee: "500.00",
     direction: "DEBIT",
     status: "SUCCESS",
+    createdAt: "2026-08-28T08:45:00Z",
     createdAtLabel: "4 hours ago",
     logo: "/images/dashboard/brands/bitcoin.png",
+    metadata: { Asset: "Bitcoin (BTC)", Network: "Bitcoin", Destination: "bc1q...wlh" },
   },
   {
     id: "tx-3",
+    reference: "WLC-VTU-771209",
     title: "MTN Airtime",
     category: "BILLS",
-    categoryLabel: "Airtime",
+    categoryLabel: "Bills & Airtime",
     detail: "07084028447",
-    amount: "1000.00",
+    amount: "2000.00",
+    fee: "0.00",
     direction: "DEBIT",
     status: "SUCCESS",
+    createdAt: "2026-08-28T07:15:00Z",
     createdAtLabel: "6 hours ago",
+    metadata: { Network: "MTN Nigeria", Recipient: "+234 708 402 8447", Product: "VTU Airtime" },
   },
   {
     id: "tx-4",
+    reference: "WLC-DEP-664901",
     title: "Wallet Deposit",
     category: "DEPOSIT",
-    categoryLabel: "Wallet",
-    detail: "Bank Transfer",
-    amount: "50000.00",
+    categoryLabel: "Deposit",
+    detail: "Paystack Transfer",
+    amount: "120000.00",
+    fee: "50.00",
     direction: "CREDIT",
     status: "SUCCESS",
+    createdAt: "2026-08-27T18:30:00Z",
     createdAtLabel: "Yesterday",
+    metadata: { Channel: "Dedicated Virtual Account", Bank: "Wema Bank", "Net Credit": "₦119,950.00" },
   },
   {
     id: "tx-5",
-    title: "Amazon Gift Card",
+    reference: "WLC-GCS-553210",
+    title: "Amazon Gift Card Sale",
     category: "GIFTCARD",
     categoryLabel: "Gift Cards",
-    detail: "25 USD",
-    amount: "38750.00",
-    direction: "DEBIT",
-    status: "SUCCESS",
+    detail: "50 USD E-Code",
+    amount: "76000.00",
+    fee: "0.00",
+    direction: "CREDIT",
+    status: "PROCESSING",
+    createdAt: "2026-08-27T15:10:00Z",
     createdAtLabel: "Yesterday",
     logo: "/images/dashboard/brands/amazon.svg",
+    metadata: { Brand: "Amazon US", Denomination: "$50.00", Payout: "Platform NGN Wallet" },
+  },
+  {
+    id: "tx-6",
+    reference: "WLC-P2P-441890",
+    title: "Transfer to @chidi",
+    category: "P2P",
+    categoryLabel: "P2P Transfer",
+    detail: "Chidi Okafor",
+    amount: "15500.00",
+    fee: "0.00",
+    direction: "DEBIT",
+    status: "SUCCESS",
+    createdAt: "2026-08-27T11:05:00Z",
+    createdAtLabel: "Aug 27, 2026",
+    metadata: { Recipient: "@chidi (Chidi Okafor)", Note: "Lunch split" },
+  },
+  {
+    id: "tx-7",
+    reference: "WLC-WDR-339102",
+    title: "Bank Withdrawal",
+    category: "WITHDRAWAL",
+    categoryLabel: "Withdrawal",
+    detail: "GTBank •••• 4821",
+    amount: "85000.00",
+    fee: "50.00",
+    direction: "DEBIT",
+    status: "SUCCESS",
+    createdAt: "2026-08-26T16:40:00Z",
+    createdAtLabel: "Aug 26, 2026",
+    metadata: { Bank: "Guaranty Trust Bank", Account: "0123454821", "Account Name": "Vivian Verem" },
+  },
+  {
+    id: "tx-8",
+    reference: "WLC-ESM-228450",
+    title: "UK Travel eSIM (5GB)",
+    category: "ESIM",
+    categoryLabel: "Travel eSIM",
+    detail: "United Kingdom • 30d",
+    amount: "18400.00",
+    fee: "0.00",
+    direction: "DEBIT",
+    status: "SUCCESS",
+    createdAt: "2026-08-26T09:20:00Z",
+    createdAtLabel: "Aug 26, 2026",
+    metadata: { Destination: "United Kingdom", Data: "5 GB / 30 Days", ICCID: "894400001928374" },
+  },
+  {
+    id: "tx-9",
+    reference: "WLC-FLT-119384",
+    title: "Lagos to Abuja Flight",
+    category: "FLIGHT",
+    categoryLabel: "Flights",
+    detail: "LOS -> ABV • One-way",
+    amount: "142500.00",
+    fee: "1500.00",
+    direction: "DEBIT",
+    status: "PENDING",
+    createdAt: "2026-08-25T14:12:00Z",
+    createdAtLabel: "Aug 25, 2026",
+    metadata: { Route: "LOS to ABV", Airline: "Air Peace", Passenger: "Vivian Verem" },
+  },
+  {
+    id: "tx-10",
+    reference: "WLC-CRD-098231",
+    title: "USD Virtual Card Top-up",
+    category: "CARD",
+    categoryLabel: "Virtual Card",
+    detail: "$25.00 Funded",
+    amount: "39750.00",
+    fee: "250.00",
+    direction: "DEBIT",
+    status: "SUCCESS",
+    createdAt: "2026-08-25T10:05:00Z",
+    createdAtLabel: "Aug 25, 2026",
+    metadata: { Card: "USD Virtual •••• 9012", Rate: "₦1,590.00 / $1" },
+  },
+  {
+    id: "tx-11",
+    reference: "WLC-VTU-087112",
+    title: "IKEDC Prepaid Meter",
+    category: "BILLS",
+    categoryLabel: "Bills & Airtime",
+    detail: "45029182734",
+    amount: "25000.00",
+    fee: "100.00",
+    direction: "DEBIT",
+    status: "REFUNDED",
+    createdAt: "2026-08-24T19:45:00Z",
+    createdAtLabel: "Aug 24, 2026",
+    metadata: { Disco: "Ikeja Electric", Meter: "45029182734", Reason: "Vendor timeout, auto-refunded" },
+  },
+  {
+    id: "tx-12",
+    reference: "WLC-VTU-076501",
+    title: "Glo 5GB Data Plan",
+    category: "BILLS",
+    categoryLabel: "Bills & Airtime",
+    detail: "09156239846",
+    amount: "4500.00",
+    fee: "0.00",
+    direction: "DEBIT",
+    status: "FAILED",
+    createdAt: "2026-08-24T12:30:00Z",
+    createdAtLabel: "Aug 24, 2026",
+    metadata: { Network: "Glo Nigeria", Recipient: "+234 915 623 9846", Reason: "Network unavailable" },
+  },
+  {
+    id: "tx-13",
+    reference: "WLC-P2P-065400",
+    title: "Received from @amaka",
+    category: "P2P",
+    categoryLabel: "P2P Transfer",
+    detail: "Amaka Nwosu",
+    amount: "32000.00",
+    fee: "0.00",
+    direction: "CREDIT",
+    status: "SUCCESS",
+    createdAt: "2026-08-23T17:15:00Z",
+    createdAtLabel: "Aug 23, 2026",
+    metadata: { Sender: "@amaka (Amaka Nwosu)", Note: "Flight share" },
+  },
+  {
+    id: "tx-14",
+    reference: "WLC-CRS-054321",
+    title: "USDT Sell Payout",
+    category: "CRYPTO",
+    categoryLabel: "Crypto",
+    detail: "40.00 USDT",
+    amount: "61800.00",
+    fee: "0.00",
+    direction: "CREDIT",
+    status: "SUCCESS",
+    createdAt: "2026-08-23T09:50:00Z",
+    createdAtLabel: "Aug 23, 2026",
+    metadata: { Asset: "USDT (TRC-20)", Rate: "₦1,545.00 / USDT", Payout: "Platform NGN Wallet" },
+  },
+  {
+    id: "tx-15",
+    reference: "WLC-DEP-043219",
+    title: "Wallet Deposit",
+    category: "DEPOSIT",
+    categoryLabel: "Deposit",
+    detail: "Card Checkout",
+    amount: "50000.00",
+    fee: "750.00",
+    direction: "CREDIT",
+    status: "SUCCESS",
+    createdAt: "2026-08-22T14:00:00Z",
+    createdAtLabel: "Aug 22, 2026",
+    metadata: { Channel: "Paystack Card", "Net Credit": "₦49,250.00" },
+  },
+  {
+    id: "tx-16",
+    reference: "WLC-WDR-032198",
+    title: "Bank Withdrawal",
+    category: "WITHDRAWAL",
+    categoryLabel: "Withdrawal",
+    detail: "Access Bank •••• 1904",
+    amount: "45000.00",
+    fee: "50.00",
+    direction: "DEBIT",
+    status: "REFUNDED",
+    createdAt: "2026-08-21T11:20:00Z",
+    createdAtLabel: "Aug 21, 2026",
+    metadata: { Bank: "Access Bank", Account: "0048191904", Reason: "Returned by beneficiary bank" },
   },
 ];
 
@@ -278,11 +529,29 @@ const stubDepositAddresses: Record<CryptoSellQuote["network"], string> = {
   Bitcoin: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh",
 };
 
+export type StubError = { __stubError: true; status: number; body: ApiFailure };
+export type StubResult = ApiSuccess<unknown> | StubError;
+
 function ok<T>(data: T, message = "Success"): ApiSuccess<T> {
   return { success: true, message, data };
 }
 
-export function resolveApiStub(args: string | FetchArgs): ApiSuccess<unknown> | null {
+function fail(status: number, code: string, message: string, field?: string): StubError {
+  return {
+    __stubError: true,
+    status,
+    body: {
+      success: false,
+      message,
+      error: {
+        code,
+        details: field ? [{ field, message }] : undefined,
+      },
+    },
+  };
+}
+
+export function resolveApiStub(args: string | FetchArgs): StubResult | null {
   const url = typeof args === "string" ? args : args.url;
   const method = typeof args === "string" ? "GET" : (args.method ?? "GET").toUpperCase();
   const body = typeof args === "string" ? undefined : args.body;
@@ -291,7 +560,70 @@ export function resolveApiStub(args: string | FetchArgs): ApiSuccess<unknown> | 
     return ok<RefreshTokenData>({ accessToken: "stub-dev-access-token" }, "Session refreshed");
   }
   if (url === "/auth/me" && method === "GET") {
-    return ok<AuthUser>(stubUser, "Profile loaded");
+    return ok<AuthUser>({ ...stubUser }, "Profile loaded");
+  }
+  if (url === "/auth/me" && method === "PATCH") {
+    const payload = body as UpdateProfileArgs;
+    Object.assign(stubUser, {
+      firstName: payload.firstName ?? stubUser.firstName,
+      lastName: payload.lastName ?? stubUser.lastName,
+      phone: payload.phone ?? stubUser.phone,
+      location: payload.location ?? stubUser.location,
+      dateOfBirth: payload.dateOfBirth ?? stubUser.dateOfBirth,
+    });
+    return ok<AuthUser>({ ...stubUser }, "Profile updated successfully");
+  }
+  if (url === "/auth/logout" && method === "POST") {
+    return ok<null>(null, "Signed out");
+  }
+  if (url === "/auth/change-password" && method === "POST") {
+    return ok<null>(null, "Password updated successfully");
+  }
+  if (url === "/auth/transaction-pin" && method === "POST") {
+    stubUser.hasTransactionPin = true;
+    return ok<{ hasTransactionPin: boolean }>({ hasTransactionPin: true }, "Transaction PIN updated");
+  }
+  if (url === "/account" && method === "DELETE") {
+    if (stubAvailableNgn > 0) {
+      const formatted = `₦${stubAvailableNgn.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      return fail(
+        400,
+        "ACTIVE_BALANCE_EXISTS",
+        `Your wallet still has an active balance of ${formatted}. Withdraw or spend your funds before deleting your account.`,
+      );
+    }
+    return ok<null>(null, "Your Wallecta account has been permanently deleted");
+  }
+  if (url === "/users/beneficiaries" && method === "GET") {
+    return ok<SavedBeneficiary[]>([...stubBeneficiaries]);
+  }
+  if (url === "/users/beneficiaries" && method === "POST") {
+    const payload = body as CreateBeneficiaryArgs;
+    const created: SavedBeneficiary = {
+      id: `ben-${Date.now()}`,
+      type: payload.type,
+      label: payload.label,
+      identifier: payload.identifier,
+      provider: payload.provider,
+      bankCode: payload.bankCode,
+      accountName: payload.accountName,
+      createdAtLabel: "Just now",
+    };
+    stubBeneficiaries.unshift(created);
+    return ok<SavedBeneficiary>(created, "Beneficiary saved");
+  }
+  if (url.startsWith("/users/beneficiaries/") && method === "DELETE") {
+    const id = url.split("/").pop() ?? "";
+    const idx = stubBeneficiaries.findIndex((b) => b.id === id);
+    if (idx !== -1) stubBeneficiaries.splice(idx, 1);
+    return ok<{ id: string }>({ id }, "Beneficiary removed");
+  }
+  if (url === "/users/preferences" && method === "GET") {
+    return ok<UserPreferences>({ ...stubPreferences });
+  }
+  if (url === "/users/preferences" && method === "PATCH") {
+    Object.assign(stubPreferences, body as Partial<UserPreferences>);
+    return ok<UserPreferences>({ ...stubPreferences }, "Preferences saved");
   }
   if (url === "/wallet" && method === "GET") {
     return ok<WalletSummary>({
@@ -300,6 +632,150 @@ export function resolveApiStub(args: string | FetchArgs): ApiSuccess<unknown> | 
       lockedBalance: "0.00",
       currency: "NGN",
     });
+  }
+  if (url === "/wallet/virtual-account" && method === "GET") {
+    return ok<VirtualAccountInfo>({
+      bankName: "Wema Bank",
+      accountNumber: "8123456789",
+      accountName: "Vivian Verem - Wallecta",
+      feeNgn: "50.00",
+    });
+  }
+  if (url === "/wallet/fund" && method === "POST") {
+    const payload = body as FundWalletArgs;
+    const gross = Number(payload.amount);
+    const fee = Math.min(gross * 0.015, 2000);
+    const net = Math.max(0, gross - fee);
+    stubAvailableNgn += net;
+    const reference = `WLC-DEP-${Date.now().toString().slice(-6)}`;
+    stubTransactions.unshift({
+      id: `tx-${Date.now()}`,
+      reference,
+      title: "Wallet Deposit",
+      category: "DEPOSIT",
+      categoryLabel: "Deposit",
+      detail: "Paystack Checkout",
+      amount: net.toFixed(2),
+      fee: fee.toFixed(2),
+      direction: "CREDIT",
+      status: "SUCCESS",
+      createdAt: new Date().toISOString(),
+      createdAtLabel: "Just now",
+      metadata: { Channel: "Paystack Checkout", Gross: `₦${gross.toFixed(2)}`, "Net Credit": `₦${net.toFixed(2)}` },
+    });
+    return ok<FundWalletResult>(
+      {
+        reference,
+        amount: gross.toFixed(2),
+        fee: fee.toFixed(2),
+        netAmount: net.toFixed(2),
+        status: "SUCCESS",
+      },
+      `₦${net.toLocaleString("en-US", { minimumFractionDigits: 2 })} credited to your wallet`,
+    );
+  }
+  if (url.startsWith("/wallet/resolve-account") && method === "GET") {
+    const rawParams =
+      typeof args === "string"
+        ? {}
+        : ((args.params as Record<string, string | undefined> | undefined) ?? {});
+    const bankCode = String(rawParams.bankCode ?? "058");
+    const accountNumber = String(rawParams.accountNumber ?? "0123456789");
+    const bankNames: Record<string, string> = {
+      "058": "Guaranty Trust Bank (GTBank)",
+      "044": "Access Bank",
+      "057": "Zenith Bank",
+      "011": "First Bank of Nigeria",
+      "033": "United Bank for Africa (UBA)",
+      "50211": "Kuda Microfinance Bank",
+      "999992": "OPay",
+      "50515": "Moniepoint",
+    };
+    return ok<BankAccountResolution>({
+      bankCode,
+      bankName: bankNames[bankCode] ?? "Nigerian Bank",
+      accountNumber,
+      accountName: "VIVIAN VEREM",
+    });
+  }
+  if (url === "/wallet/withdraw" && method === "POST") {
+    const payload = body as WithdrawArgs;
+    const amountNum = Number(payload.amount);
+    const fee = 50;
+    stubAvailableNgn = Math.max(0, stubAvailableNgn - (amountNum + fee));
+    const isManual = amountNum > 200000;
+    const status = isManual ? "PENDING_MANUAL_PAYOUT" : "SUCCESS";
+    const reference = `WLC-WDR-${Date.now().toString().slice(-6)}`;
+    stubTransactions.unshift({
+      id: `tx-${Date.now()}`,
+      reference,
+      title: "Bank Withdrawal",
+      category: "WITHDRAWAL",
+      categoryLabel: "Withdrawal",
+      detail: `Acct •••• ${payload.accountNumber.slice(-4)}`,
+      amount: amountNum.toFixed(2),
+      fee: fee.toFixed(2),
+      direction: "DEBIT",
+      status: isManual ? "PROCESSING" : "SUCCESS",
+      createdAt: new Date().toISOString(),
+      createdAtLabel: "Just now",
+      metadata: { Account: payload.accountNumber, "Account Name": "VIVIAN VEREM" },
+    });
+    return ok<WithdrawResult>(
+      { reference, status },
+      isManual
+        ? "Withdrawal submitted and pending approval"
+        : `₦${amountNum.toLocaleString("en-US", { minimumFractionDigits: 2 })} sent to your bank`,
+    );
+  }
+  if (url.startsWith("/users/lookup") && method === "GET") {
+    const rawParams =
+      typeof args === "string"
+        ? {}
+        : ((args.params as Record<string, string | undefined> | undefined) ?? {});
+    const q = String(rawParams.query ?? "@chidi").replace(/^@/, "");
+    const clean = q.split("@")[0] || "chidi";
+    const display = clean.charAt(0).toUpperCase() + clean.slice(1);
+    return ok<UserLookupResult>({
+      username: clean.toLowerCase(),
+      fullName: `${display} Okafor`,
+    });
+  }
+  if (url === "/wallet/p2p" && method === "POST") {
+    const payload = body as P2pTransferArgs;
+    const amountNum = Number(payload.amount);
+    stubAvailableNgn = Math.max(0, stubAvailableNgn - amountNum);
+    const cleanHandle = payload.recipient.replace(/^@/, "").split("@")[0] || "chidi";
+    const fullName = `${cleanHandle.charAt(0).toUpperCase() + cleanHandle.slice(1)} Okafor`;
+    const reference = `WLC-P2P-${Date.now().toString().slice(-6)}`;
+    stubTransactions.unshift({
+      id: `tx-${Date.now()}`,
+      reference,
+      title: `Transfer to @${cleanHandle.toLowerCase()}`,
+      category: "P2P",
+      categoryLabel: "P2P Transfer",
+      detail: fullName,
+      amount: amountNum.toFixed(2),
+      fee: "0.00",
+      direction: "DEBIT",
+      status: "SUCCESS",
+      createdAt: new Date().toISOString(),
+      createdAtLabel: "Just now",
+      metadata: {
+        Recipient: `@${cleanHandle.toLowerCase()} (${fullName})`,
+        ...(payload.note ? { Note: payload.note } : {}),
+      },
+    });
+    return ok<P2pTransferResult>(
+      {
+        reference,
+        recipientUsername: cleanHandle.toLowerCase(),
+        recipientName: fullName,
+        amount: amountNum.toFixed(2),
+        status: "SUCCESS",
+      },
+      `₦${amountNum.toLocaleString("en-US", { minimumFractionDigits: 2 })} sent to @${cleanHandle.toLowerCase()}`,
+    );
   }
   if (url.startsWith("/wallet/overview") && method === "GET") {
     const is30 = url.includes("range=30");
@@ -314,11 +790,45 @@ export function resolveApiStub(args: string | FetchArgs): ApiSuccess<unknown> | 
     });
   }
   if (url.startsWith("/transactions") && method === "GET") {
+    const rawParams =
+      typeof args === "string"
+        ? {}
+        : ((args.params as Record<string, string | number | undefined> | undefined) ?? {});
+    const queryString = url.includes("?") ? url.split("?")[1] : "";
+    const urlParams = new URLSearchParams(queryString);
+
+    const page = Math.max(1, Number(rawParams.page ?? urlParams.get("page") ?? 1) || 1);
+    const limit = Math.max(1, Number(rawParams.limit ?? urlParams.get("limit") ?? 20) || 20);
+    const category = String(rawParams.category ?? urlParams.get("category") ?? "").trim();
+    const status = String(rawParams.status ?? urlParams.get("status") ?? "").trim();
+    const search = String(rawParams.search ?? urlParams.get("search") ?? "")
+      .trim()
+      .toLowerCase();
+
+    const filtered = stubTransactions.filter((tx) => {
+      if (isCompanion && tx.category === "CRYPTO") return false;
+      if (category && tx.category !== category) return false;
+      if (status && tx.status !== status) return false;
+      if (search) {
+        const haystack = [tx.id, tx.reference ?? "", tx.title, tx.categoryLabel, tx.detail]
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(search)) return false;
+      }
+      return true;
+    });
+
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const safePage = Math.min(page, totalPages);
+    const start = (safePage - 1) * limit;
+    const paged = filtered.slice(start, start + limit);
+
     return {
       success: true,
       message: "Transactions loaded",
-      data: [...stubTransactions],
-      meta: { page: 1, limit: 20, total: stubTransactions.length, totalPages: 1 },
+      data: paged,
+      meta: { page: safePage, limit, total, totalPages },
     };
   }
   if (url.startsWith("/bills/data-plans") && method === "GET") {

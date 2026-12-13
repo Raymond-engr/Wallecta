@@ -6,26 +6,32 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell, Bitcoin, ChartNoAxesColumn, ChevronRight, CreditCard, Gift, Globe,
-  History, House, LayoutGrid, Plane, ReceiptText, Settings, User, Users, Wallet, X,
+  History, House, LayoutGrid, Plane, ReceiptText, Settings, Trophy, Tv, Users, Wallet, X, Zap,
 } from "lucide-react";
 import { isCompanion } from "@/lib/app-mode";
 import { cn } from "@/lib/utils";
+import { useAppSelector } from "@/store/hooks";
 
 /**
- * Primary navigation items shown in the mobile bottom bar (4 anchors + More sheet)
- * and the desktop sidebar. Wallet is accessed via the balance card's amount,
- * Transactions via "See all" / "Transaction History", and Support inside Settings.
+ * Desktop sidebar primary items + mobile bottom bar (Home · Airtime · Gift Cards · Refer & Earn · More).
  */
-const allPrimary = [
+const allDesktopPrimary = [
   { href: "/dashboard", label: "Home", desktopLabel: "Dashboard", icon: House },
   { href: "/airtime", label: "Airtime", desktopLabel: "Airtime & Bills", icon: ChartNoAxesColumn },
   { href: "/gift-cards", label: "Gift Cards", desktopLabel: "Gift Cards", icon: Gift },
   { href: "/crypto", label: "Crypto", desktopLabel: "Crypto", icon: Bitcoin },
 ];
 
-const primary = isCompanion
-  ? allPrimary.filter((item) => item.href !== "/crypto")
-  : allPrimary;
+const desktopPrimary = isCompanion
+  ? allDesktopPrimary.filter((item) => item.href !== "/crypto")
+  : allDesktopPrimary;
+
+const mobilePrimary = [
+  { href: "/dashboard", label: "Home", icon: House },
+  { href: "/airtime", label: "Airtime", icon: ChartNoAxesColumn },
+  { href: "/gift-cards", label: "Gift Cards", icon: Gift },
+  { href: "/referrals", label: "Refer & Earn", icon: Users },
+];
 
 const desktopExtra = [
   { href: "/cards", label: "Virtual Cards", desktopLabel: "Virtual Cards", icon: CreditCard },
@@ -37,25 +43,40 @@ const desktopExtra = [
 
 const secondary = [
   { href: "/settings", label: "Settings", desktopLabel: "Settings", icon: Settings },
-  { href: "/profile", label: "Profile", desktopLabel: "Profile", icon: User },
 ];
 
-const moreServices = [
+const allMoreServices = [
+  { label: "Crypto", href: "/crypto", icon: Bitcoin },
   { label: "Virtual Cards", href: "/cards", icon: CreditCard },
+  { label: "Betting", href: "/bills?category=betting", icon: Trophy },
+  { label: "Electricity", href: "/bills?category=electricity", icon: Zap },
+  { label: "TV & Cable", href: "/bills?category=cable", icon: Tv },
   { label: "eSIMs", href: "/esim", icon: Globe },
   { label: "Flights", href: "/flights", icon: Plane },
   { label: "Bills", href: "/bills", icon: ReceiptText },
-  { label: "Referrals", href: "/referrals", icon: Users },
   { label: "Wallet", href: "/wallet", icon: Wallet },
   { label: "History", href: "/transactions", icon: History },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
+const moreServices = isCompanion
+  ? allMoreServices.filter((item) => item.href !== "/crypto")
+  : allMoreServices;
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const user = useAppSelector((s) => s.auth.user);
   const [moreOpen, setMoreOpen] = useState(false);
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const isMoreActive = moreOpen || ["/referrals", "/wallet", "/transactions"].some(isActive);
+  const isActive = (href: string) => {
+    const baseHref = href.split("?")[0];
+    return pathname === baseHref || pathname.startsWith(`${baseHref}/`);
+  };
+  const isMoreActive =
+    moreOpen ||
+    ["/crypto", "/cards", "/bills", "/esim", "/flights", "/wallet", "/transactions", "/settings"].some(isActive);
+  const firstName = user?.firstName ?? "Vivian";
+  const fullName = user ? `${user.firstName} ${user.lastName}` : "Vivian Verem";
+  const accountLabel = user && user.kycTier >= 2 ? "Verified Account" : `Tier ${user?.kycTier ?? 0} Account`;
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -66,7 +87,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [moreOpen]);
 
-  const sidebarLinks = (items: typeof primary) =>
+  const sidebarLinks = (items: typeof desktopPrimary) =>
     items.map(({ href, desktopLabel, icon: Icon }) => (
       <li key={href} className="shrink-0">
         <Link
@@ -91,7 +112,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Image src="/images/brand/wallecta-sidebar-logo.svg" alt="Wallecta" width={146} height={24} />
         </Link>
         <nav aria-label="Main" className="mt-12">
-          <ul>{sidebarLinks([...primary, ...desktopExtra])}</ul>
+          <ul>{sidebarLinks([...desktopPrimary, ...desktopExtra])}</ul>
           <hr className="mx-4 my-6 border-navy/10" />
           <ul>{sidebarLinks(secondary)}</ul>
         </nav>
@@ -100,12 +121,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-col">
         {/* Topbar: no search bar; compact user pill on left, Notifications & Settings on right */}
         <header className="sticky top-0 z-30 flex min-h-[64px] items-center justify-between gap-3 border-b border-navy/5 bg-surface/95 px-4 backdrop-blur-md lg:min-h-[76px] lg:pl-10 lg:pr-[30px]">
-          <Link href="/profile" className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-2 transition-colors hover:bg-brand/5">
-            <Image src="/images/app/avatar.png" alt="Vivian Verem" width={38} height={38} className="size-[38px] shrink-0 rounded-full bg-brand" />
+          <Link href="/settings?section=account" className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-2 transition-colors hover:bg-brand/5">
+            <Image src="/images/app/avatar.png" alt={fullName} width={38} height={38} className="size-[38px] shrink-0 rounded-full bg-brand" />
             <div className="min-w-0 text-xs text-navy">
-              <p className="truncate font-semibold leading-tight">Hi, Vivian</p>
+              <p className="truncate font-semibold leading-tight">Hi, {firstName}</p>
               <p className="flex items-center gap-0.5 text-[11px] font-medium text-brand">
-                Verified Account <ChevronRight className="size-3" aria-hidden />
+                {accountLabel} <ChevronRight className="size-3" aria-hidden />
               </p>
             </div>
           </Link>
@@ -138,15 +159,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="flex-1 p-4 pb-24 lg:pb-6 lg:pl-10 lg:pr-[30px] lg:pt-6">{children}</main>
       </div>
 
-      {/* Mobile bottom navigation bar: Home · Airtime · Gift Cards · (Crypto) · More */}
+      {/* Mobile bottom navigation bar: Home · Airtime · Gift Cards · Refer & Earn · More */}
       <nav
         aria-label="Primary Mobile Navigation"
-        className={cn(
-          "fixed inset-x-0 bottom-0 z-30 grid h-[70px] border-t border-navy/10 bg-canvas/95 px-1.5 pb-2 pt-1.5 backdrop-blur-md lg:hidden",
-          isCompanion ? "grid-cols-4" : "grid-cols-5",
-        )}
+        className="fixed inset-x-0 bottom-0 z-30 grid h-[70px] grid-cols-5 border-t border-navy/10 bg-canvas/95 px-1.5 pb-2 pt-1.5 backdrop-blur-md lg:hidden"
       >
-        {primary.map(({ href, label, icon: Icon }) => {
+        {mobilePrimary.map(({ href, label, icon: Icon }) => {
           const active = isActive(href) && !moreOpen;
           return (
             <Link

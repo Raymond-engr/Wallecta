@@ -63,7 +63,7 @@ export function KycStatusStrip({ kycComplete: kycCompleteProp }: KycStatusStripP
               </div>
             </div>
             <Link
-              href="/profile"
+              href="/settings?section=account"
               className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-brand px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-brand-hover"
             >
               Verify <ChevronRight className="size-3" aria-hidden />

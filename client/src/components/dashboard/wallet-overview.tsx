@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ArrowUp, ChevronDown, Wallet } from "lucide-react";
-import { card } from "@/components/wallet/sections";
+import { card } from "@/lib/styles";
 import { formatNaira } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useGetWalletOverviewQuery } from "@/store/api/walletApi";

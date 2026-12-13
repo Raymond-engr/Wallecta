@@ -53,6 +53,9 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
   if (result.error?.status === "FETCH_ERROR") {
     const stub = resolveApiStub(args);
     if (stub) {
+      if ("__stubError" in stub) {
+        return { error: { status: stub.status, data: stub.body } };
+      }
       return { data: stub };
     }
   }
