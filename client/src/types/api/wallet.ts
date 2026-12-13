@@ -32,15 +32,19 @@ export interface WalletOverviewStats {
 
 export interface TransactionItem {
   id: string;
+  reference?: string;
   title: string;
   category: TransactionCategory;
   categoryLabel: string;
   detail: string;
   amount: Money;
+  fee?: Money;
   direction: "CREDIT" | "DEBIT";
   status: TransactionStatus;
+  createdAt?: string;
   createdAtLabel: string;
   logo?: string;
+  metadata?: Record<string, string>;
 }
 
 export interface WithdrawArgs {
@@ -52,4 +56,49 @@ export interface WithdrawArgs {
 export interface WithdrawResult {
   reference: string;
   status: TransactionStatus | "PENDING_MANUAL_PAYOUT";
+}
+
+export interface VirtualAccountInfo {
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+  feeNgn: Money;
+}
+
+export interface FundWalletArgs {
+  amount: Money;
+}
+
+export interface FundWalletResult {
+  reference: string;
+  amount: Money;
+  fee: Money;
+  netAmount: Money;
+  status: TransactionStatus;
+}
+
+export interface BankAccountResolution {
+  bankCode: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+}
+
+export interface UserLookupResult {
+  username: string;
+  fullName: string;
+}
+
+export interface P2pTransferArgs {
+  recipient: string;
+  amount: Money;
+  note?: string;
+}
+
+export interface P2pTransferResult {
+  reference: string;
+  recipientUsername: string;
+  recipientName: string;
+  amount: Money;
+  status: TransactionStatus;
 }

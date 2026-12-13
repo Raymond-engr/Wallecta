@@ -6,12 +6,14 @@ import { ChevronRight, Download, Eye, EyeOff, Upload } from "lucide-react";
 import { formatNaira } from "@/lib/money";
 import { useGetWalletQuery } from "@/store/api/walletApi";
 
-export function BalanceCard() {
+export function BalanceCard({ showBonus = false }: { showBonus?: boolean }) {
   const [hidden, setHidden] = useState(false);
   const { data, isLoading } = useGetWalletQuery();
 
   const available = data?.data.availableBalance;
+  const bonus = data?.data.bonusBalance;
   const formattedBalance = available ? formatNaira(available) : "₦204,678.33";
+  const formattedBonus = bonus ? formatNaira(bonus) : "₦0.00";
   const money = (v: string) => (hidden ? "₦••••••" : v);
   const Icon = hidden ? EyeOff : Eye;
 
@@ -58,6 +60,14 @@ export function BalanceCard() {
             money(formattedBalance)
           )}
         </Link>
+        {showBonus && (
+          <p className="mt-1 text-xs font-medium text-white/85">
+            Bonus Balance (Spend-only):{" "}
+            <span className="font-amount font-bold tabular-nums text-white">
+              {money(formattedBonus)}
+            </span>
+          </p>
+        )}
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-2.5 text-sm font-semibold">
