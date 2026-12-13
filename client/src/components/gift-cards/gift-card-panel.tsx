@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
@@ -63,10 +64,10 @@ const sides = [
 ];
 
 const countries = [
-  { id: "United States", label: "US (USD)" },
-  { id: "United Kingdom", label: "UK (GBP)" },
-  { id: "Canada", label: "CA (CAD)" },
-  { id: "Europe", label: "EU (EUR)" },
+  { id: "United States", label: "US (USD)", flag: "/images/gift-cards/flags/us.png" },
+  { id: "United Kingdom", label: "UK (GBP)", flag: "/images/gift-cards/flags/uk.png" },
+  { id: "Canada", label: "CA (CAD)", flag: "/images/gift-cards/flags/ca.png" },
+  { id: "Europe", label: "EU (EUR)", flag: "/images/gift-cards/flags/eu.png" },
 ];
 
 const nigerianBanks = [
@@ -454,7 +455,7 @@ export function GiftCardPanel() {
             <span className="mb-2 block text-xs font-semibold text-navy">Card Region</span>
             <div
               id="country"
-              className="flex gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-4 sm:overflow-visible sm:pb-0"
+              className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-4 sm:overflow-visible sm:pb-0"
             >
               {countries.map((c) => {
                 const active = country === c.id;
@@ -469,13 +470,20 @@ export function GiftCardPanel() {
                       idempotencyKey.renew();
                     }}
                     className={cn(
-                      "h-10 shrink-0 whitespace-nowrap rounded-xl border px-3.5 text-xs font-semibold transition-colors sm:px-2.5",
+                      "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-xs font-semibold transition-colors sm:px-2.5",
                       active
                         ? "border-brand bg-brand/10 text-brand"
                         : "border-navy/10 bg-surface text-navy hover:border-brand/30",
                     )}
                   >
-                    {c.label}
+                    <Image
+                      src={c.flag}
+                      alt=""
+                      width={18}
+                      height={18}
+                      className="size-[18px] shrink-0 rounded-full object-cover"
+                    />
+                    <span>{c.label}</span>
                   </button>
                 );
               })}

@@ -612,7 +612,7 @@ export function CryptoTradePanel() {
             <span className="mb-2 block text-xs font-semibold text-navy">Network</span>
             <div
               id="network"
-              className="flex gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0"
+              className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0"
             >
               {availableNetworks.map((net) => {
                 const active = network === net;

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, ShieldAlert } from "lucide-react";
 import { card } from "@/lib/styles";
@@ -30,11 +31,20 @@ export function SecurityKyc() {
         )}
       </div>
 
-      <p className="mt-2 text-xs leading-relaxed text-navy/75">
-        {isTier2Verified
-          ? "Your account is Tier 2 verified for NGN crypto buy and sell up to ₦5,000,000 daily."
-          : "Crypto buy and sell requires Tier 2 KYC verification (Government ID and selfie check)."}
-      </p>
+      <div className="mt-2.5 flex items-center gap-3">
+        <Image
+          src="/images/dashboard/kyc-shield.png"
+          alt=""
+          width={48}
+          height={51}
+          className="h-12 w-auto shrink-0 select-none object-contain"
+        />
+        <p className="text-xs leading-relaxed text-navy/75">
+          {isTier2Verified
+            ? "Your account is Tier 2 verified for NGN crypto buy and sell up to ₦5,000,000 daily."
+            : "Crypto buy and sell requires Tier 2 KYC verification (Government ID and selfie check)."}
+        </p>
+      </div>
 
       {!isTier2Verified && (
         <Link
