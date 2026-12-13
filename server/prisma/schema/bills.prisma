@@ -1,0 +1,37 @@
+// Owner: bills.
+
+enum BillType {
+  AIRTIME
+  DATA
+  ELECTRICITY
+  CABLE
+  BETTING
+  EXAM_PIN
+  INTL_AIRTIME
+
+  @@map("bill_type")
+}
+
+/// tokenEncrypted holds utility tokens and exam pins as AES-256-GCM ciphertext.
+model BillOrder {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  transactionId    String   @map("transaction_id") @db.Uuid
+  billType         BillType @map("bill_type")
+  serviceCode      String   @map("service_code")
+  recipient        String
+  customerName     String?  @map("customer_name")
+  planCode         String?  @map("plan_code")
+  tokenEncrypted   String?  @map("token_encrypted")
+  providerOrderRef String?  @map("provider_order_ref")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  @@unique([transactionId])
+  @@index([userId, createdAt])
+  @@index([providerOrderRef])
+  @@map("bill_orders")
+}

@@ -1,0 +1,68 @@
+// Owner: crypto.
+
+enum CryptoSide {
+  BUY
+  SELL
+
+  @@map("crypto_side")
+}
+
+enum CryptoAsset {
+  USDT
+  USDC
+  BTC
+  SOL
+
+  @@map("crypto_asset")
+}
+
+enum CryptoNetwork {
+  TRC20
+  BEP20
+  SOL
+  POLYGON
+  BTC
+
+  @@map("crypto_network")
+}
+
+enum CryptoTradeStatus {
+  QUOTED
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  EXPIRED
+
+  @@map("crypto_trade_status")
+}
+
+model CryptoTrade {
+  id                       String            @id @default(uuid(7)) @db.Uuid
+  userId                   String            @map("user_id") @db.Uuid
+  transactionId            String            @map("transaction_id") @db.Uuid
+  side                     CryptoSide
+  asset                    CryptoAsset
+  network                  CryptoNetwork
+  cryptoAmount             Decimal           @map("crypto_amount") @db.Decimal(24, 8)
+  rateNgnPerUsd            Decimal           @map("rate_ngn_per_usd") @db.Decimal(18, 2)
+  fiatAmountNgn            Decimal           @map("fiat_amount_ngn") @db.Decimal(18, 2)
+  spreadNgn                Decimal           @map("spread_ngn") @db.Decimal(18, 2)
+  destinationWalletAddress String?           @map("destination_wallet_address")
+  depositAddress           String?           @map("deposit_address")
+  txHash                   String?           @map("tx_hash")
+  quoteExpiresAt           DateTime?         @map("quote_expires_at") @db.Timestamptz(3)
+  status                   CryptoTradeStatus @default(QUOTED)
+  createdAt                DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  @@unique([transactionId])
+  @@index([userId, createdAt])
+  @@index([txHash])
+  @@index([depositAddress])
+  @@index([status, quoteExpiresAt])
+  @@map("crypto_trades")
+}

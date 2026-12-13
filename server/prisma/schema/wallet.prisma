@@ -1,0 +1,230 @@
+// Owner: wallet. Only the wallet module writes these tables (ARCHITECTURE section 4).
+
+enum TransactionDirection {
+  CREDIT
+  DEBIT
+
+  @@map("transaction_direction")
+}
+
+enum TransactionCategory {
+  DEPOSIT
+  WITHDRAWAL
+  P2P
+  BILLS
+  GIFTCARD
+  ESIM
+  FLIGHT
+  CARD
+  CRYPTO
+  REFERRAL
+  ADJUSTMENT
+
+  @@map("transaction_category")
+}
+
+enum TransactionStatus {
+  PENDING
+  PENDING_MANUAL_PAYOUT
+  PROCESSING
+  SUCCESS
+  FAILED
+  REFUNDED
+
+  @@map("transaction_status")
+}
+
+enum LedgerDirection {
+  CREDIT
+  DEBIT
+
+  @@map("ledger_direction")
+}
+
+enum LedgerBucket {
+  AVAILABLE
+  RESTRICTED
+  BONUS
+  LOCKED
+
+  @@map("ledger_bucket")
+}
+
+enum LedgerCategory {
+  DEPOSIT
+  WITHDRAWAL
+  P2P
+  HOLD
+  CAPTURE
+  RELEASE
+  REFUND
+  PAYOUT
+  FEE
+  REFERRAL_BONUS
+  ADJUSTMENT
+
+  @@map("ledger_category")
+}
+
+enum HoldStatus {
+  HELD
+  CAPTURED
+  RELEASED
+
+  @@map("hold_status")
+}
+
+/// The four balances are a cache of the ledger; CHECK >= 0 constraints are in prisma/sql/constraints.sql.
+model Wallet {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  userId            String   @unique @map("user_id") @db.Uuid
+  currency          String   @default("NGN")
+  availableBalance  Decimal  @default(0) @map("available_balance") @db.Decimal(18, 2)
+  restrictedBalance Decimal  @default(0) @map("restricted_balance") @db.Decimal(18, 2)
+  bonusBalance      Decimal  @default(0) @map("bonus_balance") @db.Decimal(18, 2)
+  lockedBalance     Decimal  @default(0) @map("locked_balance") @db.Decimal(18, 2)
+  version           Int      @default(0)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  ledgerEntries LedgerEntry[]
+  holds         WalletHold[]
+
+  @@map("wallets")
+}
+
+model Transaction {
+  id                 String               @id @default(uuid(7)) @db.Uuid
+  userId             String               @map("user_id") @db.Uuid
+  reference          String               @unique
+  direction          TransactionDirection
+  category           TransactionCategory
+  status             TransactionStatus    @default(PENDING)
+  amountNgn          Decimal              @map("amount_ngn") @db.Decimal(18, 2)
+  feeNgn             Decimal              @default(0) @map("fee_ngn") @db.Decimal(18, 2)
+  profitSpreadNgn    Decimal              @default(0) @map("profit_spread_ngn") @db.Decimal(18, 2)
+  providerName       String?              @map("provider_name")
+  providerRef        String?              @map("provider_ref")
+  counterpartyUserId String?              @map("counterparty_user_id") @db.Uuid
+  receiptUrl         String?              @map("receipt_url")
+  failureReason      String?              @map("failure_reason")
+  needsReview        Boolean              @default(false) @map("needs_review")
+  reviewReason       String?              @map("review_reason")
+  requeryCount       Int                  @default(0) @map("requery_count")
+  nextRequeryAt      DateTime?            @map("next_requery_at") @db.Timestamptz(3)
+  settledAt          DateTime?            @map("settled_at") @db.Timestamptz(3)
+  metadata           Json?
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user           User            @relation("TransactionOwner", fields: [userId], references: [id], onDelete: Restrict)
+  counterparty   User?           @relation("TransactionCounterparty", fields: [counterpartyUserId], references: [id], onDelete: Restrict)
+  ledgerEntries  LedgerEntry[]
+  hold           WalletHold?
+  withdrawal     Withdrawal?
+  billOrder      BillOrder?
+  giftCardOrder  GiftCardOrder?
+  esimOrder      EsimOrder?
+  flightBooking  FlightBooking?
+  cryptoTrade    CryptoTrade?
+  supportTickets SupportTicket[]
+
+  @@index([userId, createdAt])
+  @@index([status, nextRequeryAt])
+  @@index([providerRef])
+  @@index([counterpartyUserId])
+  @@index([needsReview, createdAt])
+  @@index([category, status])
+  @@map("transactions")
+}
+
+/// Append-only. No update, no delete: corrections are new entries.
+model LedgerEntry {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  walletId       String          @map("wallet_id") @db.Uuid
+  transactionId  String?         @map("transaction_id") @db.Uuid
+  direction      LedgerDirection
+  bucket         LedgerBucket
+  amount         Decimal         @db.Decimal(18, 2)
+  balanceBefore  Decimal         @map("balance_before") @db.Decimal(18, 2)
+  balanceAfter   Decimal         @map("balance_after") @db.Decimal(18, 2)
+  category       LedgerCategory
+  idempotencyKey String          @unique @map("idempotency_key")
+  description    String
+  metadata       Json?
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  wallet      Wallet       @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  transaction Transaction? @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  @@index([walletId, createdAt])
+  @@index([walletId, bucket])
+  @@index([transactionId])
+  @@map("ledger_entries")
+}
+
+model WalletHold {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  transactionId  String     @map("transaction_id") @db.Uuid
+  walletId       String     @map("wallet_id") @db.Uuid
+  amount         Decimal    @db.Decimal(18, 2)
+  fromAvailable  Decimal    @default(0) @map("from_available") @db.Decimal(18, 2)
+  fromRestricted Decimal    @default(0) @map("from_restricted") @db.Decimal(18, 2)
+  fromBonus      Decimal    @default(0) @map("from_bonus") @db.Decimal(18, 2)
+  status         HoldStatus @default(HELD)
+  capturedAt     DateTime?  @map("captured_at") @db.Timestamptz(3)
+  releasedAt     DateTime?  @map("released_at") @db.Timestamptz(3)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  wallet      Wallet      @relation(fields: [walletId], references: [id], onDelete: Restrict)
+
+  @@unique([transactionId])
+  @@index([walletId, status])
+  @@map("wallet_holds")
+}
+
+model Withdrawal {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  transactionId  String    @map("transaction_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  bankCode       String    @map("bank_code")
+  bankName       String    @map("bank_name")
+  accountNumber  String    @map("account_number")
+  accountName    String    @map("account_name")
+  recipientCode  String?   @map("recipient_code")
+  approvedById   String?   @map("approved_by_id") @db.Uuid
+  approvedAt     DateTime? @map("approved_at") @db.Timestamptz(3)
+  rejectedReason String?   @map("rejected_reason")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  user        User        @relation("WithdrawalOwner", fields: [userId], references: [id], onDelete: Restrict)
+  approvedBy  User?       @relation("WithdrawalApprover", fields: [approvedById], references: [id], onDelete: Restrict)
+
+  @@unique([transactionId])
+  @@index([userId, createdAt])
+  @@index([approvedById])
+  @@map("withdrawals")
+}
+
+model VirtualBankAccount {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  bankName      String   @map("bank_name")
+  accountNumber String   @unique @map("account_number")
+  accountName   String   @map("account_name")
+  providerRef   String   @map("provider_ref")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([providerRef])
+  @@map("virtual_bank_accounts")
+}
