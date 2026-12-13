@@ -26,6 +26,7 @@ import {
   savedNumbers as fallbackSavedNumbers,
   type NetworkId,
 } from "./data";
+import { DataPlanGrid } from "./data-plan-grid";
 import { NetworkLogo } from "./network-logo";
 
 type Tab = "airtime" | "data";
@@ -42,10 +43,12 @@ const tabs = [
 const naira = (value: number) => `₦${value.toLocaleString("en-US")}`;
 
 /**
- * Builds pages for the data plan carousel (4 items = 2x2 on mobile, 6 items = 3x2 on md+ desktop):
+ * Builds pages for the data plan carousel (6 items = 3x2 on mobile and desktop):
  * Page 1 = user's recent plans (backfilled to pageSize with lowest-priced plans).
  * Pages 2+ = remaining plans sorted by price ascending.
  */
+const PLAN_PAGE_SIZE = 6;
+
 function buildPlanPages(allPlans: DataPlanItem[], network: NetworkId, pageSize: number): DataPlanItem[][] {
   const networkPlans = allPlans.filter((p) => p.network === network);
   const recent = networkPlans.filter((p) => p.recent);
@@ -92,10 +95,9 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
   const [phone, setPhone] = useState("");
   const [amount, setAmount] = useState("1000");
   const [planPage, setPlanPage] = useState(0);
-  const [pageSize, setPageSize] = useState(4);
   const [plan, setPlan] = useState(() => {
     if (initialPlan) return initialPlan;
-    const pages = buildPlanPages(allPlans, initialNetwork, 4);
+    const pages = buildPlanPages(allPlans, initialNetwork, PLAN_PAGE_SIZE);
     return pages[0]?.[0]?.id ?? "";
   });
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -104,21 +106,10 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
   const [pinError, setPinError] = useState("");
   const pinRefs = useRef<Array<HTMLInputElement | null>>([]);
 
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const sync = () => {
-      setPageSize(mq.matches ? 6 : 4);
-      setPlanPage(0);
-    };
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-
   const selectedNetwork = networkById[network];
   const planPages = useMemo(
-    () => buildPlanPages(allPlans, network, pageSize),
-    [allPlans, network, pageSize],
+    () => buildPlanPages(allPlans, network, PLAN_PAGE_SIZE),
+    [allPlans, network],
   );
   const currentPlans = planPages[planPage] ?? planPages[0] ?? [];
   const selectedPlanObj = useMemo(
@@ -154,7 +145,7 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
   function selectNetwork(next: NetworkId) {
     setNetwork(next);
     setPlanPage(0);
-    const nextPages = buildPlanPages(allPlans, next, pageSize);
+    const nextPages = buildPlanPages(allPlans, next, PLAN_PAGE_SIZE);
     setPlan(nextPages[0]?.[0]?.id ?? "");
     clearError("network");
     clearError("plan");
@@ -317,7 +308,7 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
           {/* Recent Numbers */}
           <div>
             <p className="mb-2 text-xs font-semibold text-navy">Recent Numbers</p>
-            <div className="flex gap-2 overflow-x-auto pb-1">
+            <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {recentNumbers.map((item) => {
                 const net = networkById[item.network];
                 return (
@@ -447,41 +438,16 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
                 </span>
               </div>
 
-              <div id="plan" className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
-                {currentPlans.map((item) => {
-                  const active = plan === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setPlan(item.id);
-                        clearError("plan");
-                        idempotencyKey.renew();
-                      }}
-                      className={cn(
-                        "flex flex-col justify-between rounded-2xl border p-3 text-left transition-all",
-                        active
-                          ? "border-brand bg-brand/8 shadow-[0_2px_10px_rgba(47,47,228,0.1)]"
-                          : "border-navy/10 bg-surface hover:border-brand/30",
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="font-amount text-base font-bold text-navy">{item.size}</span>
-                        {item.recent && (
-                          <span className="rounded-full bg-brand/12 px-2 py-0.5 text-[11px] font-semibold leading-none text-brand">
-                            Recent
-                          </span>
-                        )}
-                      </div>
-                      <span className="mt-1 text-xs text-navy/70">Valid for {item.validity}</span>
-                      <span className="mt-2 font-amount text-sm font-bold tabular-nums text-brand">
-                        {formatNaira(item.priceNgn, { decimals: 0 })}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <DataPlanGrid
+                plans={currentPlans}
+                selectedPlanId={plan}
+                network={selectedNetwork}
+                onSelectPlan={(planId) => {
+                  setPlan(planId);
+                  clearError("plan");
+                  idempotencyKey.renew();
+                }}
+              />
 
               {/* Numbered carousel pills: active is 26px, inactive is smaller (22px) */}
               {planPages.length > 1 && (
