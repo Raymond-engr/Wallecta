@@ -2,12 +2,19 @@ import { tokenStorage } from "@/lib/token-storage";
 import type {
   AuthSessionData,
   AuthUser,
+  ChangePasswordArgs,
+  CreateBeneficiaryArgs,
+  DeleteAccountArgs,
   LoginArgs,
   RefreshTokenData,
   RegisterArgs,
+  SavedBeneficiary,
+  UpdateProfileArgs,
+  UpdateTransactionPinArgs,
+  UserPreferences,
 } from "@/types/api/auth";
 import type { ApiSuccess } from "@/types/api/common";
-import { signedIn, signedOut } from "../slices/authSlice";
+import { signedIn, signedOut, userUpdated } from "../slices/authSlice";
 import { baseApi } from "./baseApi";
 
 export const authApi = baseApi.injectEndpoints({
@@ -89,6 +96,85 @@ export const authApi = baseApi.injectEndpoints({
         }
       },
     }),
+    updateProfile: builder.mutation<ApiSuccess<AuthUser>, UpdateProfileArgs>({
+      query: (body) => ({
+        url: "/auth/me",
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Me"],
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(userUpdated(data.data));
+        } catch {
+          // Handled by caller
+        }
+      },
+    }),
+    changePassword: builder.mutation<ApiSuccess<null>, ChangePasswordArgs>({
+      query: (body) => ({
+        url: "/auth/change-password",
+        method: "POST",
+        body,
+      }),
+    }),
+    updateTransactionPin: builder.mutation<ApiSuccess<{ hasTransactionPin: boolean }>, UpdateTransactionPinArgs>({
+      query: (body) => ({
+        url: "/auth/transaction-pin",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Me"],
+    }),
+    deleteAccount: builder.mutation<ApiSuccess<null>, DeleteAccountArgs>({
+      query: (body) => ({
+        url: "/account",
+        method: "DELETE",
+        body,
+      }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          tokenStorage.clear();
+          dispatch(signedOut());
+          dispatch(baseApi.util.resetApiState());
+        } catch {
+          // Handled by caller (e.g. ACTIVE_BALANCE_EXISTS, INVALID_PIN)
+        }
+      },
+    }),
+    getBeneficiaries: builder.query<ApiSuccess<SavedBeneficiary[]>, void>({
+      query: () => "/users/beneficiaries",
+      providesTags: ["Beneficiaries"],
+    }),
+    addBeneficiary: builder.mutation<ApiSuccess<SavedBeneficiary>, CreateBeneficiaryArgs>({
+      query: (body) => ({
+        url: "/users/beneficiaries",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Beneficiaries"],
+    }),
+    deleteBeneficiary: builder.mutation<ApiSuccess<{ id: string }>, string>({
+      query: (id) => ({
+        url: `/users/beneficiaries/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Beneficiaries"],
+    }),
+    getPreferences: builder.query<ApiSuccess<UserPreferences>, void>({
+      query: () => "/users/preferences",
+      providesTags: ["Me"],
+    }),
+    updatePreferences: builder.mutation<ApiSuccess<UserPreferences>, Partial<UserPreferences>>({
+      query: (body) => ({
+        url: "/users/preferences",
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Me"],
+    }),
   }),
 });
 
@@ -98,4 +184,13 @@ export const {
   useGetMeQuery,
   useRestoreSessionMutation,
   useLogoutMutation,
+  useUpdateProfileMutation,
+  useChangePasswordMutation,
+  useUpdateTransactionPinMutation,
+  useDeleteAccountMutation,
+  useGetBeneficiariesQuery,
+  useAddBeneficiaryMutation,
+  useDeleteBeneficiaryMutation,
+  useGetPreferencesQuery,
+  useUpdatePreferencesMutation,
 } = authApi;
