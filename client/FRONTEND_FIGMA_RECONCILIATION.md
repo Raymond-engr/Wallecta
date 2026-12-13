@@ -32,7 +32,7 @@ The first three columns are the planning worksheet. The fourth is what the repo 
 | Web-only crypto buy and sell | Yes | **Built** at `/crypto`, but as a portfolio and markets screen (portfolio overview, Convert, Deposit, Withdraw, markets tabs). There is no app-mode guard. Crypto sits in the main sidebar and the landing footer. | **Decision needed before wiring.** See section 5, question 3. Add the `NEXT_PUBLIC_APP_MODE` guard whatever the answer is. |
 | KYC tiers (0 / 1 / 2) | No | **Missing.** The dashboard has a KYC banner and the header says "Verified Account". No `/kyc` page. | Generate `/kyc` and an upgrade modal in the Figma tokens. Rules in section 3.2. |
 | USD / NGN virtual cards | No | **Missing.** | Generate the card viewer, fund sheet, freeze toggle and PIN reveal modal. Rules in section 3.6. |
-| Custom 404 page | No | **Missing.** | Generate `app/not-found.tsx` with Wallecta branding and quick links. |
+| Custom 404 page | No | **Built.** `app/not-found.tsx` + `components/not-found/` with Wallecta branding and quick links, inheriting the landing tokens. | Keep as designed; refresh copy if the brand voice changes. |
 | RBAC admin dashboard (`/admin`) | No | **Missing.** | Generate the admin shell with its own fixed sidebar. Rules in section 3.8. |
 
 ### Pages in the repo that the worksheet does not list

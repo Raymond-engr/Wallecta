@@ -16,4 +16,4 @@ Several services listed in `FRONTEND_FIGMA_RECONCILIATION.md` are wired into the
 - `/kyc` — Tier 0 / 1 / 2 KYC upgrade flow and modal (currently linked to `/profile` from the dashboard strip).
 - `/delete-account` — Standalone public account deletion info/request page.
 - `/admin` — RBAC admin dashboard (`SUPER_ADMIN`, `FINANCE_OPS`, `KYC_SUPPORT`).
-- Custom `src/app/not-found.tsx` — Branded 404 page with Wallecta quick links (currently uses Next.js default 404).
+- ~~Custom `src/app/not-found.tsx`~~ — Built. Branded 404 with Wallecta quick links (see `docs/handoff/not-found.md`).
