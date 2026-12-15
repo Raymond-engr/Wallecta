@@ -19,3 +19,34 @@ ALTER TABLE "wallets"
 CREATE UNIQUE INDEX "gift_card_orders_live_sell_code_key"
   ON "gift_card_orders" ("code_hash")
   WHERE "direction" = 'SELL' AND "status" <> 'FAILED';
+
+-- users: emails and usernames are always stored lowercase, so the unique indexes
+-- cannot be dodged with different capitalisation. The application lowercases first.
+ALTER TABLE "users"
+  ADD CONSTRAINT "users_email_lowercase" CHECK ("email" = lower("email")),
+  ADD CONSTRAINT "users_username_lowercase" CHECK ("username" = lower("username"));
+
+-- wallet: every ledger entry moves a positive amount. A zero leg is a bug in the caller.
+ALTER TABLE "ledger_entries"
+  ADD CONSTRAINT "ledger_entries_amount_positive" CHECK ("amount" > 0);
+
+-- wallet: the ledger is append-only. Corrections are new entries, never edits.
+-- Tests that must clean up can use TRUNCATE (it does not fire this trigger), or run
+--   SET LOCAL wallecta.allow_ledger_mutation = 'on';
+-- inside their own transaction. Application code must never set it.
+CREATE OR REPLACE FUNCTION wallecta_block_ledger_mutation() RETURNS trigger AS $$
+BEGIN
+  IF current_setting('wallecta.allow_ledger_mutation', true) = 'on' THEN
+    IF TG_OP = 'DELETE' THEN
+      RETURN OLD;
+    END IF;
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'ledger_entries is append-only: % is not allowed', TG_OP
+    USING ERRCODE = 'restrict_violation';
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER "ledger_entries_append_only"
+  BEFORE UPDATE OR DELETE ON "ledger_entries"
+  FOR EACH ROW EXECUTE FUNCTION wallecta_block_ledger_mutation();

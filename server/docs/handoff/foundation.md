@@ -35,7 +35,7 @@ Encrypted columns are named with an `Encrypted` suffix. Plaintext never goes in 
 | `FlightBooking.passengersEncrypted` | |
 | `IdempotencyKey.responseBodyEncrypted` | |
 
-`prisma/sql/constraints.sql` (applied by hand, see Requests): a partial unique index on `(id_type, id_number_hash)` where `status = 'VERIFIED'`; `CHECK >= 0` on the four wallet balances; a partial unique index on `code_hash` where `direction = 'SELL' AND status <> 'FAILED'`.
+`prisma/sql/constraints.sql` (applied by hand, see Requests): a partial unique index on `(id_type, id_number_hash)` where `status = 'VERIFIED'`; `CHECK >= 0` on the four wallet balances; a partial unique index on `code_hash` where `direction = 'SELL' AND status <> 'FAILED'`. Added on 2026-12-15 (owner decision Q8): `email` and `username` must equal their lowercase; `amount > 0` on ledger entries; and a trigger (`ledger_entries_append_only`) that rejects `UPDATE` and `DELETE` on `ledger_entries` unless the session sets `wallecta.allow_ledger_mutation = 'on'` (tests clean up with `TRUNCATE`, which the trigger does not see).
 
 No migration is committed (see Verified / not verified).
 
@@ -48,7 +48,7 @@ No migration is committed (see Verified / not verified).
 | `flights.internationalMarkupRate` | `"0.03"` |
 | `flights.internationalMarkupCapNgn` | `"25000.00"` |
 | `kyc.dailyLimitsNgn` | `{ "0": "50000.00", "1": "500000.00", "2": "5000000.00" }` |
-| `referral.bonusRateOfMargin` | `"0.005"` (share of `profitSpreadNgn`) |
+| `referral.bonusRateOfMargin` | `"0.20"` (share of `profitSpreadNgn`, changed from 0.005 on 2026-12-15) |
 
 Accounts: a `SUPER_ADMIN` (username `admin`, tier 0, no PIN) and the review sandbox user (username `reviewer`, tier 2, `isReviewSandbox`, PIN set) with NGN 250,000. Both get a wallet. The reviewer balance is backed by transaction `WLT-00000000-SEED01` and one ledger entry, so ledger and cached balance agree. Four gift card rates named `... (sample)` are created outside production only.
 
@@ -105,12 +105,13 @@ Not verified:
 - **platform-core:** `tests/setup.ts` must put every required variable in `process.env` before anything imports `src/config/env`, including `TEST_DATABASE_URL` and `TEST_REDIS_URL` (it is the only test-time source of the database URL), and a valid pair of keys. `dotenv` never overrides what is already set. A dynamic `import()` in this package needs an explicit `.js` extension under `nodenext` (`import('../env.js')`); static imports do not.
 - **wallet:** the seeded ledger entry uses idempotency key `seed-opening-balance:<transactionId>:AVAILABLE:CREDIT` and category `ADJUSTMENT`. Do not rewrite it.
 
-## Open questions
-1. **Tier 0 limit (D-11).** Is NGN 50,000 per day or lifetime? Seeded as the funding limit under `kyc.dailyLimitsNgn`.
-2. **`CryptoTrade.transactionId` is required** (as in CONTRACTS), but a quote exists before any money moves. The crypto agent has to open a pending `Transaction` at quote time, or the column becomes nullable. Changing it needs your approval and a migration.
-3. **Extra database constraints, not in CONTRACTS, left out:** `email = lower(email)` and a username format check; `amount > 0` on ledger entries; a trigger that rejects `UPDATE` and `DELETE` on `ledger_entries` (it would also break test cleanup that deletes rows, so it needs a decision). Say if you want any of them.
-4. **Seeded admin** has no PIN and tier 0, and username `admin`. Intended?
-5. `vitest.config.ts` makes Vite print "ESM syntax in a file loaded as CommonJS" once per run. Harmless; renaming it to `.mts` removes it but changes the file name the task specifies.
+## Decisions made by the owner (2026-12-15)
+1. Tier 0 limit: NGN 50,000 **per day**, as seeded.
+2. `CryptoTrade.transactionId` is now nullable (unique when set); a quote can exist before any `Transaction`.
+3. The three extra constraints were accepted and added to `prisma/sql/constraints.sql`.
+4. The seeded admin stays, but registration must reserve names like `admin` (see CONTRACTS, reserved usernames), and the admin must be hidden from P2P lookup.
+5. `Transaction.idempotencyKey` (nullable, unique with `userId`) was added so a retried money request finds its own transaction (see DECISIONS D-17).
+6. Still open and harmless: `vitest.config.ts` prints one ESM warning; renaming to `.mts` removes it. A later task may do it.
 
 ## File map
 - `package.json`, `package-lock.json`, `.nvmrc`: Node >=24, pinned dependencies, scripts.

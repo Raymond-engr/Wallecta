@@ -32,7 +32,7 @@ const SETTINGS: Record<string, Prisma.InputJsonValue> = {
     '2': '5000000.00',
   },
   // Share of the platform margin credited to the referrer's bonus balance (PRD 5, DECISIONS D-13).
-  'referral.bonusRateOfMargin': '0.005',
+  'referral.bonusRateOfMargin': '0.20',
 };
 
 // Obviously fake and named as such. Never created in production.
@@ -237,7 +237,7 @@ async function main(): Promise<void> {
   }
 
   const adminId = await seedAccount({
-    email: seed.SEED_ADMIN_EMAIL,
+    email: seed.SEED_ADMIN_EMAIL.toLowerCase(),
     username: 'admin',
     phone: '+2340000000001',
     firstName: 'Wallecta',
@@ -250,7 +250,7 @@ async function main(): Promise<void> {
   });
 
   const reviewerId = await seedAccount({
-    email: seed.SEED_REVIEWER_EMAIL,
+    email: seed.SEED_REVIEWER_EMAIL.toLowerCase(),
     username: 'reviewer',
     phone: '+2340000000002',
     firstName: 'App',
