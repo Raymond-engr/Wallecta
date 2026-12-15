@@ -1,7 +1,7 @@
 # Continue: foundation
 
 Status: in progress (one step waiting for the owner)
-Base commit: `9689162` (`origin/server`) · Last updated: 2026-12-11
+Base commit: `9689162` (`origin/server`) · Last updated: 2026-12-15
 
 ## Start here
 Create the first migration, on a machine that can reach `binaries.prisma.sh` (the sandbox this was written in could not):
@@ -23,7 +23,8 @@ git commit -m "feat(server/db): add initial migration"
 - [ ] Commit `prisma/migrations/<timestamp>_foundation_init/` and `migration_lock.toml`. Done when `npx prisma migrate dev` reports the database is in sync and creates nothing.
 - [ ] If `migrate dev` wants to drop the two partial unique indexes (it may not recognise them), do not accept that SQL; keep `constraints.sql` as the source and tell the owner.
 - [ ] Delete the `else` branch (the `db push` fallback) in the "Apply schema" step of `.github/workflows/server-ci.yml`. Done when CI passes with migrations only.
-- [ ] Answer the open questions in `../handoff/foundation.md` (D-11 tier 0, nullable `CryptoTrade.transactionId`, extra constraints).
+- [x] Open questions answered on 2026-12-15 (see the handoff). The schema, seed and `constraints.sql` already contain the answers, so the first migration includes them.
+- [ ] CI applies `db push` plus `constraints.sql`; once the migration is committed, switch CI to `prisma migrate deploy` so the trigger and checks are exercised, and make test cleanup use `TRUNCATE` instead of `deleteMany` on `ledger_entries`.
 
 ## Half-done
 Nothing is stubbed. The schema, seed and `constraints.sql` were exercised against PostgreSQL 16 using throwaway DDL (not Prisma's), so re-run the seed once the real migration is applied.

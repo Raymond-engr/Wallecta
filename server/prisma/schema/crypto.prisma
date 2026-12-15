@@ -40,7 +40,7 @@ enum CryptoTradeStatus {
 model CryptoTrade {
   id                       String            @id @default(uuid(7)) @db.Uuid
   userId                   String            @map("user_id") @db.Uuid
-  transactionId            String            @map("transaction_id") @db.Uuid
+  transactionId            String?           @map("transaction_id") @db.Uuid
   side                     CryptoSide
   asset                    CryptoAsset
   network                  CryptoNetwork
@@ -52,12 +52,13 @@ model CryptoTrade {
   depositAddress           String?           @map("deposit_address")
   txHash                   String?           @map("tx_hash")
   quoteExpiresAt           DateTime?         @map("quote_expires_at") @db.Timestamptz(3)
+  pricingSnapshot          Json?             @map("pricing_snapshot")
   status                   CryptoTradeStatus @default(QUOTED)
   createdAt                DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user        User        @relation(fields: [userId], references: [id], onDelete: Restrict)
-  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  transaction Transaction? @relation(fields: [transactionId], references: [id], onDelete: Restrict)
 
   @@unique([transactionId])
   @@index([userId, createdAt])
