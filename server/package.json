@@ -69,5 +69,8 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75",
     "vitest": "^5.1"
+  },
+  "overrides": {
+    "effect": "3.22.1"
   }
 }
