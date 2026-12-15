@@ -9,6 +9,7 @@ import { notImplemented } from '../../common/utils/not-implemented';
 import type { ProviderOutcome } from '../../providers/types';
 import type {
   Balances,
+  BankPayoutRequest,
   NewTransaction,
   TransactionFilters,
 } from './wallet.types';
@@ -30,6 +31,14 @@ export const openCredit: (
   input: NewTransaction,
   tx?: Tx
 ) => Promise<Transaction> = () => notImplemented('wallet.openCredit');
+
+/**
+ * PENDING to PROCESSING. True only for the caller that won the conditional update, and only
+ * that caller may call the vendor (ARCHITECTURE section 7).
+ */
+export const beginProviderCall: (
+  transactionId: string
+) => Promise<boolean> = () => notImplemented('wallet.beginProviderCall');
 
 export const settleTransaction: (
   transactionId: string,
@@ -58,6 +67,15 @@ export const transferP2P: (args: {
   note?: string;
 }) => Promise<{ debit: Transaction; credit: Transaction }> = () =>
   notImplemented('wallet.transferP2P');
+
+/**
+ * One payout pipeline for every bank payout: fee, auto or manual queue (FEATURE_AUTO_BANK_PAYOUTS
+ * and the limit), Paystack transfer, reversal handling. The withdrawal route calls it after the PIN
+ * and OTP checks; gift card and crypto sells call it for a BANK payout.
+ */
+export const requestBankPayout: (
+  args: BankPayoutRequest
+) => Promise<Transaction> = () => notImplemented('wallet.requestBankPayout');
 
 export const getTransaction: (
   userId: string,
