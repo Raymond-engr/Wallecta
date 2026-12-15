@@ -105,6 +105,8 @@ const envSchema = z.object({
   DOJAH_SECRET_KEY: text.optional(),
 
   VTU_SECRET_KEY: text.optional(),
+  VTU_WEBHOOK_SECRET: text.optional(),
+  VTU_BASE_URL: httpUrl.optional(),
   RELOADLY_CLIENT_ID: text.optional(),
   RELOADLY_CLIENT_SECRET: text.optional(),
   FLEEXA_API_KEY: text.optional(),
@@ -164,6 +166,8 @@ const LIVE_VARS = [
   ...EMAIL_VARS,
   'PAYSTACK_SECRET_KEY',
   'VTU_SECRET_KEY',
+  'VTU_WEBHOOK_SECRET',
+  'VTU_BASE_URL',
   'RELOADLY_CLIENT_ID',
   'RELOADLY_CLIENT_SECRET',
   'FLEEXA_API_KEY',
