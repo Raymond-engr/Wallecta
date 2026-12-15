@@ -105,6 +105,8 @@ model Transaction {
   amountNgn          Decimal              @map("amount_ngn") @db.Decimal(18, 2)
   feeNgn             Decimal              @default(0) @map("fee_ngn") @db.Decimal(18, 2)
   profitSpreadNgn    Decimal              @default(0) @map("profit_spread_ngn") @db.Decimal(18, 2)
+  costNgn            Decimal              @default(0) @map("cost_ngn") @db.Decimal(18, 2)
+  pricingSnapshot    Json?                @map("pricing_snapshot")
   providerName       String?              @map("provider_name")
   providerRef        String?              @map("provider_ref")
   counterpartyUserId String?              @map("counterparty_user_id") @db.Uuid

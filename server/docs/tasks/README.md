@@ -44,7 +44,9 @@ start together because the wallet interface is already frozen in `CONTRACTS.md` 
    capability the PRD relies on does not exist, stop that part, say so in your handoff, and build the rest.
 4. **Fake adapter first.** Every flow works end to end with `PROVIDERS_MODE=fake` (success, failed
    and pending), then the real adapter is added. No real vendor keys exist yet.
-5. **Money:** follow `ARCHITECTURE.md` sections 6 to 8 exactly. Use only the wallet interface.
+5. **Money:** follow `ARCHITECTURE.md` sections 6 to 8 exactly. Use only the wallet interface. Every
+   vendor money flow passes `cost`, `profitSpread` and a `pricingSnapshot` (from the pricing helper) to the wallet when
+   it creates the transaction, and the real `costNgn` in the success outcome.
 6. **Tests:** typecheck, lint, unit and integration tests. Integration tests need PostgreSQL and
    Redis (`docker compose up -d`); say which ran. Where the Prisma engine host is blocked,
    `PRISMA_SCHEMA_ENGINE_BINARY=/bin/true` lets `generate` and `validate` run.

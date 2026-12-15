@@ -170,6 +170,8 @@ export type Money = string;   // "142500.00". Never do arithmetic on this. Forma
 
 If the contract later returns numbers, change this one line.
 
+**Wallet balances shown to the user.** The wallet has more than one balance. Show the spendable total as "Wallet balance". Show the referral balance separately, labelled **"Bonus (utilities only)"**, with the note "Can be used for airtime, data, electricity and cable. Cannot be withdrawn." Never add it into the withdrawable amount. Money funded by card can be spent on bills, eSIMs and flights but not withdrawn or sent to another user; the contract file will say which balance each action can use, so do not hard-code that rule.
+
 ## 5. Target file layout
 
 Paths follow the PRD tree. Files marked **added** are not in the PRD tree but are needed.

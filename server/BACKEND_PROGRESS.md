@@ -38,4 +38,5 @@ job), after a patch is merged and the checks pass. Agents keep their own `docs/h
 - [ ] Launch gates L-01 to L-05 (`docs/DECISIONS.md`)
 
 ## Session log (newest first)
+- 2026-12-15 (later): owner confirmed D-02 to D-09, referral bonus spend-only, pricing helper with snapshots, wallet ledger kept; schema gained `costNgn` and `pricingSnapshot`.
 - 2026-12-15: decisions recorded, Prisma pinned back to 7.10.1, schema updated, briefs written.

@@ -14,15 +14,18 @@ Read `tasks/README.md` first. Owns: `src/common/**`, `src/providers/storage/**`,
    conditional update on `updatedAt`, so two retries cannot both win); keep storing `2xx` and `4xx`.
    Update the doc comment. Add `getIdempotencyKey(req)` in `common/utils/idempotency.ts`. Tests for: 5xx
    released and retry re-runs, crashed key taken over, two concurrent takeovers (one wins), replay, mismatch.
-2. **Stubs** (throw `Not implemented`, exported, typed per `CONTRACTS.md`): `beginProviderCall`,
-   `requestBankPayout` and the `idempotencyKey` field on `NewTransaction` in wallet; `createTicket` in
+2. **Stubs and types** (throw `Not implemented`, exported, typed per `CONTRACTS.md`): `beginProviderCall`,
+   `requestBankPayout` and the `idempotencyKey`, `cost` and `pricingSnapshot` fields on `NewTransaction` in wallet,
+   and `costNgn?` on the success case of `ProviderOutcome`; `createTicket` in
    support; `renderReceiptPdf` in receipts.
 3. **`common/utils/reserved-usernames.ts`** with the list in decision D-16, plus an
    `isReservedUsername(name)` helper and tests.
-4. **`common/utils/pricing.ts`** (decision O-03): `getFxRate(pair)` and `getMarkup(category)` reading
+4. **`common/utils/pricing.ts`** (decision D-25): `getFxRate(pair)` and `getMarkup(category)` reading
    `SystemSetting` keys `pricing.fx.USD_NGN` (`{ rate, spreadPercent }`, same for `GBP_NGN`, `EUR_NGN`)
    and `pricing.markups.<category>` (`{ type: 'FLAT' | 'PERCENT', value, cap? }`). Zod-validated,
-   cached for 60 seconds, returns `Prisma.Decimal`. Add sensible seed defaults (clearly marked as placeholders).
+   cached for 60 seconds. Each returns `{ value, snapshot }`: `value` is a `Prisma.Decimal`, `snapshot` is a plain
+   JSON object with the rate, spread, markup, cap and the time they were read, ready to store as `pricingSnapshot`.
+   Add sensible seed defaults (clearly marked as placeholders). Tests: snapshot content, cache expiry, bad setting rejected.
 5. **`providers/storage`**: `StorageProvider { save(key, buffer), getAccessUrl(key), delete(key) }`, a
    local adapter that encrypts with AES-256-GCM (`KYC_STORAGE_KEY`) and writes under `KYC_STORAGE_DIR`
    (never inside a served folder; reject keys containing `..`), and an in-memory adapter for tests.

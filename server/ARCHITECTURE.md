@@ -162,6 +162,11 @@ before idempotency so a wrong PIN does not consume the key.
   (`<operation>:<transactionId>:<bucket>:<direction>`), so replaying an operation cannot apply it twice.
 - Invariant per wallet and bucket: credits minus debits equals the cached balance. Test it.
 - Balances can never go negative (database `CHECK` constraints back up the code).
+- **Revenue facts are written when the money moves, never rebuilt later.** Each transaction stores what
+  the user was charged (`amountNgn` plus `feeNgn`), what Wallecta paid the provider or gateway
+  (`costNgn`), the net margin (`profitSpreadNgn`) and the exact rate, markup and fee rule used
+  (`pricingSnapshot`). For a purchase `profitSpreadNgn = amountNgn + feeNgn - costNgn`; for a sell it is the
+  provider's wholesale value minus the payout. Editing a rate later never changes past rows.
 - A release or refund returns money to **the buckets it came from**.
 - Transaction status changes are conditional (`updateMany where { id, status: expected }`), so a
   webhook and a re-query racing each other apply only once. Allowed moves:

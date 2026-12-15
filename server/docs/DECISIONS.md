@@ -20,8 +20,11 @@ overrides `ARCHITECTURE.md`, `CONTRACTS.md` and the PRD where they disagree.
 | D-21 | A public `GET /api/v1/config` tells the website which products are on, so a logged-out visitor does not see Virtual Cards or Crypto before they are available. | Returns the four flags and public limits. No auth. |
 | D-22 | Prisma 7.10.1 exact (`prisma`, `@prisma/client`, `@prisma/adapter-pg`). | A downgrade to 6.12 broke `prisma generate` on 2026-12-14. |
 | D-23 | Production is a Linux VPS with Nginx and PM2. Node 24 (the owner runs v24.13.0 on Windows). | Checklist in `DEPLOYMENT.md`. |
+| D-24 | The referral bonus stays **spend-only** (airtime, data, electricity, cable). It never converts to withdrawable money. The UI labels the balance "utilities-only bonus funds". | Referral rings are a cash-out route. |
+| D-25 | A central **pricing helper** reads admin-editable settings (`pricing.fx.<PAIR>`, `pricing.markups.<category>`). The rate, spread and markup actually applied are copied onto every quote and transaction when it is created (`pricingSnapshot`). | Later rate edits must not change history. |
+| D-26 | Keep the current wallet ledger (before and after balances per bucket); do not move to true double-entry. Every transaction records the charged amount, provider cost, net margin and pricing snapshot at execution time. | Revenue reports come from stored facts, not recomputation. |
 
-## Adopted earlier, no objection raised (the owner can reverse any)
+## Confirmed by the owner on 2026-12-15
 
 | # | Decision | Why |
 |---|---|---|
@@ -38,9 +41,6 @@ overrides `ARCHITECTURE.md`, `CONTRACTS.md` and the PRD where they disagree.
 
 | # | Question | Default used until answered |
 |---|---|---|
-| O-01 | Does the **referral bonus stay spend-only**? A suggested guardrail was to let it move into the main wallet at NGN 100. Referral rings are a known cash-out route, so this is **not** implemented. | Bonus stays in the `BONUS` bucket (airtime, data, electricity, cable only), as the PRD says. |
-| O-02 | The PRD says "double-entry ledger". What is built is a wallet ledger: each movement is one row per bucket with before and after balances. True double-entry (a matching row in system accounts such as vendor payable, fees and revenue) is more work. | Keep the wallet ledger. Revenue comes from `Transaction.profitSpreadNgn`. Revisit if an accountant asks. |
-| O-03 | Q27 asked for a central pricing service with markups per category and per currency pair (USD/NGN, GBP/NGN, EUR/NGN). Nothing builds it yet. | Settings keys `pricing.fx.<PAIR>` and `pricing.markups.<category>` plus a helper `common/utils/pricing.ts`, edited by admin (task `platform-followups`). |
 | O-04 | Is the **gift card fee/rate model** per brand only, or also per amount tier? | Per brand, country and card type (`GiftCardRate`), as in the PRD. |
 
 ## Launch gates (not code; nothing goes live until each is done)

@@ -28,7 +28,8 @@ this, plus Reloadly's OAuth and FX behaviour, and write it in the handoff.
   Register a status resolver for `BILLS` that looks the order up by reference or key; a `404` with no
   provider reference after 30 minutes is a definite "never created".
 - Webhook handler for provider `VTUNG` (ignore references that belong to gift cards), idempotent.
-- `BillOrder` keeps the token or pin encrypted. Margin: `profitSpreadNgn` is the vendor discount.
+- `BillOrder` keeps the token or pin encrypted. The user pays the face value; `costNgn` is what VTU.ng actually
+  charged after its discount, and `profitSpreadNgn` is the difference. Store the discount rate used in `pricingSnapshot`.
 - International airtime via Reloadly: live FX from `getFxRate` plus spread, same flow.
 - Job: poll the vendor wallet balance and alert Telegram below the configured threshold.
 

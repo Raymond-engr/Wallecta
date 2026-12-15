@@ -111,7 +111,8 @@ Not verified:
 3. The three extra constraints were accepted and added to `prisma/sql/constraints.sql`.
 4. The seeded admin stays, but registration must reserve names like `admin` (see CONTRACTS, reserved usernames), and the admin must be hidden from P2P lookup.
 5. `Transaction.idempotencyKey` (nullable, unique with `userId`) was added so a retried money request finds its own transaction (see DECISIONS D-17).
-6. Still open and harmless: `vitest.config.ts` prints one ESM warning; renaming to `.mts` removes it. A later task may do it.
+6. Added later the same day: `Transaction.costNgn` (default 0) and `Transaction.pricingSnapshot` (JSON), and `CryptoTrade.pricingSnapshot`, so revenue is stored at execution time (decisions D-25, D-26). If the first migration was already created, add these with `npx prisma migrate dev --name wallet_cost_and_pricing_snapshot`.
+7. Still open and harmless: `vitest.config.ts` prints one ESM warning; renaming to `.mts` removes it. A later task may do it.
 
 ## File map
 - `package.json`, `package-lock.json`, `.nvmrc`: Node >=24, pinned dependencies, scripts.

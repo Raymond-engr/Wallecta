@@ -98,7 +98,7 @@ queues/index.ts               QUEUES, enqueue(queue, job, data, opts?), createWo
                               scheduleRecurring(queue, id, repeat, job), enqueueNotification(input), closeQueues()
 sockets/index.ts              initSockets(httpServer), emitToUser(userId, event, payload)  (also works in the worker)
 common/utils/idempotency.ts   getIdempotencyKey(req)  (the validated header, for reserveDebit / openCredit)
-common/utils/pricing.ts       getFxRate(pair), getMarkup(category)  (reads SystemSetting `pricing.*`; decision O-03)
+common/utils/pricing.ts       getFxRate(pair), getMarkup(category)  (read SystemSetting `pricing.*`). Each returns `{ value, snapshot }`: the snapshot is the exact rate, spread, markup, cap and time used, to store as `pricingSnapshot`. Decision D-25
 common/utils/reserved-usernames.ts  RESERVED_USERNAMES (decision D-16)
 providers/storage             StorageProvider { save(key, buffer), getAccessUrl(key), delete(key) }, local encrypted and in-memory adapters
 providers/types.ts            ProviderOutcome (section 8)
@@ -134,7 +134,7 @@ Everyone else codes against them.
 
 ```ts
 type ProviderOutcome =
-  | { status: 'success'; providerRef?: string; data?: Record<string, unknown> }
+  | { status: 'success'; providerRef?: string; costNgn?: Prisma.Decimal; data?: Record<string, unknown> }
   | { status: 'failed'; reason: string; providerRef?: string }
   | { status: 'pending'; providerRef?: string };
 
@@ -143,7 +143,9 @@ type NewTransaction = {
   category: TransactionCategory;
   amount: Prisma.Decimal;        // principal, fee excluded
   fee?: Prisma.Decimal;          // debit: wallet pays amount + fee. credit: wallet gets amount - fee
-  profitSpread?: Prisma.Decimal;
+  profitSpread?: Prisma.Decimal; // net margin; may be set again at settlement when the real cost is known
+  cost?: Prisma.Decimal;         // what Wallecta pays the provider or gateway for this transaction (0 if none)
+  pricingSnapshot?: Prisma.InputJsonObject; // the rate, markup and fee rule applied, copied at creation (section 6, pricing)
   providerName?: string;
   reference?: string;            // generated when omitted; the same reference returns the same row
   idempotencyKey?: string;       // the client's key. Required on client-started money routes; the same (userId, key) returns the same row
@@ -264,7 +266,7 @@ wallet.prisma          owner: wallet
   Transaction          userId, reference U, idempotencyKey?, direction[CREDIT DEBIT],
                        category[DEPOSIT WITHDRAWAL P2P BILLS GIFTCARD ESIM FLIGHT CARD CRYPTO REFERRAL ADJUSTMENT],
                        status[PENDING PENDING_MANUAL_PAYOUT PROCESSING SUCCESS FAILED REFUNDED],
-                       amountNgn$, feeNgn$=0, profitSpreadNgn$=0, providerName?, providerRef?, counterpartyUserId?,
+                       amountNgn$, feeNgn$=0, costNgn$=0, profitSpreadNgn$=0, pricingSnapshot?, providerName?, providerRef?, counterpartyUserId?,
                        receiptUrl?, failureReason?, needsReview=false, reviewReason?, requeryCount=0,
                        nextRequeryAt?, settledAt?, metadata?
                        U(userId, idempotencyKey); index (userId, createdAt), (status, nextRequeryAt), (providerRef)
@@ -306,7 +308,7 @@ cards.prisma           owner: cards
 crypto.prisma          owner: crypto
   CryptoTrade          userId, transactionId? U, side[BUY SELL], asset[USDT USDC BTC SOL],
                        network[TRC20 BEP20 SOL POLYGON BTC], cryptoAmount(24,8), rateNgnPerUsd$, fiatAmountNgn$,
-                       spreadNgn$, destinationWalletAddress?, depositAddress?, txHash?, quoteExpiresAt?,
+                       spreadNgn$, pricingSnapshot?, destinationWalletAddress?, depositAddress?, txHash?, quoteExpiresAt?,
                        status[QUOTED PENDING PROCESSING SUCCESS FAILED EXPIRED]
 
 support.prisma         owner: support

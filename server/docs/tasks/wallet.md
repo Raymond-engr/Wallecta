@@ -20,9 +20,14 @@ Reference (ideas only): Dandelionz `transactions/models.py` (`Wallet._apply`), `
   `listTransactions`, `registerStatusResolver`. The same `(userId, idempotencyKey)` returns the same
   transaction. State changes are conditional updates; a conflicting outcome on a final state moves no
   money and sets `needsReview`.
+- **Revenue facts (D-25, D-26).** Persist `cost`, `profitSpread` and `pricingSnapshot` from `NewTransaction` when the
+  transaction is created, and update `costNgn` and `profitSpreadNgn` at settlement when the success outcome
+  carries the real `costNgn`. Add a daily check that every settled purchase satisfies
+  `profitSpreadNgn = amountNgn + feeNgn - costNgn` and report exceptions. Expose `chargedNgn` (amount plus fee)
+  in transaction responses. Funding records the gateway fee as `costNgn`.
 - **Limits** (under the lock, `Africa/Lagos` day): `kyc.dailyLimitsNgn` from `SystemSetting`; Tier 0 can fund up to
   NGN 50,000 a day and buy airtime and data; P2P needs Tier 1.
-- **Referral (D-13, O-01):** on `SUCCESS` of a margin-earning bills, eSIM, gift card or flight
+- **Referral (D-13, D-24):** on `SUCCESS` of a margin-earning bills, eSIM, gift card or flight
   transaction, credit `max(0, profitSpreadNgn) * rate` to the referrer's `BONUS` bucket, once
   (ledger key `referral:<transactionId>`). Skip suspended, deleted and sandbox referrers. Never convert bonus to withdrawable money.
 - **Settlement sweeper** (queue `settlement`, every 2 minutes): find `PROCESSING` transactions whose

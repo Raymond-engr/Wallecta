@@ -52,6 +52,7 @@ model CryptoTrade {
   depositAddress           String?           @map("deposit_address")
   txHash                   String?           @map("tx_hash")
   quoteExpiresAt           DateTime?         @map("quote_expires_at") @db.Timestamptz(3)
+  pricingSnapshot          Json?             @map("pricing_snapshot")
   status                   CryptoTradeStatus @default(QUOTED)
   createdAt                DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
