@@ -6,13 +6,20 @@ import dotenv from 'dotenv';
  * development data. Without them, unreachable placeholders keep the app importable: the unit tests
  * run and the integration tests skip themselves (WALLECTA_TEST_INFRA stays "0").
  */
+
 dotenv.config({ quiet: true });
 
 const hasInfra = Boolean(
   process.env.TEST_DATABASE_URL && process.env.TEST_REDIS_URL
 );
 
-const defaults: Record<string, string> = {
+const infraDefaults: Record<string, string> = {
+  TEST_DATABASE_URL:
+    'postgresql://placeholder:placeholder@127.0.0.1:1/placeholder',
+  TEST_REDIS_URL: 'redis://127.0.0.1:1',
+};
+
+const testOverrides: Record<string, string> = {
   LOG_LEVEL: 'error',
   API_URL: 'http://localhost:5000',
   WEB_MAIN_ORIGIN: 'https://wallecta.test',
@@ -22,11 +29,13 @@ const defaults: Record<string, string> = {
   BLIND_INDEX_KEY: Buffer.alloc(32, 2).toString('base64'),
   PROVIDERS_MODE: 'fake',
   PAYSTACK_SECRET_KEY: 'sk_test_unit_test_secret',
-  TEST_DATABASE_URL:
-    'postgresql://placeholder:placeholder@127.0.0.1:1/placeholder',
-  TEST_REDIS_URL: 'redis://127.0.0.1:1',
 };
 
 process.env.NODE_ENV = 'test';
-for (const [key, value] of Object.entries(defaults)) process.env[key] ??= value;
+for (const [key, value] of Object.entries(infraDefaults)) {
+  process.env[key] ||= value;
+}
+for (const [key, value] of Object.entries(testOverrides)) {
+  process.env[key] = value;
+}
 process.env.WALLECTA_TEST_INFRA = hasInfra ? '1' : '0';
