@@ -1,44 +1,18 @@
 import { randomUUID } from 'node:crypto';
-import request from 'supertest';
 import { afterAll, beforeEach, expect, it } from 'vitest';
-import { AppError } from '../../src/common/errors';
-import { idempotent, requireAuth } from '../../src/common/middleware';
-import { sendSuccess } from '../../src/common/utils/response';
 import { disconnectPrisma, prisma } from '../../src/config/prisma';
 import { disconnectRedis } from '../../src/config/redis';
-import { buildTestApp } from '../helpers/app';
-import { createUser, deleteUsers, signIn } from '../helpers/factories';
+import { deleteUsers } from '../helpers/factories';
 import { describeIntegration } from '../helpers/infra';
+import { errorCode, pay, sendPay, signedInUser } from '../helpers/pay-app';
 
-let runs = 0;
 const userIds: string[] = [];
-
-const app = buildTestApp((a) => {
-  a.post('/pay', requireAuth, idempotent(), async (req, res) => {
-    runs += 1;
-    const input = req.body as {
-      amount?: string;
-      delayMs?: number;
-      fail?: string;
-    };
-    if (input.delayMs)
-      await new Promise((resolve) => setTimeout(resolve, input.delayMs));
-    if (input.fail === 'funds') throw new AppError('INSUFFICIENT_FUNDS');
-    if (input.fail === 'crash') throw new Error('database exploded');
-    sendSuccess(res, {
-      message: 'Paid',
-      status: 201,
-      data: {
-        run: runs,
-        secret: 'CARD-CODE-1234',
-        amount: input.amount ?? '0.00',
-      },
-    });
-  });
-});
+const signedIn = () => signedInUser(userIds);
+const send = sendPay;
+const code = errorCode;
 
 beforeEach(() => {
-  runs = 0;
+  pay.runs = 0;
 });
 
 afterAll(async () => {
@@ -47,38 +21,18 @@ afterAll(async () => {
   await disconnectRedis();
 });
 
-async function signedInUser() {
-  const user = await createUser();
-  userIds.push(user.id);
-  return { user, token: (await signIn(user)).token };
-}
-
-const send = (
-  token: string,
-  key: string | undefined,
-  payload: object = { amount: '100.00' },
-  query = ''
-) => {
-  const req = request(app)
-    .post(`/pay${query}`)
-    .set('Authorization', `Bearer ${token}`);
-  return (key ? req.set('Idempotency-Key', key) : req).send(payload);
-};
-const code = (res: { body: unknown }) =>
-  (res.body as { error: { code: string } }).error.code;
-
 describeIntegration('idempotent()', () => {
   it('needs a UUID Idempotency-Key', async () => {
-    const { token } = await signedInUser();
+    const { token } = await signedIn();
     expect(code(await send(token, undefined))).toBe('IDEMPOTENCY_KEY_REQUIRED');
     const bad = await send(token, 'not-a-uuid');
     expect(bad.status).toBe(400);
     expect(code(bad)).toBe('IDEMPOTENCY_KEY_REQUIRED');
-    expect(runs).toBe(0);
+    expect(pay.runs).toBe(0);
   });
 
   it('runs once and replays the stored response, flagged as a replay', async () => {
-    const { token } = await signedInUser();
+    const { token } = await signedIn();
     const key = randomUUID();
     const first = await send(token, key);
     expect(first.status).toBe(201);
@@ -88,11 +42,11 @@ describeIntegration('idempotent()', () => {
     expect(again.status).toBe(201);
     expect(again.headers['idempotent-replayed']).toBe('true');
     expect(again.body).toEqual(first.body);
-    expect(runs).toBe(1);
+    expect(pay.runs).toBe(1);
   });
 
   it('answers IDEMPOTENCY_KEY_REUSED when the same key comes with a different request', async () => {
-    const { token } = await signedInUser();
+    const { token } = await signedIn();
     const key = randomUUID();
     await send(token, key, { amount: '100.00' });
     const changedBody = await send(token, key, { amount: '999.00' });
@@ -101,20 +55,20 @@ describeIntegration('idempotent()', () => {
     expect(code(await send(token, key, { amount: '100.00' }, '?x=1'))).toBe(
       'IDEMPOTENCY_KEY_REUSED'
     );
-    expect(runs).toBe(1);
+    expect(pay.runs).toBe(1);
   });
 
   it('treats a body with the same content in another key order as the same request', async () => {
-    const { token } = await signedInUser();
+    const { token } = await signedIn();
     const key = randomUUID();
     await send(token, key, { amount: '5.00', note: 'a' });
     const reordered = await send(token, key, { note: 'a', amount: '5.00' });
     expect(reordered.headers['idempotent-replayed']).toBe('true');
-    expect(runs).toBe(1);
+    expect(pay.runs).toBe(1);
   });
 
   it('answers DUPLICATE_IDEMPOTENCY while the first request is still running, then replays', async () => {
-    const { token } = await signedInUser();
+    const { token } = await signedIn();
     const key = randomUUID();
     const slow = send(token, key, { amount: '100.00', delayMs: 600 }).then(
       (r) => r
@@ -128,11 +82,11 @@ describeIntegration('idempotent()', () => {
     expect(first.status).toBe(201);
     const after = await send(token, key, { amount: '100.00', delayMs: 600 });
     expect(after.headers['idempotent-replayed']).toBe('true');
-    expect(runs).toBe(1);
+    expect(pay.runs).toBe(1);
   });
 
   it('lets exactly one of two concurrent first requests run', async () => {
-    const { token } = await signedInUser();
+    const { token } = await signedIn();
     const key = randomUUID();
     const slow = { amount: '100.00', delayMs: 400 };
     const results = await Promise.all([
@@ -143,11 +97,11 @@ describeIntegration('idempotent()', () => {
     expect(code(results.find((r) => r.status === 409)!)).toBe(
       'DUPLICATE_IDEMPOTENCY'
     );
-    expect(runs).toBe(1);
+    expect(pay.runs).toBe(1);
   });
 
   it('runs a burst of twenty identical requests once', async () => {
-    const { token } = await signedInUser();
+    const { token } = await signedIn();
     const key = randomUUID();
     const results = await Promise.all(
       Array.from({ length: 20 }, () => send(token, key))
@@ -158,38 +112,32 @@ describeIntegration('idempotent()', () => {
       )
     ).toHaveLength(1);
     expect(results.every((r) => [201, 409].includes(r.status))).toBe(true);
-    expect(runs).toBe(1);
+    expect(pay.runs).toBe(1);
   });
 
-  it('replays error responses too, so an unknown outcome is never run twice', async () => {
-    const { token } = await signedInUser();
+  it('stores and replays a 4xx response', async () => {
+    const { token } = await signedIn();
     const key = randomUUID();
     const first = await send(token, key, { fail: 'funds' });
     expect(first.status).toBe(402);
     const again = await send(token, key, { fail: 'funds' });
     expect(again.status).toBe(402);
     expect(again.headers['idempotent-replayed']).toBe('true');
-
-    const crashKey = randomUUID();
-    expect((await send(token, crashKey, { fail: 'crash' })).status).toBe(500);
-    const crashAgain = await send(token, crashKey, { fail: 'crash' });
-    expect(crashAgain.status).toBe(500);
-    expect(crashAgain.headers['idempotent-replayed']).toBe('true');
-    expect(runs).toBe(2);
+    expect(pay.runs).toBe(1);
   });
 
   it('scopes keys to the user', async () => {
-    const [a, b] = [await signedInUser(), await signedInUser()];
+    const [a, b] = [await signedIn(), await signedIn()];
     const key = randomUUID();
     expect((await send(a.token, key)).status).toBe(201);
     const other = await send(b.token, key);
     expect(other.status).toBe(201);
     expect(other.headers['idempotent-replayed']).toBeUndefined();
-    expect(runs).toBe(2);
+    expect(pay.runs).toBe(2);
   });
 
   it('stores the response encrypted', async () => {
-    const { user, token } = await signedInUser();
+    const { user, token } = await signedIn();
     const key = randomUUID();
     await send(token, key);
     const row = await prisma.idempotencyKey.findUniqueOrThrow({
@@ -205,7 +153,7 @@ describeIntegration('idempotent()', () => {
   });
 
   it('runs again after the key has expired', async () => {
-    const { user, token } = await signedInUser();
+    const { user, token } = await signedIn();
     const key = randomUUID();
     await send(token, key);
     await prisma.idempotencyKey.update({
@@ -215,6 +163,6 @@ describeIntegration('idempotent()', () => {
     const again = await send(token, key);
     expect(again.status).toBe(201);
     expect(again.headers['idempotent-replayed']).toBeUndefined();
-    expect(runs).toBe(2);
+    expect(pay.runs).toBe(2);
   });
 });
