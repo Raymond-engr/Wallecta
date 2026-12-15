@@ -33,6 +33,8 @@ const liveBase: EnvSource = {
   KYC_PROVIDER: 'prembly',
   PREMBLY_API_KEY: 'k',
   PREMBLY_APP_ID: 'a',
+  KYC_STORAGE_DIR: '/var/lib/wallecta/kyc',
+  KYC_STORAGE_KEY: key('c'),
 };
 
 function problemsOf(source: EnvSource): string[] {
@@ -155,6 +157,8 @@ describe('parseEnv', () => {
           'FLEEXA_API_KEY',
           'TIQWA_API_KEY',
           'KYC_PROVIDER',
+          'KYC_STORAGE_DIR',
+          'KYC_STORAGE_KEY',
         ])
       );
       expect(problems).not.toContain('MAPLERAD_SECRET_KEY');

@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { z } from 'zod';
 
 // Pure parsing of the environment (CONTRACTS section 3). env.ts runs it once at
@@ -109,6 +110,16 @@ const envSchema = z.object({
   FLEEXA_API_KEY: text.optional(),
   TIQWA_API_KEY: text.optional(),
 
+  // KYC files on disk (DECISIONS D-14). The key is separate from ENCRYPTION_KEY.
+  KYC_STORAGE_DIR: z
+    .string()
+    .refine(
+      (value) => path.isAbsolute(value),
+      'must be an absolute path such as /var/lib/wallecta/kyc'
+    )
+    .optional(),
+  KYC_STORAGE_KEY: base64Key32.optional(),
+
   MAPLERAD_SECRET_KEY: text.optional(),
   MAPLERAD_WEBHOOK_SECRET: text.optional(),
 
@@ -158,6 +169,8 @@ const LIVE_VARS = [
   'FLEEXA_API_KEY',
   'TIQWA_API_KEY',
   'KYC_PROVIDER',
+  'KYC_STORAGE_DIR',
+  'KYC_STORAGE_KEY',
 ];
 const KYC_VARS = {
   prembly: ['PREMBLY_API_KEY', 'PREMBLY_APP_ID'],
@@ -227,6 +240,16 @@ function requirements(source: EnvSource): Map<string, string> {
     encryptionKey === source['BLIND_INDEX_KEY']
   ) {
     problems.set('BLIND_INDEX_KEY', 'must differ from ENCRYPTION_KEY');
+  }
+  const storageKey = source['KYC_STORAGE_KEY'];
+  if (
+    storageKey !== undefined &&
+    (storageKey === encryptionKey || storageKey === source['BLIND_INDEX_KEY'])
+  ) {
+    problems.set(
+      'KYC_STORAGE_KEY',
+      'must differ from ENCRYPTION_KEY and BLIND_INDEX_KEY'
+    );
   }
 
   return problems;
