@@ -35,6 +35,17 @@ const SETTINGS: Record<string, Prisma.InputJsonValue> = {
   'referral.bonusRateOfMargin': '0.20',
 };
 
+// PLACEHOLDERS, not prices (decision D-25): round numbers nobody mistakes for market rates.
+// Never created in production. There the pricing helper (common/utils/pricing.ts) fails closed
+// until an admin sets the real values, instead of charging a guessed rate. `spreadPercent` is in
+// percent (2.00 means 2%); a PERCENT markup `value` is in percentage points; a FLAT one and `cap` are NGN.
+const PRICING_PLACEHOLDERS: Record<string, Prisma.InputJsonValue> = {
+  'pricing.fx.USD_NGN': { rate: '1500.00', spreadPercent: '2.00' },
+  'pricing.fx.GBP_NGN': { rate: '2000.00', spreadPercent: '2.00' },
+  'pricing.fx.EUR_NGN': { rate: '1700.00', spreadPercent: '2.00' },
+  'pricing.markups.esim': { type: 'PERCENT', value: '15.00', cap: '5000.00' },
+};
+
 // Obviously fake and named as such. Never created in production.
 const SAMPLE_RATES = [
   {
@@ -216,6 +227,20 @@ async function main(): Promise<void> {
       update: {},
       create: { key, value },
     });
+  }
+
+  if (env.NODE_ENV === 'production') {
+    logger.info(
+      'Production: placeholder pricing settings are not created. Set pricing.fx.* and pricing.markups.* before launch'
+    );
+  } else {
+    for (const [key, value] of Object.entries(PRICING_PLACEHOLDERS)) {
+      await prisma.systemSetting.upsert({
+        where: { key },
+        update: {},
+        create: { key, value },
+      });
+    }
   }
 
   if (env.NODE_ENV === 'production') {
