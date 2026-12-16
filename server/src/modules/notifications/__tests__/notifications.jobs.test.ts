@@ -160,13 +160,14 @@ describeIntegration('processNotification: one delivery', () => {
     await addDevice('ExponentPushToken[DeadToken1]');
     await addDevice('ExponentPushToken[alive1]');
     await processNotification(job(payload()));
-    const tokens = await prisma.pushToken.findMany({
-      orderBy: { token: 'asc' },
+    // Compared by token, not by row order: string ordering depends on the database collation.
+    const tokens = await prisma.pushToken.findMany();
+    expect(
+      Object.fromEntries(tokens.map((t) => [t.token, t.isActive]))
+    ).toEqual({
+      'ExponentPushToken[DeadToken1]': false,
+      'ExponentPushToken[alive1]': true,
     });
-    expect(tokens.map((t) => [t.token, t.isActive])).toEqual([
-      ['ExponentPushToken[DeadToken1]', false],
-      ['ExponentPushToken[alive1]', true],
-    ]);
   });
 
   it('skips email and push, keeps the in-app row, when the user is gone', async () => {
