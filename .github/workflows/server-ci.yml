@@ -78,19 +78,13 @@ jobs:
       - name: Create test database
         run: psql "postgresql://wallecta:wallecta@localhost:5432/postgres" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE wallecta_test'
 
-      # Applies migrations to the dev and the test database. Until the first
-      # migration is committed (docs/handoff/foundation.md), it builds the schema
-      # from schema.prisma plus prisma/sql/constraints.sql instead.
-      # Delete the `else` branch once prisma/migrations exists.
-      - name: Apply schema
+      # Applies the committed migrations to the dev and the test database. The ledger trigger and
+      # the CHECK constraints are part of the migration SQL, so the test database is built the
+      # same way production is.
+      - name: Apply migrations
         run: |
           for url in "$DATABASE_URL" "$TEST_DATABASE_URL"; do
-            if [ -n "$(ls -A prisma/migrations 2>/dev/null)" ]; then
-              DATABASE_URL="$url" npm run db:deploy
-            else
-              DATABASE_URL="$url" npx prisma db push --skip-generate
-              psql "$url" -v ON_ERROR_STOP=1 -f prisma/sql/constraints.sql
-            fi
+            DATABASE_URL="$url" npm run db:deploy
           done
 
       - name: Typecheck
