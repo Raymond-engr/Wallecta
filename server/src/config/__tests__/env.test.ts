@@ -26,6 +26,8 @@ const liveBase: EnvSource = {
   EMAIL_FROM: 'no-reply@wallecta.com',
   PAYSTACK_SECRET_KEY: 'sk_test_x',
   VTU_SECRET_KEY: 'vtu',
+  VTU_WEBHOOK_SECRET: 'vtu-webhook',
+  VTU_BASE_URL: 'https://vtu.example.com/api',
   RELOADLY_CLIENT_ID: 'id',
   RELOADLY_CLIENT_SECRET: 'secret',
   FLEEXA_API_KEY: 'fleexa',
@@ -33,6 +35,8 @@ const liveBase: EnvSource = {
   KYC_PROVIDER: 'prembly',
   PREMBLY_API_KEY: 'k',
   PREMBLY_APP_ID: 'a',
+  KYC_STORAGE_DIR: '/var/lib/wallecta/kyc',
+  KYC_STORAGE_KEY: key('c'),
 };
 
 function problemsOf(source: EnvSource): string[] {
@@ -152,9 +156,13 @@ describe('parseEnv', () => {
           'SMTP_HOST',
           'PAYSTACK_SECRET_KEY',
           'VTU_SECRET_KEY',
+          'VTU_WEBHOOK_SECRET',
+          'VTU_BASE_URL',
           'FLEEXA_API_KEY',
           'TIQWA_API_KEY',
           'KYC_PROVIDER',
+          'KYC_STORAGE_DIR',
+          'KYC_STORAGE_KEY',
         ])
       );
       expect(problems).not.toContain('MAPLERAD_SECRET_KEY');

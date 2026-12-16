@@ -1,9 +1,14 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import argon2 from 'argon2';
 import { signAccessToken } from '../../src/common/utils/jwt';
+import { env } from '../../src/config/env';
 import { prisma } from '../../src/config/prisma';
 import { redis } from '../../src/config/redis';
-import type { Role, User } from '../../src/generated/prisma/client';
+import {
+  Prisma,
+  type Role,
+  type User,
+} from '../../src/generated/prisma/client';
 
 // Cheap argon2id parameters: the tests check behaviour, not hashing cost.
 const FAST = {
@@ -56,11 +61,40 @@ export async function signIn(
   };
 }
 
+/**
+ * Empties every table the app owns. Needed because the ledger is append-only: a trigger blocks
+ * DELETE on ledger_entries, so a user with a wallet history cannot be deleted row by row.
+ * TRUNCATE does not fire that trigger, and CASCADE follows the foreign keys.
+ *
+ * It wipes the whole test database, not one user's rows. That is safe only because test files run
+ * one at a time (`fileParallelism: false` in vitest.config.ts) and each file makes its own data.
+ * Tables come from the catalog, so a table added later is cleaned without editing this file.
+ * Refuses to run outside NODE_ENV=test or against a database whose name does not contain "test".
+ */
+export async function truncateAll(): Promise<void> {
+  const database = new URL(env.DATABASE_URL).pathname.slice(1);
+  if (env.NODE_ENV !== 'test' || !/test/i.test(database)) {
+    throw new Error(
+      `Refusing to truncate "${database}": only a test database may be wiped`
+    );
+  }
+  const rows = await prisma.$queryRaw<{ tablename: string }[]>`
+    SELECT tablename FROM pg_tables
+    WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
+  if (rows.length === 0) return;
+  const tables = rows
+    .map(({ tablename }) => `"${tablename.replaceAll('"', '""')}"`)
+    .join(', ');
+  await prisma.$executeRaw(
+    Prisma.sql`TRUNCATE TABLE ${Prisma.raw(tables)} RESTART IDENTITY CASCADE`
+  );
+}
+
+/**
+ * Cleans up after a test file. `ids` only says whether the file created anything: the cleanup is
+ * a `truncateAll()`, because a user with ledger entries cannot be deleted (see `truncateAll`).
+ */
 export async function deleteUsers(ids: string[]): Promise<void> {
   if (ids.length === 0) return;
-  // Foreign keys are Restrict: dependants go first.
-  await prisma.auditLog.deleteMany({ where: { actorId: { in: ids } } });
-  await prisma.idempotencyKey.deleteMany({ where: { userId: { in: ids } } });
-  await prisma.transaction.deleteMany({ where: { userId: { in: ids } } });
-  await prisma.user.deleteMany({ where: { id: { in: ids } } });
+  await truncateAll();
 }

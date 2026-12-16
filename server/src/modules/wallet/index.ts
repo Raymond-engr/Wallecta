@@ -2,6 +2,7 @@ import type { AppModule } from '../../common/types/app-module';
 import { walletRouter } from './wallet.routes';
 
 export {
+  beginProviderCall,
   createWallet,
   creditNow,
   debitNow,
@@ -11,12 +12,14 @@ export {
   openCredit,
   refundTransaction,
   registerStatusResolver,
+  requestBankPayout,
   reserveDebit,
   settleTransaction,
   transferP2P,
 } from './wallet.service';
 export type {
   Balances,
+  BankPayoutRequest,
   NewTransaction,
   ProviderOutcome,
   TransactionFilters,

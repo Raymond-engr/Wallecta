@@ -37,6 +37,7 @@ describe('module registry', () => {
       '/auth',
       '/bills',
       '/cards',
+      '/config',
       '/crypto',
       '/esims',
       '/flights',

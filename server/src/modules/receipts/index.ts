@@ -1,7 +1,7 @@
 import type { AppModule } from '../../common/types/app-module';
 import { receiptsRouter } from './receipts.routes';
 
-export { getReceipt } from './receipts.service';
+export { getReceipt, renderReceiptPdf } from './receipts.service';
 export type { Receipt } from './receipts.service';
 
 export const receiptsModule: AppModule = {
