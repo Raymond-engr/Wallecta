@@ -1,8 +1,6 @@
 import { Prisma } from '../../generated/prisma/client';
 import { describe, expect, it } from 'vitest';
 import { AppError } from '../../common/errors';
-import * as receipts from '../receipts';
-import * as support from '../support';
 import * as wallet from '../wallet';
 import type { NewTransaction } from '../wallet';
 
@@ -26,11 +24,6 @@ describe('followup stubs', () => {
           idempotencyKey: 'k',
         }),
       ],
-      [
-        'support.createTicket',
-        support.createTicket('u', { type: 'REFUND', message: 'please' }),
-      ],
-      ['receipts.renderReceiptPdf', receipts.renderReceiptPdf('u', 'WLT-1')],
     ];
     for (const [name, call] of calls) {
       await expect(call).rejects.toBeInstanceOf(AppError);

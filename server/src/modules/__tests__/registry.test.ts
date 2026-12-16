@@ -3,8 +3,6 @@ import { AppError } from '../../common/errors';
 import { modules } from '..';
 import * as users from '../users';
 import * as wallet from '../wallet';
-import * as receipts from '../receipts';
-import * as notifications from '../notifications';
 
 const NAMES = [
   'auth',
@@ -58,11 +56,13 @@ describe('module registry', () => {
     }
   });
 
-  it('has admin routes only on the admin module for now, and workers only on webhooks', () => {
+  it('has admin routes only on support and admin for now, and workers only on notifications and webhooks', () => {
     expect(modules.filter((m) => m.adminRoutes).map((m) => m.name)).toEqual([
+      'support',
       'admin',
     ]);
     expect(modules.filter((m) => m.startWorkers).map((m) => m.name)).toEqual([
+      'notifications',
       'webhooks',
     ]);
   });
@@ -99,9 +99,6 @@ describe('typed stubs (CONTRACTS sections 8 and 9)', () => {
       users.findUserByHandle('@ada'),
       users.getUserContact('u'),
       users.setKycTier('u', 1, D),
-      notifications.registerPushToken('u', 'tok', 'IOS'),
-      notifications.deactivatePushToken('tok'),
-      receipts.getReceipt('u', 'WLT-1'),
     ];
     for (const call of calls) {
       await expect(call).rejects.toBeInstanceOf(AppError);
