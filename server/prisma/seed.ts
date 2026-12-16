@@ -31,6 +31,8 @@ const SETTINGS: Record<string, Prisma.InputJsonValue> = {
     '1': '500000.00',
     '2': '5000000.00',
   },
+  // The least airtime the vendor sells, shown in GET /api/v1/config. Confirm against the vendor.
+  'bills.minAirtimeNgn': '50.00',
   // Share of the platform margin credited to the referrer's bonus balance (PRD 5, DECISIONS D-13).
   'referral.bonusRateOfMargin': '0.20',
 };
