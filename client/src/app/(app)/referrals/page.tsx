@@ -8,7 +8,7 @@ import { Rewards } from "@/components/referrals/rewards";
 
 export const metadata: Metadata = { title: "Referrals" };
 
-/** Figma 76:1636. Spacing: header flush with stats, stats to link row 26px, link row to rewards 16px. Link and steps sit side by side (650 / 443) from xl. */
+/** Figma 76:1636. Spacing: header flush with stats, stats to link row 26px, link row to rewards 16px. Single centered column. */
 export default function ReferralsPage() {
   return (
     <div className="flex flex-col gap-[26px]">
@@ -17,10 +17,8 @@ export default function ReferralsPage() {
         <ReferralStats />
       </div>
       <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,650fr)_minmax(0,443fr)]">
-          <ReferralLink />
-          <ReferralSteps />
-        </div>
+        <ReferralLink />
+        <ReferralSteps />
         <Rewards />
         <ReferralActivity />
       </div>

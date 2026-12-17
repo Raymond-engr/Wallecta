@@ -159,7 +159,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 pb-24 lg:pb-6 lg:pl-10 lg:pr-[30px] lg:pt-6">{children}</main>
+        <main className="flex-1 p-4 pb-24 lg:px-10 lg:pb-8 lg:pt-6">
+          <div className="mx-auto w-full max-w-[820px]">{children}</div>
+        </main>
       </div>
 
       {/* Mobile bottom navigation bar: Home · Airtime · Gift Cards · Refer & Earn · More */}

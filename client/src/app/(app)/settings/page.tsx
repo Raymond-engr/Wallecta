@@ -16,9 +16,8 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Settings" };
 
 /**
- * Mobile (`< xl`): list-and-detail flow (`/settings` shows the list,
- * `/settings?section=<id>` shows a top-left Back button + the section content).
- * Desktop (`xl+`): two-column layout (420 / 680, 9px gap).
+ * Single centered list-and-detail flow at all widths: `/settings` shows the
+ * list, `/settings?section=<id>` shows a top-left Back button + the section content.
  */
 export default async function SettingsPage({
   searchParams,
@@ -33,21 +32,21 @@ export default async function SettingsPage({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:gap-8">
-      <div className={hasExplicitSection ? "hidden xl:block" : "block"}>
+      <div className={hasExplicitSection ? "hidden" : "block"}>
         <SettingsHeader />
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,420fr)_minmax(0,680fr)] xl:gap-x-[9px]">
+      <div className="grid grid-cols-1 items-start gap-4">
         <SettingsNav active={active.id} hasExplicitSection={hasExplicitSection} />
 
         <div
           className={cn(
             "min-w-0 grid-cols-1 gap-3",
-            hasExplicitSection ? "grid" : "hidden xl:grid",
+            hasExplicitSection ? "grid" : "hidden",
           )}
         >
           {hasExplicitSection && (
-            <div className="flex items-center gap-3 pb-1 xl:hidden">
+            <div className="flex items-center gap-3 pb-1">
               <Link
                 href="/settings"
                 aria-label="Back to settings"

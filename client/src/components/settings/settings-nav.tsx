@@ -4,10 +4,7 @@ import { cn } from "@/lib/utils";
 import { settingsSections, type SettingsSectionId } from "./data";
 import { panel } from "./styles";
 
-/**
- * Mobile-first vertical list-and-detail trigger list on `< xl` (shown at `/settings`),
- * and persistent vertical sidebar on `xl+`.
- */
+/** Vertical list-and-detail trigger list shown at `/settings`. */
 export function SettingsNav({
   active,
   hasExplicitSection,
@@ -20,8 +17,8 @@ export function SettingsNav({
       aria-label="Settings sections"
       className={cn(
         panel,
-        "min-w-0 p-3 sm:p-4 xl:p-5",
-        hasExplicitSection ? "hidden xl:block" : "block",
+        "min-w-0 p-3 sm:p-4",
+        hasExplicitSection ? "hidden" : "block",
       )}
     >
       <ul className="grid grid-cols-1 gap-1.5 sm:gap-2">
@@ -38,8 +35,8 @@ export function SettingsNav({
                   "flex min-h-[64px] items-center justify-between gap-3 rounded-xl border-[0.5px] px-3 py-2.5 transition-colors",
                   current
                     ? isDanger
-                      ? "border-transparent text-danger-strong hover:bg-danger/5 xl:border-danger/30 xl:bg-danger/5"
-                      : "border-transparent text-navy hover:bg-brand/5 xl:border-brand/25 xl:bg-brand/5 xl:text-brand"
+                      ? "border-danger/30 bg-danger/5 text-danger-strong"
+                      : "border-brand/25 bg-brand/5 text-brand"
                     : isDanger
                       ? "border-transparent text-danger-strong hover:bg-danger/5"
                       : "border-transparent text-navy hover:bg-brand/5",
@@ -51,10 +48,10 @@ export function SettingsNav({
                       "grid size-10 shrink-0 place-items-center rounded-full border-[0.5px]",
                       isDanger
                         ? current
-                          ? "border-danger/20 bg-danger/10 text-danger-strong xl:border-danger/30 xl:bg-danger/15"
+                          ? "border-danger/30 bg-danger/15 text-danger-strong"
                           : "border-danger/20 bg-danger/10 text-danger-strong"
                         : current
-                          ? "border-brand/20 bg-brand/10 text-brand xl:border-brand/25 xl:bg-brand/20"
+                          ? "border-brand/25 bg-brand/20 text-brand"
                           : "border-brand/20 bg-brand/10 text-brand",
                     )}
                   >
@@ -67,8 +64,8 @@ export function SettingsNav({
                         "mt-0.5 block truncate text-xs leading-tight",
                         current
                           ? isDanger
-                            ? "text-danger-strong/80 xl:text-danger-strong"
-                            : "text-navy/65 xl:text-brand"
+                            ? "text-danger-strong"
+                            : "text-brand"
                           : isDanger
                             ? "text-danger-strong/80"
                             : "text-navy/65",
@@ -81,7 +78,7 @@ export function SettingsNav({
 
                 <ChevronRight
                   className={cn(
-                    "size-4 shrink-0 xl:hidden",
+                    "size-4 shrink-0",
                     isDanger ? "text-danger-strong/70" : "text-navy/45",
                   )}
                   aria-hidden
