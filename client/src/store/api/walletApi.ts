@@ -1,4 +1,5 @@
 import type { ApiSuccess } from "@/types/api/common";
+import type { ReferralSummary } from "@/types/api/referrals";
 import type {
   BankAccountResolution,
   FundWalletArgs,
@@ -30,6 +31,11 @@ export const walletApi = baseApi.injectEndpoints({
     getWallet: builder.query<ApiSuccess<WalletSummary>, void>({
       query: () => "/wallet",
       providesTags: ["Wallet"],
+    }),
+    /** Referral stats and activity. The response shape is a stub until the backend contract lands. */
+    getReferralSummary: builder.query<ApiSuccess<ReferralSummary>, void>({
+      query: () => "/referrals",
+      providesTags: ["Referrals"],
     }),
     getWalletOverview: builder.query<ApiSuccess<WalletOverviewStats>, { range?: 7 | 30 }>({
       query: ({ range = 7 }) => ({ url: "/wallet/overview", params: { range } }),
@@ -108,6 +114,7 @@ export const walletApi = baseApi.injectEndpoints({
 
 export const {
   useGetWalletQuery,
+  useGetReferralSummaryQuery,
   useGetWalletOverviewQuery,
   useGetTransactionsQuery,
   useGetPagedTransactionsQuery,

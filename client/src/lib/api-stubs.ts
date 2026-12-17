@@ -9,6 +9,7 @@ import type {
   UserPreferences,
 } from "@/types/api/auth";
 import type { ApiFailure, ApiSuccess } from "@/types/api/common";
+import type { ReferralSummary } from "@/types/api/referrals";
 import type {
   AirtimePurchaseRecord,
   BillReceipt,
@@ -113,6 +114,51 @@ const stubPreferences: UserPreferences = {
   marketingEmails: false,
   language: "en-NG",
   hideBalancesOnDashboard: false,
+};
+
+const stubReferralSummary: ReferralSummary = {
+  totalReferrals: 12,
+  successfulSignups: 8,
+  referralsThisWeek: 3,
+  signupsThisWeek: 2,
+  earnedThisWeek: "320.00",
+  activity: [
+    {
+      id: "ref-1",
+      referredUser: "Adaeze Okafor",
+      dateLabel: "Dec 11, 2026",
+      status: "REWARDED",
+      bonusEarned: "84.50",
+    },
+    {
+      id: "ref-2",
+      referredUser: "Tunde Bakare",
+      dateLabel: "Dec 09, 2026",
+      status: "REWARDED",
+      bonusEarned: "132.00",
+    },
+    {
+      id: "ref-3",
+      referredUser: "Chiamaka Eze",
+      dateLabel: "Dec 08, 2026",
+      status: "SIGNED_UP",
+      bonusEarned: "0.00",
+    },
+    {
+      id: "ref-4",
+      referredUser: "Ibrahim Musa",
+      dateLabel: "Dec 05, 2026",
+      status: "PENDING",
+      bonusEarned: "0.00",
+    },
+    {
+      id: "ref-5",
+      referredUser: "Funke Adeyemi",
+      dateLabel: "Nov 30, 2026",
+      status: "REWARDED",
+      bonusEarned: "103.50",
+    },
+  ],
 };
 
 const stubDataPlans: DataPlanItem[] = [
@@ -632,6 +678,12 @@ export function resolveApiStub(args: string | FetchArgs): StubResult | null {
       lockedBalance: "0.00",
       currency: "NGN",
     });
+  }
+  if (url === "/referrals" && method === "GET") {
+    return ok<ReferralSummary>(
+      { ...stubReferralSummary, activity: stubReferralSummary.activity.map((item) => ({ ...item })) },
+      "Referrals loaded",
+    );
   }
   if (url === "/wallet/virtual-account" && method === "GET") {
     return ok<VirtualAccountInfo>({

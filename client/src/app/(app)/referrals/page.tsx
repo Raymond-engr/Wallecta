@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ReferralActivity } from "@/components/referrals/referral-activity";
 import { ReferralHeader } from "@/components/referrals/referral-header";
 import { ReferralLink } from "@/components/referrals/referral-link";
 import { ReferralStats } from "@/components/referrals/referral-stats";
@@ -16,11 +17,12 @@ export default function ReferralsPage() {
         <ReferralStats />
       </div>
       <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,650fr)_minmax(0,443fr)]">
+        <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,650fr)_minmax(0,443fr)]">
           <ReferralLink />
           <ReferralSteps />
         </div>
         <Rewards />
+        <ReferralActivity />
       </div>
     </div>
   );

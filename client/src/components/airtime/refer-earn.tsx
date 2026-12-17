@@ -13,7 +13,9 @@ export function ReferEarn() {
       <Gift className="size-[49px] shrink-0 text-brand" strokeWidth={1.25} aria-hidden />
       <div className="min-w-0">
         <h2 id="refer-earn" className="text-sm font-semibold leading-[14px] text-navy">Refer &amp; Earn</h2>
-        <p className="mt-3 text-[10px] text-navy">Get up to 10% commission on every successful referral</p>
+        <p className="mt-3 text-xs text-navy">
+          Earn 0.5% of the margin as bonus credit when a friend you refer transacts
+        </p>
         <Link href="/referrals" className={cn(primaryButton, "mt-4 w-40")}>
           Share Your Link <ArrowRight className="size-4" aria-hidden />
         </Link>
