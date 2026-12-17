@@ -1,0 +1,93 @@
+// Owner: users (CONTRACTS section 12). `auth` also writes the credential and verification columns.
+
+enum Role {
+  USER
+  SUPER_ADMIN
+  FINANCE_OPS
+  KYC_SUPPORT
+
+  @@map("role")
+}
+
+enum BeneficiaryCategory {
+  AIRTIME
+  DATA
+  ELECTRICITY
+  CABLE
+  BETTING
+  BANK
+  WALLECTA_TAG
+
+  @@map("beneficiary_category")
+}
+
+/// Email, username and phone are stored normalised (lowercase, lowercase, E.164) by the app.
+model User {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  email             String    @unique
+  username          String    @unique
+  phone             String    @unique
+  firstName         String    @map("first_name")
+  lastName          String    @map("last_name")
+  dateOfBirth       DateTime? @map("date_of_birth") @db.Date
+  passwordHash      String    @map("password_hash")
+  pinHash           String?   @map("pin_hash")
+  pinFailedAttempts Int       @default(0) @map("pin_failed_attempts")
+  pinLockedUntil    DateTime? @map("pin_locked_until") @db.Timestamptz(3)
+  role              Role      @default(USER)
+  kycTier           Int       @default(0) @map("kyc_tier")
+  referralCode      String    @unique @map("referral_code")
+  referredById      String?   @map("referred_by_id") @db.Uuid
+  emailVerifiedAt   DateTime? @map("email_verified_at") @db.Timestamptz(3)
+  isReviewSandbox   Boolean   @default(false) @map("is_review_sandbox")
+  isSuspended       Boolean   @default(false) @map("is_suspended")
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  referredBy               User?                @relation("Referrals", fields: [referredById], references: [id], onDelete: Restrict)
+  referrals                User[]               @relation("Referrals")
+  beneficiaries            SavedBeneficiary[]
+  pushTokens               PushToken[]
+  notifications            Notification[]
+  kycVerifications         KycVerification[]    @relation("KycSubject")
+  kycReviews               KycVerification[]    @relation("KycReviewer")
+  wallet                   Wallet?
+  transactions             Transaction[]        @relation("TransactionOwner")
+  counterpartyTransactions Transaction[]        @relation("TransactionCounterparty")
+  withdrawals              Withdrawal[]         @relation("WithdrawalOwner")
+  approvedWithdrawals      Withdrawal[]         @relation("WithdrawalApprover")
+  virtualBankAccounts      VirtualBankAccount[]
+  billOrders               BillOrder[]
+  giftCardOrders           GiftCardOrder[]
+  esimOrders               EsimOrder[]
+  flightBookings           FlightBooking[]
+  virtualCards             VirtualCard[]
+  cryptoTrades             CryptoTrade[]
+  supportTickets           SupportTicket[]      @relation("TicketOwner")
+  handledTickets           SupportTicket[]      @relation("TicketHandler")
+  idempotencyKeys          IdempotencyKey[]
+  auditLogs                AuditLog[]
+  updatedSettings          SystemSetting[]
+
+  @@index([referredById])
+  @@index([role])
+  @@map("users")
+}
+
+model SavedBeneficiary {
+  id           String              @id @default(uuid(7)) @db.Uuid
+  userId       String              @map("user_id") @db.Uuid
+  category     BeneficiaryCategory
+  label        String
+  identifier   String
+  providerCode String              @default("") @map("provider_code")
+  metadata     Json?
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, category, identifier, providerCode])
+  @@map("saved_beneficiaries")
+}

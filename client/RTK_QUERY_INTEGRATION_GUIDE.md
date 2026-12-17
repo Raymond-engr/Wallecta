@@ -111,8 +111,12 @@ The base path is `/api/v1`. Production API host: `api.wallecta.com`. Local defau
 | `KYC_TIER_REQUIRED` | 403 | The action needs Tier 1 or Tier 2 | Open the KYC upgrade modal. |
 | `SURFACE_RESTRICTED` | 403 | Crypto called from the companion site or app | Go to not-found. This should never show in normal use. |
 | `INSUFFICIENT_FUNDS` | 402 | Wallet balance is below amount plus fee | Show the shortfall and a "Fund wallet" button. |
-| `DUPLICATE_IDEMPOTENCY` | 409 | Same `Idempotency-Key` was already used. The original response is returned. | Treat as "already done". Refetch and show the result. Do not show an error. |
-| `PROVIDER_UNAVAILABLE` | 502 | A vendor timed out. The wallet is refunded automatically. | Say "not completed, you were not charged". Offer retry with a **new** key. |
+| `DUPLICATE_IDEMPOTENCY` | 409 | The same `Idempotency-Key` is **still being processed** (a double click or a retry that raced the first request). A request that already finished does not give this error: it replays the original response with the header `Idempotent-Replayed: true`. | Show "Processing...". Wait 2 to 3 seconds, refetch the transaction or history, and show the result. Do not create a new key. |
+| `IDEMPOTENCY_KEY_REUSED` | 409 | The same key was sent with a different request. | A frontend bug. Never reuse a key after the form changed. Log it and make a new key. |
+| `PROVIDER_UNAVAILABLE` | 502 | A vendor lookup failed **before any money moved** (for example a failed meter check). | Say "Service unavailable, try again". Retrying is safe. |
+| `PROVIDER_REJECTED` | 422 | The vendor refused the request (for example an unknown meter number). Nothing was charged. | Show the message on the form. Use a new key for the next attempt. |
+
+**A paid action can also end `202 Accepted` with `data.status` = `PROCESSING` (or `PENDING`).** This is not an error. It means the vendor has not confirmed yet, and the money is held, not lost. Show "Processing. We will notify you", keep the transaction in the list, and update it from the `transaction:updated` socket event or by refetching. Never tell the user "failed" or "refunded" for `PROCESSING`; the backend settles it later (or flags it for a human) and the status changes by itself. Statuses the UI must render: `PENDING`, `PENDING_MANUAL_PAYOUT`, `PROCESSING`, `SUCCESS`, `FAILED`, `REFUNDED`.
 | `ACTIVE_BALANCE_EXISTS` | 400 | Account deletion blocked by a balance | Show the balance. Tell the user to withdraw first. |
 | `FEATURE_DISABLED` | 503 | A CAC-gated module is off | Hide that module. |
 
@@ -165,6 +169,8 @@ export type Money = string;   // "142500.00". Never do arithmetic on this. Forma
 ```
 
 If the contract later returns numbers, change this one line.
+
+**Wallet balances shown to the user.** The wallet has more than one balance. Show the spendable total as "Wallet balance". Show the referral balance separately, labelled **"Bonus (utilities only)"**, with the note "Can be used for airtime, data, electricity and cable. Cannot be withdrawn." Never add it into the withdrawable amount. Money funded by card can be spent on bills, eSIMs and flights but not withdrawn or sent to another user; the contract file will say which balance each action can use, so do not hard-code that rule.
 
 ## 5. Target file layout
 
@@ -299,7 +305,10 @@ Notes for the agent:
 
 ### 6.3 Idempotency key and PIN
 
-**Idempotency key.** Make the key once per user intent (one filled-in form), reuse it if the user retries the same intent, and make a new one after success or after the user edits the form.
+**Idempotency key.** Make the key once per user intent (one filled-in form). The rule that decides when to reuse it:
+
+- **Reuse the same key** when the outcome is unknown: network error, timeout, any `5xx`, or `DUPLICATE_IDEMPOTENCY`. Retrying with the same key is safe; the backend finds the first attempt and never charges twice.
+- **Make a new key** after a definite answer: success, any `4xx` (`VALIDATION_ERROR`, `INSUFFICIENT_FUNDS`, `INVALID_PIN`, ...) or when the user edits the form. A `4xx` is stored against its key, so reusing that key would replay the same error.
 
 ```ts
 // src/lib/idempotency.ts
@@ -514,7 +523,7 @@ try {
   key.renew();
 } catch (err) {
   const e = normaliseApiError(err);
-  if (e.code === "DUPLICATE_IDEMPOTENCY") { toast.success("Already processed."); return; }
+  if (e.code === "DUPLICATE_IDEMPOTENCY") { toast.info("Still processing..."); return refetchHistory(); }   // keep the same key
   if (e.code === "KYC_TIER_REQUIRED") return openKycModal();
   if (e.code === "INVALID_PIN") return setPinError(`Wrong PIN. ${e.remainingAttempts ?? ""} attempts left.`);
   if (Object.keys(e.fields).length) return setFieldErrors(e.fields);   // from VALIDATION_ERROR
@@ -615,7 +624,7 @@ Convert one page per branch and keep `npm run typecheck && npm run lint && npm r
 - Exactly one refresh runs when several requests get a 401 at once.
 - Every money-moving mutation sends `Idempotency-Key`. The key is stable across a retry of the same intent.
 - No PIN in mutation arguments, Redux state, logs or storage.
-- Errors are read by `code`. `DUPLICATE_IDEMPOTENCY` shows no error.
+- Errors are read by `code`. `DUPLICATE_IDEMPOTENCY` means "still processing": wait and refetch, keep the key. A `202` with `PROCESSING` is shown as a pending transaction, never as a failure.
 - Protected pages wait for `authReady` before redirecting.
 - Logout calls `resetApiState()`.
 - `NEXT_PUBLIC_API_URL` has no hard-coded fallback.
