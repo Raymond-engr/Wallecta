@@ -193,7 +193,7 @@ export function DeleteAccountPanel() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-navy/10 pt-4">
           <p className="text-xs text-navy/65">
             Need help instead?{" "}
-            <Link href="/settings?section=help" className="font-semibold text-brand hover:underline">
+            <Link href="/support" className="font-semibold text-brand hover:underline">
               Contact Support
             </Link>
           </p>

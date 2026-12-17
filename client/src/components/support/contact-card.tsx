@@ -12,17 +12,24 @@ type ContactCardProps = {
   children: React.ReactNode;
 };
 
-/** Figma 75:1275 (260x280). Icon circle, title, text, optional detail line, then a 48px action. */
+/** Figma 75:1275 (260x280). Compact on mobile, icon above the title from `sm`. */
 export function ContactCard({ title, description, icon: Icon, detail, children }: ContactCardProps) {
   return (
-    <div className={cn(contactCard, "flex h-full min-h-[280px] flex-col pb-[22px] pl-[30px] pr-4 pt-[31px]")}>
-      <span className="grid size-[50px] shrink-0 place-items-center rounded-full border-[0.5px] border-brand/20 bg-brand/5 text-brand">
-        <Icon className="size-6" strokeWidth={1.5} aria-hidden />
-      </span>
-      <h2 className="mt-[19px] text-lg font-semibold leading-[18px] text-navy">{title}</h2>
-      <p className="mt-2 text-base leading-5 text-navy/60">{description}</p>
-      {detail ? <p className="mt-3 break-words text-base leading-5 text-brand">{detail}</p> : null}
-      <div className="mt-auto pt-2.5">{children}</div>
+    <div
+      className={cn(
+        contactCard,
+        "flex h-full flex-col p-5 sm:min-h-[280px] sm:pb-[22px] sm:pl-[30px] sm:pr-4 sm:pt-[31px]",
+      )}
+    >
+      <div className="flex items-center gap-3 sm:block">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full border-[0.5px] border-brand/20 bg-brand/5 text-brand sm:size-[50px]">
+          <Icon className="size-5 sm:size-6" strokeWidth={1.5} aria-hidden />
+        </span>
+        <h2 className="text-lg font-semibold leading-[18px] text-navy sm:mt-[19px]">{title}</h2>
+      </div>
+      <p className="mt-3 text-pretty text-base leading-[21px] text-navy/60 sm:mt-2">{description}</p>
+      {detail ? <p className="mt-2 break-words text-base leading-[21px] text-brand sm:mt-3 @min-[1080px]:text-sm">{detail}</p> : null}
+      <div className="mt-auto pt-4 sm:pt-2.5">{children}</div>
     </div>
   );
 }

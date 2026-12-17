@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { AccountInformation } from "@/components/settings/account-information";
 import { BeneficiariesPanel } from "@/components/settings/beneficiaries-panel";
@@ -7,7 +8,6 @@ import { settingsSections } from "@/components/settings/data";
 import { DeleteAccountPanel } from "@/components/settings/delete-account-panel";
 import { PreferencesPanel } from "@/components/settings/preferences-panel";
 import { QuickActions } from "@/components/settings/quick-actions";
-import { SectionPlaceholder } from "@/components/settings/section-placeholder";
 import { SecurityPanel } from "@/components/settings/security-panel";
 import { SettingsHeader } from "@/components/settings/settings-header";
 import { SettingsNav } from "@/components/settings/settings-nav";
@@ -26,6 +26,7 @@ export default async function SettingsPage({
   searchParams: Promise<{ section?: string }>;
 }) {
   const { section } = await searchParams;
+  if (section === "help") redirect("/support");
   const matched = settingsSections.find(({ id }) => id === section);
   const active = matched ?? settingsSections[0];
   const hasExplicitSection = Boolean(matched);
@@ -71,7 +72,6 @@ export default async function SettingsPage({
             active.id === "appearance" ||
             active.id === "language" ||
             active.id === "privacy") && <PreferencesPanel section={active.id} />}
-          {active.id === "help" && <SectionPlaceholder section={active} />}
           {active.id === "delete-account" && <DeleteAccountPanel />}
         </div>
       </div>

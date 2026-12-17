@@ -25,14 +25,14 @@ export function SettingsNav({
       )}
     >
       <ul className="grid grid-cols-1 gap-1.5 sm:gap-2">
-        {settingsSections.map(({ id, title, description, icon: Icon, tone }) => {
-          const current = id === active;
+        {settingsSections.map(({ id, title, description, icon: Icon, tone, href }) => {
+          const current = !href && id === active;
           const isDanger = tone === "danger";
           return (
             <li key={id}>
               <Link
-                href={`/settings?section=${id}`}
-                scroll={false}
+                href={href ?? `/settings?section=${id}`}
+                scroll={href ? undefined : false}
                 aria-current={current ? "page" : undefined}
                 className={cn(
                   "flex min-h-[64px] items-center justify-between gap-3 rounded-xl border-[0.5px] px-3 py-2.5 transition-colors",

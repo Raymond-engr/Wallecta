@@ -28,6 +28,8 @@ export type SettingsSection = {
   description: string;
   icon: LucideIcon;
   tone?: "default" | "danger";
+  /** Optional direct destination instead of a `/settings?section=` panel. */
+  href?: string;
 };
 
 export const settingsSections: SettingsSection[] = [
@@ -78,6 +80,7 @@ export const settingsSections: SettingsSection[] = [
     title: "Help & Support",
     description: "FAQs, live chat, customer support",
     icon: Headset,
+    href: "/support",
   },
   {
     id: "delete-account",
