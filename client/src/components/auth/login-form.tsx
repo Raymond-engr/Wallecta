@@ -8,7 +8,6 @@ import { AuthHeader } from "@/components/auth/auth-header";
 import { OrDivider } from "@/components/auth/or-divider";
 import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,14 +16,13 @@ import { loginSchema } from "@/lib/validations/auth";
 import { getErrorMessage } from "@/services/api";
 import { login } from "@/services/auth";
 
-type FieldName = "name" | "email" | "password" | "terms";
+type FieldName = "email" | "password";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
-const FIELD_ORDER: FieldName[] = ["name", "email", "password", "terms"];
+const FIELD_ORDER: FieldName[] = ["email", "password"];
 
 export function LoginForm() {
-  const [values, setValues] = useState({ name: "", email: "", password: "" });
-  const [terms, setTerms] = useState(false);
+  const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -41,14 +39,12 @@ export function LoginForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const result = loginSchema.safeParse({ ...values, terms });
+    const result = loginSchema.safeParse(values);
     if (!result.success) {
       const { fieldErrors } = z.flattenError(result.error);
       setErrors({
-        name: fieldErrors.name?.[0],
         email: fieldErrors.email?.[0],
         password: fieldErrors.password?.[0],
-        terms: fieldErrors.terms?.[0],
       });
       const firstInvalid = FIELD_ORDER.find((field) => fieldErrors[field]?.length);
       if (firstInvalid) document.getElementById(firstInvalid)?.focus();
@@ -80,22 +76,6 @@ export function LoginForm() {
 
       <form onSubmit={handleSubmit} noValidate className="mt-10">
         <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-0.5">
-            <Label htmlFor="name">Name</Label>
-            <Input
-              id="name"
-              name="name"
-              type="text"
-              autoComplete="name"
-              placeholder="Vivian Verem"
-              value={values.name}
-              onChange={handleChange}
-              aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? "name-error" : undefined}
-            />
-            <FieldError id="name-error" message={errors.name} />
-          </div>
-
           <div className="flex flex-col gap-0.5">
             <Label htmlFor="email">Email Address</Label>
             <Input
@@ -139,33 +119,7 @@ export function LoginForm() {
           </div>
         </div>
 
-        <div className="mt-[54px]">
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id="terms"
-              name="terms"
-              checked={terms}
-              onCheckedChange={(checked) => {
-                setTerms(checked === true);
-                clearError("terms");
-              }}
-              aria-invalid={Boolean(errors.terms)}
-              aria-describedby={errors.terms ? "terms-error" : undefined}
-            />
-            <p className="text-base leading-4 text-foreground">
-              <Label htmlFor="terms" className="text-foreground">
-                I agree to
-              </Label>{" "}
-              {/* TODO: point at the real Terms & Privacy route. */}
-              <Link href="/terms" className={underlineLink}>
-                Terms &amp; Privacy.
-              </Link>
-            </p>
-          </div>
-          <FieldError id="terms-error" message={errors.terms} />
-        </div>
-
-        <Button type="submit" className="mt-11 w-full" disabled={submitting} aria-busy={submitting}>
+        <Button type="submit" className="mt-10 w-full" disabled={submitting} aria-busy={submitting}>
           {submitting ? "Logging in…" : "Login"}
         </Button>
       </form>

@@ -24,13 +24,13 @@ export function SocialAuthButtons({ mode }: SocialAuthButtonsProps) {
   return (
     <div
       className={cn(
-        "grid gap-2",
-        // login (Figma): two 240px buttons, 8px apart, row starts 4px in from the form edge.
+        "grid grid-cols-2 gap-2",
+        // login: two buttons side by side at every width, 8px apart, 4px in from the form edge at sm+.
         // signup (Figma 46:5032..5041): four 84px buttons spread over 498px (6px past the 492px form edge => 54px gaps);
         // it shrinks with a narrower form column instead of overflowing.
         isSignup
           ? "grid-cols-4 sm:flex sm:w-[min(498px,calc(100%+6px))] sm:justify-between"
-          : "sm:ml-1 sm:grid-cols-2",
+          : "sm:ml-1",
       )}
     >
       {visible.map((provider) => (
@@ -38,8 +38,15 @@ export function SocialAuthButtons({ mode }: SocialAuthButtonsProps) {
           key={provider.id}
           type="button"
           variant="outline"
-          aria-label={isSignup ? `Sign up with ${provider.name}` : undefined}
-          className={cn(isSignup && "w-full rounded-lg px-0 sm:w-[84px]")}
+          aria-label={
+            isSignup
+              ? `Sign up with ${provider.name}`
+              : `Login with ${provider.name}`
+          }
+          className={cn(
+            isSignup && "w-full rounded-lg px-0 sm:w-[84px]",
+            !isSignup && "px-3 sm:px-6",
+          )}
           onClick={() => {
             // TODO: wire to the OAuth flow once /server exposes it.
             toast.info(`${provider.name} sign-in is coming soon.`);
@@ -51,7 +58,14 @@ export function SocialAuthButtons({ mode }: SocialAuthButtonsProps) {
             width={provider.size}
             height={provider.size}
           />
-          {!isSignup && `Login with ${provider.name}`}
+          {!isSignup && (
+            <>
+              <span className="sm:hidden">{provider.name}</span>
+              <span className="hidden sm:inline">
+                Login with {provider.name}
+              </span>
+            </>
+          )}
         </Button>
       ))}
     </div>
