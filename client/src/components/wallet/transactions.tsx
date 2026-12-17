@@ -1,44 +1,104 @@
 "use client";
 
 import { useState } from "react";
-import { TransactionsTable, type Transaction } from "@/components/app/transactions-table";
+import Link from "next/link";
+import { ArrowDownLeft, ArrowUpRight, Send } from "lucide-react";
+import { mapApiStatus, StatusBadge } from "@/components/app/status-badge";
+import { TransactionReceiptModal } from "@/components/transactions/transaction-receipt-modal";
+import { formatNaira } from "@/lib/money";
 import { card } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import { useGetPagedTransactionsQuery } from "@/store/api/walletApi";
+import type { TransactionItem } from "@/types/api/wallet";
 
-// Sample rows from the design; replace with API data.
-const rows: Transaction[] = [
-  { date: "Aug 28, 2026 10:24 AM", type: "Deposit", reference: "DEP-74583921", amount: "+₦50,000.00", status: "Completed" },
-  { date: "Aug 27, 2026 08:15 AM", type: "Withdraw", reference: "WTH-28475632", amount: "-₦25,000.00", status: "Processing" },
-  { date: "Aug 26, 2026 11:45 AM", type: "Deposit", reference: "DEP-63920174", amount: "+₦100,000.00", status: "Completed" },
-  { date: "Aug 25, 2026 04:32 PM", type: "Withdraw", reference: "WTH-19384756", amount: "-₦15,000.00", status: "Completed" },
-  { date: "Aug 24, 2026 09:17 AM", type: "Deposit", reference: "DEP-56283901", amount: "+₦75,000.00", status: "Completed" },
-  { date: "Aug 23, 2026 02:45 PM", type: "Withdraw", reference: "WTH-79384756", amount: "-₦15,000.00", status: "Failed" },
-];
-const filters = [["All", ""], ["Deposits", "Deposit"], ["Withdrawals", "Withdraw"]];
+const walletCategories = new Set(["DEPOSIT", "WITHDRAWAL", "P2P"]);
 
-export function Transactions() {
-  const [type, setType] = useState("");
+export function WalletTransactions() {
+  const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null);
+  const { data, isLoading } = useGetPagedTransactionsQuery({ page: 1, limit: 15 });
+
+  const rows = (data?.data ?? [])
+    .filter((tx) => walletCategories.has(tx.category))
+    .slice(0, 4);
 
   return (
-    <section className={`${card} min-h-[338px] px-3.5 py-2 sm:px-5`}>
-      <div className="flex flex-wrap items-center justify-between gap-2 py-1">
-        <div>
-          <h2 className="text-xs font-semibold">Wallet Transactions</h2>
-          <p className="text-[10px]">View and manage all your wallet transactions.</p>
+    <>
+      <section aria-labelledby="wallet-activity-heading" className={cn(card, "p-4 sm:p-5")}>
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="wallet-activity-heading" className="text-sm font-bold text-navy">
+            Recent Wallet Activity
+          </h2>
+          <Link href="/transactions" className="text-xs font-semibold text-brand hover:underline">
+            See all &rsaquo;
+          </Link>
         </div>
-        <div className="flex flex-wrap gap-2 text-[10px]">
-          {filters.map(([label, value]) => (
-            <button key={label} type="button" aria-pressed={type === value} onClick={() => setType(value)}
-              className={cn("h-7 rounded-lg border-[0.5px] border-navy/5 px-2 text-navy/50", type === value && "bg-brand px-4 text-white")}>
-              {label}
-            </button>
-          ))}
-          <span className="flex h-7 items-center px-2 text-navy/50">Last 7 days</span>
-        </div>
-      </div>
-      <div className="mt-1">
-        <TransactionsTable rows={rows.filter((r) => !type || r.type === type)} showIcons />
-      </div>
-    </section>
+
+        {isLoading && rows.length === 0 ? (
+          <div className="mt-3 space-y-2.5">
+            {[0, 1, 2].map((idx) => (
+              <div key={idx} className="h-14 animate-pulse rounded-xl bg-surface" />
+            ))}
+          </div>
+        ) : rows.length === 0 ? (
+          <p className="mt-4 text-xs text-navy/65">
+            Your recent deposits, withdrawals, and P2P transfers will appear here.
+          </p>
+        ) : (
+          <ul className="mt-2 divide-y divide-navy/10">
+            {rows.map((tx) => {
+              const isCredit = tx.direction === "CREDIT";
+              const Icon =
+                tx.category === "DEPOSIT"
+                  ? ArrowDownLeft
+                  : tx.category === "P2P"
+                    ? Send
+                    : ArrowUpRight;
+
+              return (
+                <li key={tx.id}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTx(tx)}
+                    className="flex w-full items-center justify-between gap-3 py-3 text-left transition-colors hover:bg-surface/60"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
+                        <Icon className="size-4" aria-hidden />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-navy">{tx.title}</p>
+                        <p className="mt-0.5 truncate text-xs text-navy/65">
+                          {tx.detail} · {tx.createdAtLabel}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      <p
+                        className={cn(
+                          "font-amount text-xs font-bold tabular-nums",
+                          isCredit ? "text-success-strong" : "text-ink-strong",
+                        )}
+                      >
+                        {isCredit ? "+" : "-"}
+                        {formatNaira(tx.amount)}
+                      </p>
+                      <div className="mt-1 flex justify-end">
+                        <StatusBadge status={mapApiStatus(tx.status)} />
+                      </div>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <TransactionReceiptModal
+        transaction={selectedTx}
+        onClose={() => setSelectedTx(null)}
+      />
+    </>
   );
 }

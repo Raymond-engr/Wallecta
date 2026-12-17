@@ -22,7 +22,7 @@ type Props = {
 
 export function TransactionsTable({ rows, showIcons, className }: Props) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <table className={cn("w-full min-w-[540px] text-left text-[10px] text-navy", className)}>
         <thead className="bg-brand/10">
           <tr className="h-[29px]">

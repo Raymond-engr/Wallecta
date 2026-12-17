@@ -1,6 +1,10 @@
 import { InfinityIcon, UserRound, UserRoundPlus, type LucideIcon } from "lucide-react";
+import { formatNaira } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { REFERRAL_SIGNUP_BONUS_NGN } from "./constants";
 import { iconBadge, innerCard, panel } from "./styles";
+
+const signupBonus = formatNaira(REFERRAL_SIGNUP_BONUS_NGN, { decimals: 0 });
 
 type Reward = {
   title: string;
@@ -11,9 +15,24 @@ type Reward = {
 };
 
 const rewards: Reward[] = [
-  { title: "For You", text: "Get up to 100% Commission per successful referral.", measure: "max-w-[179px]", icon: UserRound },
-  { title: "For Your friend", text: "Get a special welcome bonus on signup", measure: "max-w-[165px]", icon: UserRoundPlus },
-  { title: "No Limit", text: "Refer as many people as you want and keep earning.", measure: "max-w-[165px]", icon: InfinityIcon },
+  {
+    title: "For You",
+    text: "Earn 0.5% of the margin when your friend completes a bill, eSIM, gift card or flight.",
+    measure: "max-w-[200px]",
+    icon: UserRound,
+  },
+  {
+    title: "For Your friend",
+    text: `Get a ${signupBonus} welcome bonus when they sign up.`,
+    measure: "max-w-[165px]",
+    icon: UserRoundPlus,
+  },
+  {
+    title: "No Limit",
+    text: "Refer as many people as you want and keep earning. Bonus credit is spend-only and cannot be withdrawn.",
+    measure: "max-w-[190px]",
+    icon: InfinityIcon,
+  },
 ];
 
 /**

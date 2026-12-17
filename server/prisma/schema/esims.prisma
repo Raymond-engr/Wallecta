@@ -1,0 +1,28 @@
+// Owner: esims.
+
+model EsimOrder {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  userId         String      @map("user_id") @db.Uuid
+  transactionId  String      @map("transaction_id") @db.Uuid
+  countryCode    String      @map("country_code")
+  planName       String      @map("plan_name")
+  dataVolumeMb   Int         @map("data_volume_mb")
+  validityDays   Int         @map("validity_days")
+  priceNgn       Decimal     @map("price_ngn") @db.Decimal(18, 2)
+  iccid          String?
+  lpaString      String?     @map("lpa_string")
+  smdpAddress    String?     @map("smdp_address")
+  activationCode String?     @map("activation_code")
+  qrCodeUrl      String?     @map("qr_code_url")
+  status         OrderStatus @default(PENDING)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  @@unique([transactionId])
+  @@index([userId, createdAt])
+  @@index([iccid])
+  @@map("esim_orders")
+}

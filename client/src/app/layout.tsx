@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Sora } from "next/font/google";
 import { Toaster } from "sonner";
 import { themeInitScript } from "@/lib/theme";
+import { StoreProvider } from "@/providers/store-provider";
 import "./globals.css";
 
 const sora = Sora({
@@ -36,8 +37,10 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
-        {children}
-        <Toaster position="top-center" richColors closeButton />
+        <StoreProvider>
+          {children}
+          <Toaster position="top-center" richColors closeButton />
+        </StoreProvider>
       </body>
     </html>
   );

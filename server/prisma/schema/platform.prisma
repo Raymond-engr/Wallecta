@@ -1,0 +1,110 @@
+// Shared infrastructure: idempotency keys, webhook events, audit log, settings, and the OrderStatus enum shared by gift card, eSIM and flight orders.
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+
+  @@map("order_status")
+}
+
+enum IdempotencyStatus {
+  IN_PROGRESS
+  COMPLETED
+
+  @@map("idempotency_status")
+}
+
+enum WebhookProvider {
+  PAYSTACK
+  VTUNG
+  FLEEXA
+  TIQWA
+  MAPLERAD
+  YELLOWCARD
+
+  @@map("webhook_provider")
+}
+
+enum WebhookStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  FAILED
+
+  @@map("webhook_status")
+}
+
+/// responseBodyEncrypted is ciphertext: stored responses may contain gift card codes or tokens.
+model IdempotencyKey {
+  id                    String            @id @default(uuid(7)) @db.Uuid
+  userId                String            @map("user_id") @db.Uuid
+  key                   String
+  route                 String
+  requestHash           String            @map("request_hash")
+  status                IdempotencyStatus @default(IN_PROGRESS)
+  responseStatus        Int?              @map("response_status")
+  responseBodyEncrypted String?           @map("response_body_encrypted")
+  expiresAt             DateTime          @map("expires_at") @db.Timestamptz(3)
+  createdAt             DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+model WebhookEvent {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  provider    WebhookProvider
+  eventId     String          @map("event_id")
+  eventType   String          @map("event_type")
+  payload     Json
+  status      WebhookStatus   @default(RECEIVED)
+  attempts    Int             @default(0)
+  lastError   String?         @map("last_error")
+  processedAt DateTime?       @map("processed_at") @db.Timestamptz(3)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([provider, eventId])
+  @@index([status, createdAt])
+  @@map("webhook_events")
+}
+
+/// Append-only. Written in the same transaction as the change it records.
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  actorId    String   @map("actor_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  reason     String?
+  before     Json?
+  after      Json?
+  ip         String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}
+
+model SystemSetting {
+  key         String   @id
+  value       Json
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@index([updatedById])
+  @@map("system_settings")
+}

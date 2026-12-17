@@ -8,6 +8,7 @@ import { AuthHeader } from "@/components/auth/auth-header";
 import { OrDivider } from "@/components/auth/or-divider";
 import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,10 +18,16 @@ import { signupSchema } from "@/lib/validations/auth";
 import { getErrorMessage } from "@/services/api";
 import { signup } from "@/services/auth";
 
-type FieldName = "name" | "email" | "password" | "confirmPassword";
+type FieldName = "name" | "email" | "password" | "confirmPassword" | "terms";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
-const FIELD_ORDER: FieldName[] = ["name", "email", "password", "confirmPassword"];
+const FIELD_ORDER: FieldName[] = [
+  "name",
+  "email",
+  "password",
+  "confirmPassword",
+  "terms",
+];
 
 export function SignupForm() {
   const [values, setValues] = useState({
@@ -29,6 +36,7 @@ export function SignupForm() {
     password: "",
     confirmPassword: "",
   });
+  const [terms, setTerms] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -43,7 +51,7 @@ export function SignupForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const result = signupSchema.safeParse(values);
+    const result = signupSchema.safeParse({ ...values, terms });
     if (!result.success) {
       const { fieldErrors } = z.flattenError(result.error);
       setErrors({
@@ -51,6 +59,7 @@ export function SignupForm() {
         email: fieldErrors.email?.[0],
         password: fieldErrors.password?.[0],
         confirmPassword: fieldErrors.confirmPassword?.[0],
+        terms: fieldErrors.terms?.[0],
       });
       const firstInvalid = FIELD_ORDER.find((field) => fieldErrors[field]?.length);
       if (firstInvalid) document.getElementById(firstInvalid)?.focus();
@@ -156,9 +165,37 @@ export function SignupForm() {
           </div>
         </div>
 
+        <div className="mt-[34px]">
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="terms"
+              name="terms"
+              checked={terms}
+              onCheckedChange={(checked) => {
+                setTerms(checked === true);
+                setErrors((prev) =>
+                  prev.terms ? { ...prev, terms: undefined } : prev,
+                );
+              }}
+              aria-invalid={Boolean(errors.terms)}
+              aria-describedby={errors.terms ? "terms-error" : undefined}
+            />
+            <p className="text-base leading-4 text-foreground">
+              <Label htmlFor="terms" className="text-foreground">
+                I agree to
+              </Label>{" "}
+              {/* TODO: point at the real Terms & Privacy route. */}
+              <Link href="/terms" className={underlineLink}>
+                Terms &amp; Privacy.
+              </Link>
+            </p>
+          </div>
+          <FieldError id="terms-error" message={errors.terms} />
+        </div>
+
         <Button
           type="submit"
-          className="mt-[35px] w-full"
+          className="mt-8 w-full"
           disabled={submitting}
           aria-busy={submitting}
         >

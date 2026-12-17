@@ -1,37 +1,72 @@
 "use client";
 
 import { useState } from "react";
-import { pageSize, totalTransactions, transactions } from "./data";
-import { defaultFilters, filterTransactions, isFiltered, type Filters } from "./filters";
+import { useGetPagedTransactionsQuery } from "@/store/api/walletApi";
+import type { TransactionItem } from "@/types/api/wallet";
+import {
+  defaultTransactionFilters,
+  hasActiveFilters,
+  type TransactionFilterState,
+} from "./filters";
 import { TransactionFilters } from "./transaction-filters";
+import { TransactionReceiptModal } from "./transaction-receipt-modal";
 import { TransactionsList } from "./transactions-list";
 
-/**
- * Owns the filter and page state shared by the filter card and the table.
- * Search, type (the category tabs), status and amount filter the sample rows; the date range is only stored.
- * Replace the sample rows with a request when the API exists (add `services/transactions.ts`).
- */
-export function TransactionsBrowser() {
-  const [filters, setFilters] = useState<Filters>(defaultFilters);
-  const [page, setPage] = useState(1);
+const PAGE_SIZE = 8;
 
-  const update = (patch: Partial<Filters>) => {
-    setFilters((f) => ({ ...f, ...patch }));
+export function TransactionsBrowser() {
+  const [filters, setFilters] = useState<TransactionFilterState>(defaultTransactionFilters);
+  const [page, setPage] = useState(1);
+  const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null);
+
+  const queryArgs = {
+    page,
+    limit: PAGE_SIZE,
+    ...(filters.category !== "ALL" ? { category: filters.category } : {}),
+    ...(filters.status !== "ALL" ? { status: filters.status } : {}),
+    ...(filters.search.trim() ? { search: filters.search.trim() } : {}),
+  };
+
+  const { data, isLoading, isFetching, isError, refetch } =
+    useGetPagedTransactionsQuery(queryArgs);
+
+  const updateFilters = (patch: Partial<TransactionFilterState>) => {
+    setFilters((prev) => ({ ...prev, ...patch }));
     setPage(1);
   };
 
-  const filtered = isFiltered(filters);
-  const rows = filtered ? filterTransactions(transactions, filters) : transactions;
+  const resetFilters = () => {
+    setFilters(defaultTransactionFilters);
+    setPage(1);
+  };
+
+  const rows = data?.data ?? [];
+  const total = data?.meta?.total ?? rows.length;
 
   return (
-    <div className="grid grid-cols-1 gap-[27px]">
-      <TransactionFilters filters={filters} onChange={update} />
+    <div className="grid grid-cols-1 gap-4">
+      <TransactionFilters
+        filters={filters}
+        onChange={updateFilters}
+        onReset={resetFilters}
+      />
       <TransactionsList
         rows={rows}
-        total={filtered ? rows.length : totalTransactions}
-        pageSize={pageSize}
-        page={filtered ? 1 : page}
+        total={total}
+        pageSize={PAGE_SIZE}
+        page={page}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        isFiltered={hasActiveFilters(filters)}
+        onRetry={() => refetch()}
+        onResetFilters={resetFilters}
         onPageChange={setPage}
+        onSelect={setSelectedTx}
+      />
+      <TransactionReceiptModal
+        transaction={selectedTx}
+        onClose={() => setSelectedTx(null)}
       />
     </div>
   );

@@ -12,7 +12,7 @@ export function Faq() {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <section id="faq" aria-labelledby="faq-title" className={cn(faqPanel, "min-h-[439px] px-4 pb-9 pt-[25.5px] sm:px-[32.5px]")}>
+    <section id="faq" aria-labelledby="faq-title" className={cn(faqPanel, "min-h-[439px] scroll-mt-24 px-4 pb-9 pt-[25.5px] sm:px-[32.5px]")}>
       <h2 id="faq-title" className="text-lg font-semibold leading-[18px] text-navy">Frequently Asked Questions</h2>
       <ul className="mt-5 border-b border-brand/5">
         {faqs.map(({ question, answer }, index) => {
@@ -28,13 +28,13 @@ export function Faq() {
                   aria-expanded={expanded}
                   aria-controls={panelId}
                   onClick={() => setOpen(expanded ? null : index)}
-                  className="flex w-full items-start justify-between gap-4 pb-[21px] pt-3.5 text-left text-base leading-5 text-navy transition-colors hover:text-brand"
+                  className="flex w-full items-start justify-between gap-4 pb-[21px] pt-3.5 text-left text-base leading-[21px] text-navy transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40"
                 >
                   {question}
                   <ChevronDown aria-hidden className={cn("size-5 shrink-0 transition-transform", expanded && "rotate-180")} />
                 </button>
               </h3>
-              <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!expanded} className="pb-5 pr-9 text-base leading-5 text-navy/60">
+              <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!expanded} className="pb-5 pr-9 text-base leading-[21px] text-navy/60">
                 {answer}
               </div>
             </li>
