@@ -66,13 +66,14 @@ export function WalletOverview() {
       </div>
 
       <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-center md:gap-6">
-        <Image
-          src="/images/dashboard/overview-chart.svg"
-          alt="Line chart of wallet activity"
-          width={213}
-          height={93}
-          className="h-[110px] w-full object-fill md:h-[116px]"
-        />
+        <div className="relative h-[110px] w-full md:h-[116px]">
+          <Image
+            src="/images/dashboard/overview-chart.svg"
+            alt="Line chart of wallet activity"
+            fill
+            className="object-fill"
+          />
+        </div>
         <dl className="grid grid-cols-3">
           {stats.map(([label, value, change]) => (
             <div

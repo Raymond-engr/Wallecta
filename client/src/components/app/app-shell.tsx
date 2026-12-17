@@ -18,6 +18,9 @@ import { useAppSelector } from "@/store/hooks";
 const allDesktopPrimary = [
   { href: "/dashboard", label: "Home", desktopLabel: "Dashboard", icon: House },
   { href: "/airtime", label: "Airtime", desktopLabel: "Airtime & Bills", icon: ChartNoAxesColumn },
+  { href: "/bills?category=betting", label: "Betting", desktopLabel: "Betting", icon: Trophy },
+  { href: "/bills?category=electricity", label: "Electricity", desktopLabel: "Electricity", icon: Zap },
+  { href: "/bills?category=cable", label: "TV & Cable", desktopLabel: "TV & Cable", icon: Tv },
   { href: "/gift-cards", label: "Gift Cards", desktopLabel: "Gift Cards", icon: Gift },
   { href: "/crypto", label: "Crypto", desktopLabel: "Crypto", icon: Bitcoin },
 ];
