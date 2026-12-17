@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AppError } from '../../common/errors';
 import { modules } from '..';
-import * as users from '../users';
 import * as wallet from '../wallet';
 
 const NAMES = [
@@ -56,12 +55,13 @@ describe('module registry', () => {
     }
   });
 
-  it('has admin routes only on support and admin for now, and workers only on notifications and webhooks', () => {
+  it('has admin routes only on support and admin for now, and workers only on users, notifications and webhooks', () => {
     expect(modules.filter((m) => m.adminRoutes).map((m) => m.name)).toEqual([
       'support',
       'admin',
     ]);
     expect(modules.filter((m) => m.startWorkers).map((m) => m.name)).toEqual([
+      'users',
       'notifications',
       'webhooks',
     ]);
@@ -96,9 +96,6 @@ describe('typed stubs (CONTRACTS sections 8 and 9)', () => {
       wallet.reserveDebit(D),
       wallet.settleTransaction('t', { status: 'pending' }),
       wallet.listTransactions('u', {}),
-      users.findUserByHandle('@ada'),
-      users.getUserContact('u'),
-      users.setKycTier('u', 1, D),
     ];
     for (const call of calls) {
       await expect(call).rejects.toBeInstanceOf(AppError);
