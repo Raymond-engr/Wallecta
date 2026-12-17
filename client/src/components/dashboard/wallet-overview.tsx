@@ -35,9 +35,9 @@ export function WalletOverview() {
   return (
     <section
       aria-labelledby="wallet-overview"
-      className={cn(card, "relative min-h-36 overflow-hidden px-[26px] pb-2 pt-[39px]")}
+      className={cn(card, "relative min-h-36 overflow-hidden pb-2 pt-[39px]")}
     >
-      <div className="absolute left-[26px] top-[13px] flex items-center gap-2.5">
+      <div className="absolute left-[18px] top-[13px] flex items-center gap-2.5">
         <span className="grid size-[29px] place-items-center rounded-full bg-brand/5 text-brand">
           <Wallet className="size-[18px]" strokeWidth={1.5} aria-hidden />
         </span>
@@ -74,7 +74,7 @@ export function WalletOverview() {
             className="object-fill"
           />
         </div>
-        <dl className="grid grid-cols-3">
+        <dl className="grid grid-cols-3 px-[26px] md:pl-0">
           {stats.map(([label, value, change]) => (
             <div
               key={label}

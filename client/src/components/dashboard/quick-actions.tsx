@@ -71,7 +71,7 @@ export function QuickActions() {
   };
 
   return (
-    <section aria-labelledby="quick-actions" className={cn(card, "px-3.5 py-3 sm:px-5")}>
+    <section aria-labelledby="quick-actions" className={cn(card, "px-2.5 py-3 sm:px-3")}>
       <div className="flex items-center justify-between">
         <h2 id="quick-actions" className="text-sm font-bold text-navy">
           Services
@@ -80,7 +80,7 @@ export function QuickActions() {
           type="button"
           onClick={() => goToSlide(activeSlide === 0 ? 1 : 0)}
           aria-label={activeSlide === 0 ? "Show more services" : "Show primary services"}
-          className="inline-flex items-center gap-0.5 text-xs font-semibold text-brand hover:underline"
+          className="inline-flex items-center gap-0.5 text-xs font-semibold text-brand hover:underline lg:hidden"
         >
           <span>{activeSlide === 0 ? "More" : "Back"}</span>
           <ChevronRight
@@ -93,12 +93,12 @@ export function QuickActions() {
       <div
         ref={trackRef}
         onScroll={handleScroll}
-        className="mt-3 flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-3 flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-5 lg:gap-x-2 lg:gap-y-3 lg:overflow-visible lg:snap-none"
       >
         {slides.map((items, slideIndex) => (
           <ul
             key={slideIndex}
-            className="grid w-full shrink-0 snap-start grid-cols-4 content-start gap-x-2 gap-y-3"
+            className="grid w-full shrink-0 snap-start grid-cols-4 content-start gap-x-2 gap-y-3 lg:contents"
           >
             {items.map(({ title, href, icon: Icon, featured, badge }) => (
               <li key={title}>
@@ -126,7 +126,7 @@ export function QuickActions() {
         ))}
       </div>
 
-      <div className="mt-2 flex items-center justify-center gap-1.5" role="tablist" aria-label="Services pages">
+      <div className="mt-2 flex items-center justify-center gap-1.5 lg:hidden" role="tablist" aria-label="Services pages">
         {slides.map((_, index) => (
           <button
             key={index}
