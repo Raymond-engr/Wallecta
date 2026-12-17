@@ -39,7 +39,8 @@ Prisma types come from `src/generated/prisma/client` (git-ignored).
 | Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | live |
 | Paystack | `PAYSTACK_SECRET_KEY`, `PAYSTACK_BASE_URL` (default) | live |
 | KYC | `KYC_PROVIDER` (`prembly`, `dojah`), `PREMBLY_API_KEY`, `PREMBLY_APP_ID`, `DOJAH_APP_ID`, `DOJAH_SECRET_KEY` | live, chosen one |
-| Services | `VTU_SECRET_KEY`, `RELOADLY_CLIENT_ID`, `RELOADLY_CLIENT_SECRET`, `FLEEXA_API_KEY`, `TIQWA_API_KEY` | live |
+| Services | `VTU_SECRET_KEY`, `VTU_WEBHOOK_SECRET`, `VTU_BASE_URL`, `RELOADLY_CLIENT_ID`, `RELOADLY_CLIENT_SECRET`, `FLEEXA_API_KEY`, `TIQWA_API_KEY` | live |
+| Storage | `KYC_STORAGE_DIR` (`/var/lib/wallecta/kyc` in production), `KYC_STORAGE_KEY` (32 bytes, base64) | kyc module |
 | Cards | `MAPLERAD_SECRET_KEY`, `MAPLERAD_WEBHOOK_SECRET` | live and flag on |
 | Crypto | `YELLOWCARD_API_KEY`, `YELLOWCARD_SECRET_KEY` | live and flag on |
 | Ops | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `EXPO_ACCESS_TOKEN` | optional |
@@ -96,6 +97,10 @@ common/middleware/            requestId, rateLimit({ name, limit, windowSec, by:
 queues/index.ts               QUEUES, enqueue(queue, job, data, opts?), createWorker(queue, handlers),
                               scheduleRecurring(queue, id, repeat, job), enqueueNotification(input), closeQueues()
 sockets/index.ts              initSockets(httpServer), emitToUser(userId, event, payload)  (also works in the worker)
+common/utils/idempotency.ts   getIdempotencyKey(req)  (the validated header, for reserveDebit / openCredit)
+common/utils/pricing.ts       getFxRate(pair), getMarkup(category)  (read SystemSetting `pricing.*`). Each returns `{ value, snapshot }`: the snapshot is the exact rate, spread, markup, cap and time used, to store as `pricingSnapshot`. Decision D-25
+common/utils/reserved-usernames.ts  RESERVED_USERNAMES (decision D-16)
+providers/storage             StorageProvider { save(key, buffer), getAccessUrl(key), delete(key) }, local encrypted and in-memory adapters
 providers/types.ts            ProviderOutcome (section 8)
 providers/http.ts             createVendorClient(config), toOutcomeFromError(error)
 ```
@@ -129,7 +134,7 @@ Everyone else codes against them.
 
 ```ts
 type ProviderOutcome =
-  | { status: 'success'; providerRef?: string; data?: Record<string, unknown> }
+  | { status: 'success'; providerRef?: string; costNgn?: Prisma.Decimal; data?: Record<string, unknown> }
   | { status: 'failed'; reason: string; providerRef?: string }
   | { status: 'pending'; providerRef?: string };
 
@@ -138,9 +143,12 @@ type NewTransaction = {
   category: TransactionCategory;
   amount: Prisma.Decimal;        // principal, fee excluded
   fee?: Prisma.Decimal;          // debit: wallet pays amount + fee. credit: wallet gets amount - fee
-  profitSpread?: Prisma.Decimal;
+  profitSpread?: Prisma.Decimal; // net margin; may be set again at settlement when the real cost is known
+  cost?: Prisma.Decimal;         // what Wallecta pays the provider or gateway for this transaction (0 if none)
+  pricingSnapshot?: Prisma.InputJsonObject; // the rate, markup and fee rule applied, copied at creation (section 6, pricing)
   providerName?: string;
   reference?: string;            // generated when omitted; the same reference returns the same row
+  idempotencyKey?: string;       // the client's key. Required on client-started money routes; the same (userId, key) returns the same row
   metadata?: Prisma.InputJsonObject;
 };
 
@@ -148,11 +156,15 @@ createWallet(userId: string, tx: Tx): Promise<void>;
 getBalances(userId): Promise<{ available; restricted; bonus; locked }>;   // Prisma.Decimal
 reserveDebit(input: NewTransaction & { useBonus?: boolean }, tx?: Tx): Promise<Transaction>;
 openCredit(input: NewTransaction, tx?: Tx): Promise<Transaction>;
+beginProviderCall(transactionId: string): Promise<boolean>;   // PENDING -> PROCESSING; true only for the caller that won it
 settleTransaction(transactionId: string, outcome: ProviderOutcome): Promise<Transaction>;
 creditNow(input: NewTransaction & { bucket: 'AVAILABLE' | 'RESTRICTED' | 'BONUS' }, tx?: Tx): Promise<Transaction>;
 debitNow(input: NewTransaction, tx?: Tx): Promise<Transaction>;
 refundTransaction(transactionId: string, args: { reason: string; actorId?: string }): Promise<Transaction>;
 transferP2P(args: { fromUserId; toUserId; amount; note? }): Promise<{ debit: Transaction; credit: Transaction }>;
+requestBankPayout(args: { userId; amount; bank: { bankCode; accountNumber; accountName }; source: 'USER' | 'GIFTCARD' | 'CRYPTO'; reference?; idempotencyKey? }): Promise<Transaction>;
+// One payout pipeline for every bank payout: fee, auto or manual queue (FEATURE_AUTO_BANK_PAYOUTS and the limit), Paystack transfer, reversal handling.
+// The user withdrawal route calls it after PIN and OTP checks; gift card and crypto sells call it for a BANK payout.
 getTransaction(userId, transactionId): Promise<Transaction>;
 listTransactions(userId, filters): Promise<{ items: Transaction[]; total: number }>;
 registerStatusResolver(category, resolve: (t: Transaction) => Promise<ProviderOutcome>): void;
@@ -173,7 +185,8 @@ provider, calls `settleTransaction`, and registers a status resolver for re-quer
 |---|---|
 | `users` | `findUserByHandle(tagOrEmail)`, `getUserContact(userId)`, `setKycTier(userId, tier, tx)` |
 | `notifications` | `registerPushToken(userId, token, platform)`, `deactivatePushToken(token)` |
-| `receipts` | `getReceipt(userId, reference)` |
+| `receipts` | `getReceipt(userId, reference)`, `renderReceiptPdf(userId, reference): Promise<Buffer>` |
+| `support` | `createTicket(userId, { type, message, transactionId?, flightBookingId? })` |
 
 Sending a notification is not a module call: use `enqueueNotification` from `queues`.
 
@@ -198,7 +211,8 @@ The module owner finalises request and response shapes and documents them in its
 | Module | Routes under `/api/v1` |
 |---|---|
 | auth | `POST /auth/{register,verify-email,resend-otp,login,refresh,logout,forgot-password,reset-password}`, `POST/PATCH /auth/pin` |
-| users | `GET/PATCH /users/me`, `GET /users/lookup?query=`, CRUD `/users/beneficiaries`, `POST /users/push-token`, `DELETE /account` |
+| users | `GET/PATCH /users/me`, `GET /users/lookup?query=` (role `USER` only), CRUD `/users/beneficiaries`, `POST /users/push-token`, `DELETE /account`, `POST /account/deletion-request` and `POST /account/deletion-confirm` (public, email link) |
+| config | `GET /config` (public: the four feature flags and public limits; served by `admin`) |
 | kyc | `GET /kyc`, `POST /kyc/{tier1,tier2}` |
 | wallet | `GET /wallet`, `GET /wallet/transactions[/:id]`, `POST /wallet/{fund,virtual-account,resolve-account,withdraw,p2p}`, `GET /wallet/banks` |
 | bills | `GET /bills/catalog`, `POST /bills/{verify,pay}` |
@@ -244,17 +258,18 @@ kyc.prisma             owner: kyc
                        selfieUrl?, documentUrl?, provider[PREMBLY DOJAH], providerRef?,
                        status[PENDING VERIFIED REJECTED], rejectionReason?, reviewedById?, reviewedAt?
                        SQL: unique (idType, idNumberHash) where status = 'VERIFIED'
+  (SQL also: email and username equal their lowercase; ledger amount > 0; append-only trigger on ledger_entries)
 
 wallet.prisma          owner: wallet
   Wallet               userId U, currency="NGN", availableBalance$=0, restrictedBalance$=0, bonusBalance$=0,
                        lockedBalance$=0, version=0 ; SQL: CHECK each balance >= 0
-  Transaction          userId, reference U, direction[CREDIT DEBIT],
+  Transaction          userId, reference U, idempotencyKey?, direction[CREDIT DEBIT],
                        category[DEPOSIT WITHDRAWAL P2P BILLS GIFTCARD ESIM FLIGHT CARD CRYPTO REFERRAL ADJUSTMENT],
                        status[PENDING PENDING_MANUAL_PAYOUT PROCESSING SUCCESS FAILED REFUNDED],
-                       amountNgn$, feeNgn$=0, profitSpreadNgn$=0, providerName?, providerRef?, counterpartyUserId?,
+                       amountNgn$, feeNgn$=0, costNgn$=0, profitSpreadNgn$=0, pricingSnapshot?, providerName?, providerRef?, counterpartyUserId?,
                        receiptUrl?, failureReason?, needsReview=false, reviewReason?, requeryCount=0,
                        nextRequeryAt?, settledAt?, metadata?
-                       index (userId, createdAt), (status, nextRequeryAt), (providerRef)
+                       U(userId, idempotencyKey); index (userId, createdAt), (status, nextRequeryAt), (providerRef)
   LedgerEntry          walletId, transactionId?, direction[CREDIT DEBIT], bucket[AVAILABLE RESTRICTED BONUS LOCKED],
                        amount$, balanceBefore$, balanceAfter$,
                        category[DEPOSIT WITHDRAWAL P2P HOLD CAPTURE RELEASE REFUND PAYOUT FEE REFERRAL_BONUS ADJUSTMENT],
@@ -291,9 +306,9 @@ cards.prisma           owner: cards
                        expiryMonth, expiryYear, balanceUsd$=0, status[ACTIVE FROZEN TERMINATED], consecutiveDeclines=0
 
 crypto.prisma          owner: crypto
-  CryptoTrade          userId, transactionId U, side[BUY SELL], asset[USDT USDC BTC SOL],
+  CryptoTrade          userId, transactionId? U, side[BUY SELL], asset[USDT USDC BTC SOL],
                        network[TRC20 BEP20 SOL POLYGON BTC], cryptoAmount(24,8), rateNgnPerUsd$, fiatAmountNgn$,
-                       spreadNgn$, destinationWalletAddress?, depositAddress?, txHash?, quoteExpiresAt?,
+                       spreadNgn$, pricingSnapshot?, destinationWalletAddress?, depositAddress?, txHash?, quoteExpiresAt?,
                        status[QUOTED PENDING PROCESSING SUCCESS FAILED EXPIRED]
 
 support.prisma         owner: support

@@ -1,68 +1,79 @@
-import globals from "globals";
-import eslint from "@eslint/js";
-import typescriptParser from "@typescript-eslint/parser";
-import typescriptEslint from "@typescript-eslint/eslint-plugin";
+import path from 'node:path';
+import js from '@eslint/js';
+import prettier from 'eslint-config-prettier';
+import tseslint from 'typescript-eslint';
+import { moduleBoundaries } from './eslint-rules/module-boundaries.mjs';
 
-export default [
+const srcDir = path.join(import.meta.dirname, 'src');
+
+const noUnsafe = {
+  '@typescript-eslint/no-unsafe-assignment': 'off',
+  '@typescript-eslint/no-unsafe-member-access': 'off',
+  '@typescript-eslint/no-unsafe-argument': 'off',
+  '@typescript-eslint/no-unsafe-call': 'off',
+  '@typescript-eslint/no-unsafe-return': 'off',
+};
+
+export default tseslint.config(
   {
+    ignores: [
+      'dist/**',
+      'coverage/**',
+      'node_modules/**',
+      'src/generated/**',
+      'prisma/migrations/**',
+    ],
+  },
+  js.configs.recommended,
+  {
+    files: ['**/*.ts'],
+    extends: [tseslint.configs.recommendedTypeChecked],
     languageOptions: {
-      parser: typescriptParser,
       parserOptions: {
-        ecmaVersion: 2020,
-        sourceType: "module",
-        ecmaFeatures: {
-          jsx: true,
-        },
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
       },
     },
-    plugins: {
-      typescriptEslint: typescriptEslint,
-    },
-    ignores: ["node_modules/*", "dist/*"],
+    plugins: { local: { rules: { 'module-boundaries': moduleBoundaries } } },
     rules: {
-      "no-undef": "error",
-      semi: "error",
-      "semi-spacing": "error",
-      eqeqeq: "warn",
-      "no-invalid-this": "error",
-      "no-return-assign": "error",
-      "no-unused-expressions": ["error", { allowTernary: true }],
-      "no-useless-concat": "error",
-      "no-useless-return": "error",
-      "no-constant-condition": "warn",
-      "no-unused-vars": ["warn", { argsIgnorePattern: "req|res|next|__" }],
-      indent: ["error", 2, { SwitchCase: 1 }],
-      "no-mixed-spaces-and-tabs": "warn",
-      "space-before-blocks": "error",
-      "space-in-parens": "error",
-      "space-infix-ops": "error",
-      "space-unary-ops": "error",
-      quotes: ["error", "single"],
-      "max-len": ["error", { code: 200 }],
-      "max-lines": ["error", { max: 500 }],
-      "keyword-spacing": "error",
-      "multiline-ternary": ["error", "never"],
-      "no-mixed-operators": "error",
-      "no-multiple-empty-lines": ["error", { max: 2, maxEOF: 1 }],
-      "no-whitespace-before-property": "error",
-      "nonblock-statement-body-position": "error",
-      "object-property-newline": [
-        "error",
-        { allowAllPropertiesOnSameLine: true },
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
-      "arrow-spacing": "error",
-      "no-confusing-arrow": "error",
-      "no-duplicate-imports": "error",
-      "no-var": "error",
-      "object-shorthand": "off",
-      "prefer-const": "error",
-      "prefer-template": "warn",
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { fixStyle: 'inline-type-imports' },
+      ],
+      'no-console': 'error',
+      // Named exports only (ARCHITECTURE section 14).
+      'no-restricted-exports': [
+        'error',
+        { restrictDefaultExports: { direct: true } },
+      ],
+      'max-lines': [
+        'warn',
+        { max: 300, skipBlankLines: true, skipComments: true },
+      ],
+      'local/module-boundaries': ['error', { srcDir }],
     },
   },
   {
-    files: ["**/*.js", "**/*.ts"],
-    languageOptions: { sourceType: "commonjs" },
+    // Tests poke at untyped responses (supertest bodies, mocks).
+    files: ['**/__tests__/**/*.ts', 'tests/**/*.ts', '**/*.test.ts'],
+    rules: noUnsafe,
   },
-  { languageOptions: { globals: globals.node } },
-  eslint.configs.recommended,
-];
+  {
+    // Tool configs must default-export.
+    files: ['prisma.config.ts', 'vitest.config.ts', 'eslint.config.mjs'],
+    rules: { 'no-restricted-exports': 'off' },
+  },
+  {
+    files: ['eslint-rules/**', 'eslint.config.mjs'],
+    languageOptions: { globals: { console: 'readonly', process: 'readonly' } },
+    rules: { 'no-console': 'off' },
+  },
+  prettier
+);

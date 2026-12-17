@@ -7,7 +7,7 @@ agents can build different parts in parallel and the result reads as one codebas
 
 Before writing code, read in this order:
 
-1. This file.
+1. This file, then [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) (what the product is and why).
 2. [`docs/CONTRACTS.md`](docs/CONTRACTS.md): the frozen shared surface (env vars, error codes,
    data model, public interfaces, queues, routes, ownership).
 3. [`docs/DECISIONS.md`](docs/DECISIONS.md): where we deliberately differ from the PRD, and what is still open.
@@ -162,6 +162,11 @@ before idempotency so a wrong PIN does not consume the key.
   (`<operation>:<transactionId>:<bucket>:<direction>`), so replaying an operation cannot apply it twice.
 - Invariant per wallet and bucket: credits minus debits equals the cached balance. Test it.
 - Balances can never go negative (database `CHECK` constraints back up the code).
+- **Revenue facts are written when the money moves, never rebuilt later.** Each transaction stores what
+  the user was charged (`amountNgn` plus `feeNgn`), what Wallecta paid the provider or gateway
+  (`costNgn`), the net margin (`profitSpreadNgn`) and the exact rate, markup and fee rule used
+  (`pricingSnapshot`). For a purchase `profitSpreadNgn = amountNgn + feeNgn - costNgn`; for a sell it is the
+  provider's wholesale value minus the payout. Editing a rate later never changes past rows.
 - A release or refund returns money to **the buckets it came from**.
 - Transaction status changes are conditional (`updateMany where { id, status: expected }`), so a
   webhook and a re-query racing each other apply only once. Allowed moves:
@@ -183,9 +188,14 @@ fake one, chosen by `PROVIDERS_MODE`. Adapters never touch the database.
 
 **Never call a provider inside a database transaction.** The pattern for every paid action:
 
-1. Transaction A: `reserveDebit` (holds the money, creates a `PENDING` transaction). Commit.
-2. Call the provider, passing **our** `reference` as its request / idempotency id.
-3. `settleTransaction(id, outcome)`.
+1. `reserveDebit`: holds the money and creates a `PENDING` transaction that **carries the request's
+   idempotency key**. Commit. A retry with the same key returns the same row.
+2. If the row is not `PENDING`, do not call the provider: answer from the row's state (the request
+   is already in flight, or finished).
+3. `beginProviderCall(id)` moves `PENDING` to `PROCESSING`. Only the caller that wins this
+   conditional update may call the provider, so a vendor is never started twice.
+4. Call the provider, passing **our** `reference` as its request / idempotency id.
+5. `settleTransaction(id, outcome)`.
 
 An adapter returns exactly one of:
 
@@ -209,8 +219,14 @@ Money-moving endpoints require an `Idempotency-Key` header (UUID), applied with 
 - Same key, same request, finished: replay the stored response with `Idempotent-Replayed: true`.
 - Same key, still running: `409 DUPLICATE_IDEMPOTENCY`.
 - Same key, different request: `409 IDEMPOTENCY_KEY_REUSED`.
+- **A `5xx` response is not stored** and the key is released, so a retry runs the handler again.
+  A key still `IN_PROGRESS` after 60 seconds (the process died) can be taken over by a retry.
+  `4xx` and `2xx` responses are stored.
 
-Keys are scoped to `(userId, key)`.
+Keys are scoped to `(userId, key)`. The middleware alone is not what keeps money safe: the
+`Transaction` row carries the key (`reserveDebit` and `openCredit` take `idempotencyKey`), so a
+retried request lands on its own transaction and the step 2 and 3 checks in section 7 stop a second
+charge or a second vendor call. Decision D-17.
 
 ## 9. Webhooks
 
@@ -320,7 +336,7 @@ Area names: `foundation`, `platform-core`, then the module name (`wallet`, `auth
    `src/modules/index.ts`, other modules, other `.prisma` files.
 3. Need a shared change? Describe it under "Requests" in your handoff. If you are blocked without
    it, make it a **separate commit** titled `chore(server/shared): ...` that touches nothing else.
-4. Start from the latest `origin/main`. Small logical commits.
+4. Start from the latest `origin/staging`. Small logical commits.
 5. Deliver one file: `git format-patch <base>..HEAD --stdout > <area>.patch`, and say which base commit it is on.
 6. The owner applies it with `git am --keep-cr <area>.patch` (or `git apply`).
 

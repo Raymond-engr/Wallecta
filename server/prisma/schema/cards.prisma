@@ -1,0 +1,44 @@
+// Owner: cards.
+
+enum VirtualCardBrand {
+  MASTERCARD
+  VISA
+
+  @@map("virtual_card_brand")
+}
+
+enum Currency {
+  USD
+  NGN
+
+  @@map("currency")
+}
+
+enum VirtualCardStatus {
+  ACTIVE
+  FROZEN
+  TERMINATED
+
+  @@map("virtual_card_status")
+}
+
+model VirtualCard {
+  id                  String            @id @default(uuid(7)) @db.Uuid
+  userId              String            @map("user_id") @db.Uuid
+  providerCardId      String            @unique @map("provider_card_id")
+  brand               VirtualCardBrand
+  currency            Currency
+  maskedPan           String            @map("masked_pan")
+  expiryMonth         Int               @map("expiry_month")
+  expiryYear          Int               @map("expiry_year")
+  balanceUsd          Decimal           @default(0) @map("balance_usd") @db.Decimal(18, 2)
+  status              VirtualCardStatus @default(ACTIVE)
+  consecutiveDeclines Int               @default(0) @map("consecutive_declines")
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status])
+  @@map("virtual_cards")
+}
