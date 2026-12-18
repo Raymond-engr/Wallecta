@@ -95,6 +95,7 @@ export const baseApi = createApi({
     "Notifications",
     "GiftCardRates",
     "GiftCardOrders",
+    "Bills",
     "Esims",
     "EsimOrders",
     "Flights",
