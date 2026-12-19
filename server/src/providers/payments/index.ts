@@ -1,21 +1,20 @@
-import { notBuilt, resolveProvider } from '../factory';
+import { resolveProvider } from '../factory';
 import type { ProviderContext } from '../types';
 import { fakePayments } from './fake';
+import { createPaystackProvider } from './paystack';
 import type { PaymentsProvider } from './types';
 
 export { fakePayments } from './fake';
-export type { PaymentsProvider } from './types';
+export { createPaystackProvider } from './paystack';
+export type { PaymentsProvider, VerifiedTransaction } from './types';
 
-/** The payments module agent replaces `notBuilt` with the Paystack adapter. */
 export function getPaymentsProvider(
   context?: ProviderContext
 ): PaymentsProvider {
   return resolveProvider<PaymentsProvider>(
     'payments',
     fakePayments,
-    () => {
-      throw notBuilt('payments');
-    },
+    () => createPaystackProvider(),
     context
   );
 }

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { AppError } from '../../common/errors';
 import { modules } from '..';
 import * as wallet from '../wallet';
 
@@ -55,62 +54,41 @@ describe('module registry', () => {
     }
   });
 
-  it('has admin routes only on support and admin for now, and workers only on users, notifications and webhooks', () => {
-    expect(modules.filter((m) => m.adminRoutes).map((m) => m.name)).toEqual([
-      'support',
-      'admin',
-    ]);
-    expect(modules.filter((m) => m.startWorkers).map((m) => m.name)).toEqual([
-      'users',
-      'notifications',
-      'webhooks',
-    ]);
+  it('has admin routes only on admin, support and wallet for now, and workers only on notifications, users, wallet and webhooks', () => {
+    expect(
+      modules
+        .filter((m) => m.adminRoutes)
+        .map((m) => m.name)
+        .sort()
+    ).toEqual(['admin', 'support', 'wallet']);
+    expect(
+      modules
+        .filter((m) => m.startWorkers)
+        .map((m) => m.name)
+        .sort()
+    ).toEqual(['notifications', 'users', 'wallet', 'webhooks']);
   });
 });
 
 describe('typed stubs (CONTRACTS sections 8 and 9)', () => {
-  const D = 1 as never;
-
   it('the wallet money API exists with every function of section 8', () => {
     for (const name of [
       'createWallet',
       'getBalances',
       'reserveDebit',
       'openCredit',
+      'beginProviderCall',
       'settleTransaction',
       'creditNow',
       'debitNow',
       'refundTransaction',
       'transferP2P',
+      'requestBankPayout',
       'getTransaction',
       'listTransactions',
       'registerStatusResolver',
     ] as const) {
       expect(typeof wallet[name]).toBe('function');
     }
-  });
-
-  it('async stubs reject with INTERNAL_ERROR naming what is missing', async () => {
-    const calls: Promise<unknown>[] = [
-      wallet.getBalances('u'),
-      wallet.reserveDebit(D),
-      wallet.settleTransaction('t', { status: 'pending' }),
-      wallet.listTransactions('u', {}),
-    ];
-    for (const call of calls) {
-      await expect(call).rejects.toBeInstanceOf(AppError);
-      await expect(call).rejects.toMatchObject({
-        code: 'INTERNAL_ERROR',
-        message: expect.stringMatching(/^Not implemented: /) as string,
-      });
-    }
-  });
-
-  it('registerStatusResolver throws at once, since it returns nothing to reject', () => {
-    expect(() =>
-      wallet.registerStatusResolver('BILLS', () =>
-        Promise.resolve({ status: 'pending' })
-      )
-    ).toThrow(/^Not implemented: /);
   });
 });
