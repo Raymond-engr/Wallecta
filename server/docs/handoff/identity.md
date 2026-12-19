@@ -30,7 +30,7 @@ Dependencies on other modules: `wallet.createWallet` (signup), `wallet.getBalanc
 
 Envelope: success `{ success: true, message, data, meta? }`; error `{ success: false, message, error: { code, details?, data? } }`. `details` is `[{ field, message }]`. All routes are under `/api/v1`.
 
-Headers used: `x-device-id` (8 to 128 characters from `A-Za-z0-9._-`, created once by the client and kept), `x-app-surface: mobile` (any other value or none means web), `x-otp-code` (6 digits), `x-transaction-pin` (6 digits), `Authorization: Bearer <accessToken>`.
+Headers used: `x-device-id` (8 to 128 characters from `A-Za-z0-9._-`, created once by the client and kept), `x-app-surface: mobile` (any other value or none means web), `x-otp-code` (6 digits), `x-transaction-pin` (4 digits), `Authorization: Bearer <accessToken>`.
 
 Shapes:
 
@@ -57,7 +57,7 @@ Web gets the refresh token as the cookie `wallecta_refresh` (`HttpOnly`, `Secure
 | `POST /auth/logout` | rateLimit(30/15m/ip) | optional `Authorization`; the cookie or body `{ refreshToken }`. Not behind `requireAuth`, so an expired access token can still log out. | `{}` (cookie cleared). Always 200, even with no token. | `RATE_LIMITED` |
 | `POST /auth/forgot-password` | rateLimit(10/15m/ip, shared with verify and resend) | body `{ email }` | `{ retryAfterSeconds: 60 }`, always | `VALIDATION_ERROR`, `RATE_LIMITED` |
 | `POST /auth/reset-password` | rateLimit(10/15m/ip) | body `{ email, otp, newPassword }`; optional `x-device-id` | `{}`; the cookie is cleared. Every session ends. | `OTP_INVALID` (also an unknown email), `VALIDATION_ERROR`, `RATE_LIMITED` |
-| `POST /auth/pin` | rateLimit(10/15m/user), requireAuth | body `{ pin }` (6 digits) | `201` `{ hasPin: true }` | `UNAUTHORIZED`, `EMAIL_NOT_VERIFIED`, `CONFLICT` (already set), `VALIDATION_ERROR`, `RATE_LIMITED` |
+| `POST /auth/pin` | rateLimit(10/15m/user), requireAuth | body `{ pin }` (4 digits) | `201` `{ hasPin: true }` | `UNAUTHORIZED`, `EMAIL_NOT_VERIFIED`, `CONFLICT` (already set), `VALIDATION_ERROR`, `RATE_LIMITED` |
 | `PATCH /auth/pin` | same bucket, requireAuth, old PIN checked only when `x-transaction-pin` is sent | body `{ newPin, password?, otp? }`. Send the old PIN in `x-transaction-pin`, **or** `password` and `otp` (from `POST /auth/pin/otp`). The second way also recovers a locked PIN. | `{ hasPin: true }` | `PIN_REQUIRED` (none set yet), `INVALID_PIN`, `PIN_LOCKED`, `FORBIDDEN` (wrong password), `OTP_INVALID`, `VALIDATION_ERROR` (neither way supplied), `UNAUTHORIZED`, `RATE_LIMITED` |
 | `POST /auth/pin/otp` | same bucket, requireAuth | none | `{ retryAfterSeconds: 60 }` | `UNAUTHORIZED`, `RATE_LIMITED` |
 

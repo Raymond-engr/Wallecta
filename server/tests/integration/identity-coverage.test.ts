@@ -179,7 +179,7 @@ describeIntegration('the whole journey against the wallet stub', () => {
     expect(
       (
         await call('post', '/auth/pin', { token: access }).send({
-          pin: '482916',
+          pin: '4829',
         })
       ).status
     ).toBe(201);

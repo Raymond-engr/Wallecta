@@ -129,13 +129,13 @@ Check the `code` field, not the message text.
 | `Authorization` | Signed-in requests | `Bearer <accessToken>` |
 | `X-App-Surface` | Every request | `web_main` on wallecta.com, `companion` on app.wallecta.com. Comes from `NEXT_PUBLIC_APP_MODE` (`main` or `companion`). |
 | `Idempotency-Key` | Every POST that moves money or creates an order | A UUID v4 made once per user intent (section 6.2) |
-| `x-transaction-pin` | Every debit | The 6-digit PIN (section 6.3) |
+| `x-transaction-pin` | Every debit | The 4-digit PIN (section 6.3) |
 | `Content-Type` | JSON bodies | `application/json`. Do not set it for `FormData`. |
 
 ### 4.4 Session lifecycle
 
 - **Register:** first name, last name, email, `username` (the `@tag`; 3 to 20 lowercase letters and digits), phone (`+234...`), password, optional referral code. A 6-digit email OTP is sent.
-- **Verify email**, then **set a 6-digit transaction PIN** straight away.
+- **Verify email**, then **set a 4-digit transaction PIN** straight away.
 - **Tokens:** a JWT access token (15 minutes) and a refresh token (30 days) in an HttpOnly Secure cookie. The refresh token rotates on every refresh.
 - **Email OTP** is also required for bank withdrawals above NGN 50,000, crypto sell payouts and sign-ins from an unrecognised device.
 - **PIN:** five wrong tries lock PIN actions for 30 minutes.

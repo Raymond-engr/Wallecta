@@ -14,8 +14,8 @@ import { buildTestApp } from '../helpers/app';
 import { createUser, deleteUsers, signIn } from '../helpers/factories';
 import { describeIntegration } from '../helpers/infra';
 
-const PIN = '123456';
-const WRONG = '654321';
+const PIN = '1234';
+const WRONG = '4321';
 const userIds: string[] = [];
 let runs = 0;
 
@@ -77,7 +77,7 @@ describeIntegration('requirePin', () => {
 
   it('does not count a malformed PIN as an attempt', async () => {
     const { user, token } = await newUser();
-    for (const bad of ['12', 'abcdef', '1234567']) {
+    for (const bad of ['12', 'abcd', '12345', '123456']) {
       expect(body(await pay(token, bad)).error.code).toBe('VALIDATION_ERROR');
     }
     expect(

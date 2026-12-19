@@ -10,8 +10,8 @@ const trimmed = (max: number) => z.string().trim().min(1, 'Required').max(max);
 export const updateProfileSchemas = {
   body: z
     .strictObject({
-      firstName: nameSchema.optional(),
-      lastName: nameSchema.optional(),
+      firstName: z.lazy(() => nameSchema).optional(),
+      lastName: z.lazy(() => nameSchema).optional(),
       phone: phoneSchema.optional(),
       dateOfBirth: z.iso
         .date()
@@ -116,7 +116,7 @@ export const deleteAccountSchemas = {
 };
 
 export const deletionRequestSchemas = {
-  body: z.object({ email: emailSchema }),
+  body: z.object({ email: z.lazy(() => emailSchema) }),
 };
 
 export const deletionConfirmSchemas = {

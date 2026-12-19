@@ -36,7 +36,7 @@ export const newPasswordSchema = z
 export const otpCodeSchema = z
   .string()
   .regex(/^\d{6}$/, 'Enter the 6-digit code');
-export const pinSchema = z.string().regex(/^\d{6}$/, 'The PIN is 6 digits');
+export const pinSchema = z.string().regex(/^\d{4}$/, 'The PIN is 4 digits');
 
 export const registerSchemas = {
   body: z.object({
