@@ -42,7 +42,7 @@ vi.mock('../../users', async (importOriginal) => ({
 }));
 
 const app = createApp({ modules: [walletModule] });
-const PIN = '123456';
+const PIN = '1234';
 const bank = { bankCode: '999', accountNumber: '0123456789' };
 
 async function as(options: Parameters<typeof makeUser>[0] = {}) {
@@ -95,12 +95,25 @@ describeIntegration('wallet routes: withdraw', () => {
       (await u.post('/wallet/withdraw', body, { pin: null })).body.error.code
     ).toBe('PIN_REQUIRED');
     expect(
-      (await u.post('/wallet/withdraw', body, { pin: '000000' })).body.error
-        .code
+      (await u.post('/wallet/withdraw', body, { pin: '0000' })).body.error.code
     ).toBe('INVALID_PIN');
     expect(
       (await u.post('/wallet/withdraw', body, { key: null })).body.error.code
     ).toBe('IDEMPOTENCY_KEY_REQUIRED');
+    // A transaction PIN is 4 digits: the old 6-digit length is refused before it can cost a try.
+    expect(
+      (await u.post('/wallet/withdraw', body, { pin: '123456' })).body.error
+        .code
+    ).toBe('VALIDATION_ERROR');
+    expect(
+      (
+        await u.post(
+          '/wallet/p2p',
+          { to: '@x', amount: '10.00' },
+          { pin: '123456' }
+        )
+      ).body.error.code
+    ).toBe('VALIDATION_ERROR');
     expect((await balances(u.user.id)).locked).toBe('0.00');
   });
 

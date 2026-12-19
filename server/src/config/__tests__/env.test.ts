@@ -267,6 +267,15 @@ describe('parseEnv', () => {
       expect.arrayContaining(['SEED_REVIEWER_PIN', 'SEED_ADMIN_EMAIL'])
     );
   });
+
+  it('takes a reviewer PIN of exactly 4 digits and refuses the old 6-digit length', () => {
+    const ok = parseEnv({ ...valid, SEED_REVIEWER_PIN: '0482' });
+    expect(ok.ok).toBe(true);
+    for (const bad of ['048', '04829', '048291'])
+      expect(names(problemsOf({ ...valid, SEED_REVIEWER_PIN: bad }))).toContain(
+        'SEED_REVIEWER_PIN'
+      );
+  });
 });
 
 describe('importing src/config/env', () => {

@@ -55,12 +55,12 @@ describeIntegration('transaction PIN', () => {
   it('sets the PIN once: 201, then CONFLICT', async () => {
     const { user, token } = await session();
     const first = await call('post', '/auth/pin', { token }).send({
-      pin: '482916',
+      pin: '4829',
     });
     expect(first.status).toBe(201);
     expect((await pinOf(user.id)).pinHash).toMatch(/^\$argon2id\$/);
     const again = await call('post', '/auth/pin', { token }).send({
-      pin: '135790',
+      pin: '1357',
     });
     expect(again.status).toBe(409);
     expect(errorCode(again)).toBe('CONFLICT');
@@ -72,21 +72,21 @@ describeIntegration('transaction PIN', () => {
   it('only one of two parallel set requests wins', async () => {
     const { token } = await session();
     const results = await Promise.all([
-      call('post', '/auth/pin', { token }).send({ pin: '482916' }),
-      call('post', '/auth/pin', { token }).send({ pin: '135790' }),
+      call('post', '/auth/pin', { token }).send({ pin: '4829' }),
+      call('post', '/auth/pin', { token }).send({ pin: '1357' }),
     ]);
     expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
   });
 
-  it('refuses a PIN that is not 6 digits, and a request with no session', async () => {
+  it('refuses a PIN that is not 4 digits, and a request with no session', async () => {
     const { token } = await session();
-    for (const pin of ['12345', '1234567', 'abcdef', '']) {
+    for (const pin of ['123', '12345', '482916', 'abcd', '']) {
       const res = await call('post', '/auth/pin', { token }).send({ pin });
       expect(res.status).toBe(400);
     }
-    expect(
-      (await call('post', '/auth/pin').send({ pin: '482916' })).status
-    ).toBe(401);
+    expect((await call('post', '/auth/pin').send({ pin: '4829' })).status).toBe(
+      401
+    );
   });
 
   it('refuses an unverified account', async () => {
@@ -97,32 +97,32 @@ describeIntegration('transaction PIN', () => {
       data: { emailVerifiedAt: null },
     });
     const out = await call('post', '/auth/pin', { token: tokenOf(res) }).send({
-      pin: '482916',
+      pin: '4829',
     });
     expect(errorCode(out)).toBe('EMAIL_NOT_VERIFIED');
   });
 
   it('changes the PIN with the old PIN, and counts a wrong old PIN', async () => {
     const { user, token } = await session();
-    await call('post', '/auth/pin', { token }).send({ pin: '482916' });
+    await call('post', '/auth/pin', { token }).send({ pin: '4829' });
     const wrong = await call('patch', '/auth/pin', {
       token,
-      headers: { 'x-transaction-pin': '000000' },
-    }).send({ newPin: '135790' });
+      headers: { 'x-transaction-pin': '0000' },
+    }).send({ newPin: '1357' });
     expect(errorCode(wrong)).toBe('INVALID_PIN');
     expect((await pinOf(user.id)).pinFailedAttempts).toBe(1);
 
     const ok = await call('patch', '/auth/pin', {
       token,
-      headers: { 'x-transaction-pin': '482916' },
-    }).send({ newPin: '135790' });
+      headers: { 'x-transaction-pin': '4829' },
+    }).send({ newPin: '1357' });
     expect(ok.status).toBe(200);
     expect((await pinOf(user.id)).pinFailedAttempts).toBe(0);
     // The new PIN is the one that works now.
     const check = await call('patch', '/auth/pin', {
       token,
-      headers: { 'x-transaction-pin': '135790' },
-    }).send({ newPin: '246802' });
+      headers: { 'x-transaction-pin': '1357' },
+    }).send({ newPin: '2468' });
     expect(check.status).toBe(200);
     expect(enqueueNotification).toHaveBeenCalledWith(
       expect.objectContaining({ userId: user.id, type: 'PIN_CHANGED' })
@@ -131,16 +131,16 @@ describeIntegration('transaction PIN', () => {
 
   it('locks after five wrong old PINs, and a locked PIN is recovered with password and emailed code', async () => {
     const { user, token } = await session();
-    await call('post', '/auth/pin', { token }).send({ pin: '482916' });
+    await call('post', '/auth/pin', { token }).send({ pin: '4829' });
     for (let i = 0; i < 5; i += 1)
       await call('patch', '/auth/pin', {
         token,
-        headers: { 'x-transaction-pin': '000000' },
-      }).send({ newPin: '135790' });
+        headers: { 'x-transaction-pin': '0000' },
+      }).send({ newPin: '1357' });
     const locked = await call('patch', '/auth/pin', {
       token,
-      headers: { 'x-transaction-pin': '482916' },
-    }).send({ newPin: '135790' });
+      headers: { 'x-transaction-pin': '4829' },
+    }).send({ newPin: '1357' });
     expect(errorCode(locked)).toBe('PIN_LOCKED');
     expect(enqueueNotification).toHaveBeenCalledWith(
       expect.objectContaining({ userId: user.id, type: 'PIN_LOCKED' })
@@ -155,7 +155,7 @@ describeIntegration('transaction PIN', () => {
     expect(fakeEmail.last()?.text).not.toMatch(/reset your password/i);
 
     const recovered = await call('patch', '/auth/pin', { token }).send({
-      newPin: '135790',
+      newPin: '1357',
       password: PASSWORD,
       otp: lastCode(),
     });
@@ -168,13 +168,13 @@ describeIntegration('transaction PIN', () => {
 
   it('needs the old PIN or both the password and the code', async () => {
     const { token } = await session();
-    await call('post', '/auth/pin', { token }).send({ pin: '482916' });
+    await call('post', '/auth/pin', { token }).send({ pin: '4829' });
     const none = await call('patch', '/auth/pin', { token }).send({
-      newPin: '135790',
+      newPin: '1357',
     });
     expect(errorCode(none)).toBe('VALIDATION_ERROR');
     const half = await call('patch', '/auth/pin', { token }).send({
-      newPin: '135790',
+      newPin: '1357',
       password: PASSWORD,
     });
     expect(errorCode(half)).toBe('VALIDATION_ERROR');
@@ -182,19 +182,19 @@ describeIntegration('transaction PIN', () => {
 
   it('refuses a wrong password on the recovery route without spending the emailed code', async () => {
     const { user, token } = await session();
-    await call('post', '/auth/pin', { token }).send({ pin: '482916' });
+    await call('post', '/auth/pin', { token }).send({ pin: '4829' });
     await clearOtpCooldown(user.id, 'PASSWORD_RESET');
     await call('post', '/auth/pin/otp', { token }).send({});
     const code = lastCode();
     const bad = await call('patch', '/auth/pin', { token }).send({
-      newPin: '135790',
+      newPin: '1357',
       password: 'not the password',
       otp: code,
     });
     expect(bad.status).toBe(403);
     expect(errorCode(bad)).toBe('FORBIDDEN');
     const good = await call('patch', '/auth/pin', { token }).send({
-      newPin: '135790',
+      newPin: '1357',
       password: PASSWORD,
       otp: code,
     });
@@ -205,8 +205,8 @@ describeIntegration('transaction PIN', () => {
     const { token } = await session();
     const res = await call('patch', '/auth/pin', {
       token,
-      headers: { 'x-transaction-pin': '482916' },
-    }).send({ newPin: '135790' });
+      headers: { 'x-transaction-pin': '4829' },
+    }).send({ newPin: '1357' });
     expect(errorCode(res)).toBe('PIN_REQUIRED');
   });
 });

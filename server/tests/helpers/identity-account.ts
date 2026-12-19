@@ -4,7 +4,7 @@ import { fakeEmail } from '../../src/providers';
 import { call, dataOf, loginAs, makeUser } from './identity';
 
 // Shared by the account deletion and review-sandbox tests.
-export const PIN = '482916';
+export const PIN = '4829';
 
 const D = (value: string) => new Prisma.Decimal(value);
 

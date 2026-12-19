@@ -123,18 +123,17 @@ describe('email, password, codes', () => {
     ).toBe(false);
   });
 
-  it('codes and PINs are exactly 6 digits', () => {
-    for (const schema of [otpCodeSchema, pinSchema]) {
-      expect(schema.safeParse('012345').success).toBe(true);
-      for (const bad of [
-        '12345',
-        '1234567',
-        'abcdef',
-        '12 345',
-        '１２３４５６',
-      ])
-        expect(schema.safeParse(bad).success).toBe(false);
-    }
+  it('one-time codes are exactly 6 digits', () => {
+    expect(otpCodeSchema.safeParse('012345').success).toBe(true);
+    for (const bad of ['12345', '1234567', 'abcdef', '12 345', '１２３４５６'])
+      expect(otpCodeSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it('a transaction PIN is exactly 4 digits', () => {
+    expect(pinSchema.safeParse('0123').success).toBe(true);
+    // The old 6-digit PINs and 6-digit codes are not PINs.
+    for (const bad of ['123', '12345', '012345', 'abcd', '12 34', '１２３４'])
+      expect(pinSchema.safeParse(bad).success).toBe(false);
   });
 
   it('a device id is 8 to 128 safe characters', () => {

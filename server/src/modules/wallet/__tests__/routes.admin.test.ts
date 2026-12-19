@@ -42,7 +42,7 @@ vi.mock('../../users', async (importOriginal) => ({
 }));
 
 const app = createApp({ modules: [walletModule] });
-const PIN = '123456';
+const PIN = '1234';
 const bank = { bankCode: '999', accountNumber: '0123456789' };
 
 async function as(options: Parameters<typeof makeUser>[0] = {}) {

@@ -28,7 +28,7 @@ only where they cost no architecture.
   carry a flat NGN 50 fee. Automatic payouts up to NGN 200,000 (a setting), above that a manual queue.
 - **Free P2P** by @username or email. **Saved beneficiaries** yes. **Recurring auto-pay: no.**
 - **KYC tiers:** 0 email and phone verified, 1 NIN or BVN, 2 government ID and selfie liveness. Provider Prembly or Dojah.
-- **6-digit transaction PIN** after email verification, 5 failures lock 30 minutes. **Email OTP** for
+- **4-digit transaction PIN** after email verification, 5 failures lock 30 minutes. **Email OTP** for
   withdrawals above NGN 50,000, crypto payouts and unknown devices. No authenticator apps.
 - **No shared identity** across the owner's other platforms.
 - **Vendors:** VTU.ng (bills, betting, exam pins, gift cards), Reloadly (international airtime),

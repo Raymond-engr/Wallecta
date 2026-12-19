@@ -122,7 +122,7 @@ describeIntegration('DELETE /account', () => {
     // A malformed request must not cost a PIN try.
     expect(await pinTries()).toBe(0);
     expect(errorCode(await del(token, null))).toBe('PIN_REQUIRED');
-    expect(errorCode(await del(token, '000000'))).toBe('INVALID_PIN');
+    expect(errorCode(await del(token, '0000'))).toBe('INVALID_PIN');
     expect(await pinTries()).toBe(1);
     expect(
       (await prisma.user.findUniqueOrThrow({ where: { id: user.id } }))
