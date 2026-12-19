@@ -90,6 +90,7 @@ beforeEach(async () => {
   fakePayments.control.reset();
 });
 afterAll(async () => {
+  await truncateAll();
   await disconnectPrisma();
   await disconnectRedis();
 });

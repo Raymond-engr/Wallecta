@@ -78,6 +78,7 @@ beforeEach(async () => {
   fakeEmail.outbox.length = 0;
 });
 afterAll(async () => {
+  await truncateAll();
   await disconnectPrisma();
   await disconnectRedis();
 });
