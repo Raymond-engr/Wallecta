@@ -130,7 +130,13 @@ export async function verifyDeposit(
   const provider = getPaymentsProvider({
     sandbox: facts?.isReviewSandbox ?? false,
   });
-  const verified = await provider.verifyTransaction(deposit.reference);
+  // A dedicated-account payment has no checkout of ours: Paystack knows only its own reference.
+  const { paystackReference } = (deposit.metadata ?? {}) as {
+    paystackReference?: string;
+  };
+  const verified = await provider.verifyTransaction(
+    paystackReference ?? deposit.reference
+  );
   if (verified.status === 'success')
     return (await creditVerifiedDeposit(deposit, verified, opts)).transaction;
   if (verified.status === 'failed' && deposit.status !== 'FAILED')

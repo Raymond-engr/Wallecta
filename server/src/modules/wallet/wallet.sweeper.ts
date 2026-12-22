@@ -66,6 +66,8 @@ async function requeryDeposit(
       reference: t.reference,
       message: error instanceof Error ? error.message : 'unknown',
     });
+    // Held means the money was already seen: a lookup that fails never closes it.
+    if (t.needsReview) return;
   }
   if (now.getTime() - t.createdAt.getTime() >= DAY_MS) {
     // Most unfinished deposits are checkouts the user walked away from: close them quietly.
