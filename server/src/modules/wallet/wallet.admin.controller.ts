@@ -83,7 +83,7 @@ export async function retry(req: Request, res: Response) {
       before: { status: row.status },
     })
   );
-  await requeryTransaction(row);
+  await requeryTransaction(row, new Date(), { byStaff: true });
   sendSuccess(res, {
     message: 'Asked again',
     data: view(await mustFind(row.id)),
