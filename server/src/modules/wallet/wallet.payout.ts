@@ -265,24 +265,31 @@ export async function rejectWithdrawal(
       'CONFLICT',
       'This withdrawal is not waiting for approval'
     );
-  await prisma.$transaction(async (db) => {
-    await db.withdrawal.update({
-      where: { transactionId: t.id },
-      data: { rejectedReason: reason.slice(0, 200) },
-    });
-    await writeAudit(db, {
-      actorId,
-      action: 'wallet.withdrawal.reject',
-      entityType: 'Transaction',
-      entityId: t.id,
-      reason,
-      before: { status: t.status },
-    });
-  });
-  return settlePayout(t.id, {
-    status: 'failed',
-    reason: `Rejected: ${reason}`,
-  });
+  // An approval can claim and send this between the check above and the release below.
+  const after = await settlePayout(
+    t.id,
+    { status: 'failed', reason: `Rejected: ${reason}` },
+    {
+      from: ['PENDING_MANUAL_PAYOUT'],
+      onReleased: async (db) => {
+        await db.withdrawal.update({
+          where: { transactionId: t.id },
+          data: { rejectedReason: reason.slice(0, 200) },
+        });
+        await writeAudit(db, {
+          actorId,
+          action: 'wallet.withdrawal.reject',
+          entityType: 'Transaction',
+          entityId: t.id,
+          reason,
+          before: { status: t.status },
+        });
+      },
+    }
+  );
+  if (after.status !== 'FAILED')
+    throw new AppError('CONFLICT', 'This withdrawal is already being sent');
+  return after;
 }
 
 /** Asks Paystack about a payout we started. Never decides a failure from a failed lookup (the adapter guarantees it). */

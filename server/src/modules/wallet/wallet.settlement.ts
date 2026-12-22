@@ -29,6 +29,13 @@ import { creditLedgerCategory } from './wallet.service';
 export type SettleOptions = {
   /** Set by the sweeper: this answer came from asking the vendor again, so back off further. */
   requery?: boolean;
+  /**
+   * For a person closing a transaction: act only while it is still in one of these states.
+   * Otherwise it moved while they were deciding, and nothing changes.
+   */
+  from?: TransactionStatus[];
+  /** Runs in the same database transaction, only when this call released the money. */
+  onReleased?: (db: Tx) => Promise<void>;
 };
 
 const OPEN: TransactionStatus[] = [...OPEN_STATUSES];
@@ -130,8 +137,9 @@ async function applyFailed(
   t: Transaction,
   outcome: Extract<ProviderOutcome, { status: 'failed' }>
 ): Promise<Transaction> {
+  // Conditional on the row itself: `beginProviderCall` does not take the wallet lock.
   const claimed = await ctx.db.transaction.updateMany({
-    where: { id: t.id, status: { in: OPEN } },
+    where: { id: t.id, status: { in: ctx.opts.from ?? OPEN } },
     data: {
       status: 'FAILED',
       failureReason: clip(outcome.reason),
@@ -143,6 +151,7 @@ async function applyFailed(
   });
   if (claimed.count !== 1) return reread(ctx.db, t.id);
   if (t.direction === 'DEBIT') await release(ctx.db, ctx.wallet, t);
+  await ctx.opts.onReleased?.(ctx.db);
   ctx.events.push({ userId: t.userId, transactionId: t.id });
   return reread(ctx.db, t.id);
 }
@@ -286,6 +295,7 @@ export async function settleTransaction(
       opts,
     };
     const t = await reread(db, transactionId);
+    if (opts.from && !opts.from.includes(t.status)) return t;
     if (!OPEN.includes(t.status))
       return agrees(t, outcome) ? t : flagConflict(ctx, t, outcome);
     if (outcome.status === 'pending') return applyPending(ctx, t, outcome);
