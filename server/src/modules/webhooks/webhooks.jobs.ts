@@ -8,14 +8,19 @@ import {
   QUEUES,
   createWorker,
   enqueue,
+  getQueue,
   scheduleRecurring,
 } from '../../queues';
 import { getWebhookHandlers } from './webhooks.dispatch';
 import { webhookJobId } from './webhooks.service';
 
 const ALERT_AFTER_ATTEMPTS = 3;
-const MAX_ATTEMPTS = 5;
+/** One job's tries. They are spent within seconds, far less than a vendor or database outage. */
+const QUICK_ATTEMPTS = 5;
 const STALE_MS = 5 * 60 * 1000;
+/** After the quick tries, one more round each gap, for as long as Paystack itself would resend. */
+const RETRY_GAP_MS = 60 * 60 * 1000;
+const RETRY_FOR_MS = 72 * 60 * 60 * 1000;
 const SWEEP_EVERY_MS = 2 * 60 * 1000;
 
 const jobData = z.object({ webhookEventId: z.uuid() });
@@ -86,27 +91,46 @@ export async function processWebhookEvent(job: Job): Promise<void> {
   }
 }
 
+/** BullMQ ignores an add whose id still exists, and a failed job is kept for days. */
+async function dropFinishedJob(jobId: string): Promise<void> {
+  const previous = await getQueue(QUEUES.webhooks).getJob(jobId);
+  if (!previous) return;
+  if ((await previous.isFailed()) || (await previous.isCompleted()))
+    await previous.remove();
+}
+
 /**
- * The database is the truth and the queue only speeds things up. If Redis lost a job, or the
- * enqueue failed after the insert, this finds the row and queues it again.
+ * The database is the truth and the queue only speeds things up. If Redis lost a job, the
+ * enqueue failed after the insert, or a job used up its tries, this queues the row again.
+ * Money may depend on it: Paystack was already answered 200 and will not resend.
  */
 export async function sweepWebhookEvents(): Promise<void> {
+  const now = Date.now();
   const stale = await prisma.webhookEvent.findMany({
     where: {
       status: { in: ['RECEIVED', 'FAILED'] },
-      attempts: { lt: MAX_ATTEMPTS },
-      updatedAt: { lt: new Date(Date.now() - STALE_MS) },
+      createdAt: { gt: new Date(now - RETRY_FOR_MS) },
+      OR: [
+        {
+          attempts: { lt: QUICK_ATTEMPTS },
+          updatedAt: { lt: new Date(now - STALE_MS) },
+        },
+        { updatedAt: { lt: new Date(now - RETRY_GAP_MS) } },
+      ],
     },
-    orderBy: { createdAt: 'asc' },
+    // Longest waiting first, so events that keep failing cannot crowd out the rest.
+    orderBy: { updatedAt: 'asc' },
     take: 200,
     select: { id: true, attempts: true },
   });
   for (const { id, attempts } of stale) {
+    const jobId = webhookJobId(id, attempts);
+    await dropFinishedJob(jobId);
     await enqueue(
       QUEUES.webhooks,
       JOBS.webhooks.process,
       { webhookEventId: id },
-      { jobId: webhookJobId(id, attempts) }
+      { jobId }
     );
   }
   if (stale.length > 0)
