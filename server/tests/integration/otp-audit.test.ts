@@ -76,6 +76,15 @@ describeIntegration('OTP', () => {
     ).rejects.toBeInstanceOf(AppError);
   });
 
+  it('parallel right guesses use the code once', async () => {
+    const userId = randomUUID();
+    const code = await issueOtp(userId, 'WITHDRAWAL');
+    const results = await Promise.allSettled(
+      Array.from({ length: 5 }, () => assertOtp(userId, 'WITHDRAWAL', code))
+    );
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+  });
+
   it('asks for a wait when a code is requested twice inside 60 seconds', async () => {
     const userId = randomUUID();
     await issueOtp(userId, 'VERIFY_EMAIL');
