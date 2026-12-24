@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wallecta — Flights (mockup)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./cable/base.css" />
+  <link rel="stylesheet" href="./cable/purchase.css" />
+  <link rel="stylesheet" href="./cable/cards.css" />
+  <link rel="stylesheet" href="./flights/flights.css" />
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+    <symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2"/><polyline points="17 2 12 7 7 2"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol>
+    <symbol id="i-bitcoin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.6-1-1.7-1.5-3-1.5H9.5v8.6h2.7c1.5 0 2.8-.7 3.2-1.9.3-1-.1-1.9-1.1-2.4 1-.5 1.4-1.5 1-2.6z"/><path d="M11 6.2v1.5M13 6.2v1.5M11 16.3v1.5M13 16.3v1.5"/></symbol>
+    <symbol id="i-credit-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><line x1="18" x2="12" y1="9" y2="15"/><line x1="12" x2="18" y1="9" y2="15"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 0 1 18 0"/><path d="M21 11v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-alert-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="Sidebar">
+      <a class="brand-logo" href="./flights.html" aria-label="Wallecta home">
+        <img src="../public/images/brand/wallecta-sidebar-logo.svg" alt="Wallecta" width="146" height="20" />
+      </a>
+      <nav class="side-nav" aria-label="Main">
+        <ul>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-house" /></svg> Dashboard</a></li>
+          <li><a class="side-link" href="./bills.html"><svg class="ico"><use href="#i-chart" /></svg> Airtime &amp; Bills</a></li>
+          <li><a class="side-link" href="./betting.html"><svg class="ico"><use href="#i-trophy" /></svg> Betting</a></li>
+          <li><a class="side-link" href="./electricity.html"><svg class="ico"><use href="#i-zap" /></svg> Electricity</a></li>
+          <li><a class="side-link" href="./cable-subscription.html"><svg class="ico"><use href="#i-tv" /></svg> TV &amp; Cable</a></li>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-gift" /></svg> Gift Cards</a></li>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-bitcoin" /></svg> Crypto</a></li>
+        </ul>
+        <hr />
+        <ul>
+          <li><a class="side-link" href="./cards.html"><svg class="ico"><use href="#i-credit-card" /></svg> Virtual Cards</a></li>
+          <li><a class="side-link" href="./bills.html"><svg class="ico"><use href="#i-receipt" /></svg> Bills &amp; Utilities</a></li>
+          <li><a class="side-link" href="./esim.html"><svg class="ico"><use href="#i-globe" /></svg> Travel eSIMs</a></li>
+          <li><a class="side-link" href="./flights.html" aria-current="page"><svg class="ico"><use href="#i-plane" /></svg> Flights</a></li>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-users" /></svg> Referrals</a></li>
+        </ul>
+        <hr />
+        <ul>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-settings" /></svg> Settings</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="shell-frame">
+      <header class="topbar">
+        <a class="user-pill" href="#" aria-label="Account settings for Vivian Verem">
+          <img class="avatar" src="../public/images/app/avatar.png" alt="" width="38" height="38" />
+          <span>
+            <span class="user-name">Hi, Vivian</span>
+            <span class="user-tier">Tier 2 Account <svg class="ico-xs"><use href="#i-chevron-right" /></svg></span>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <button class="icon-btn" type="button" aria-label="Notifications">
+            <svg class="ico"><use href="#i-bell" /></svg>
+            <span class="dot"></span>
+          </button>
+          <button class="icon-btn" type="button" aria-label="Settings">
+            <svg class="ico"><use href="#i-settings" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="page">
+        <h1 class="sr-only">Flights</h1>
+        <div class="page-grid">
+          <div class="col">
+            <section class="card flight-panel" aria-labelledby="flight-title">
+              <div class="buy-head">
+                <div>
+                  <h2 class="card-title" id="flight-title">Book a flight</h2>
+                  <p>Search fares, lock the live price, then add passenger details.</p>
+                </div>
+                <span class="pill-soft"><svg class="ico-xs"><use href="#i-shield-check" /></svg> Sample fares</span>
+              </div>
+
+              <ol class="flow-steps" aria-label="Booking progress">
+                <li class="flow-step is-active" id="stepSearch"><span>1</span> Search</li>
+                <li class="flow-step" id="stepFare"><span>2</span> Fare</li>
+                <li class="flow-step" id="stepPassenger"><span>3</span> Passenger</li>
+                <li class="flow-step" id="stepPay"><span>4</span> Payment</li>
+              </ol>
+
+              <div id="searchView">
+                <form class="search-form" id="searchForm" novalidate>
+                  <div class="trip-toggle" role="group" aria-label="Trip type">
+                    <button class="trip-btn is-active" type="button" data-trip="one-way" aria-pressed="true">One-way</button>
+                    <button class="trip-btn" type="button" data-trip="round-trip" aria-pressed="false">Round trip</button>
+                  </div>
+
+                  <div class="route-grid">
+                    <div class="field-block">
+                      <div class="field-head">
+                        <label class="field-label" for="fromAirport">From</label>
+                      </div>
+                      <div class="field select-field">
+                        <select id="fromAirport" aria-label="Departure airport"></select>
+                      </div>
+                    </div>
+                    <button class="swap-btn" type="button" id="swapBtn" aria-label="Swap departure and destination airports">
+                      <svg class="ico"><use href="#i-swap" /></svg>
+                    </button>
+                    <div class="field-block">
+                      <div class="field-head">
+                        <label class="field-label" for="toAirport">To</label>
+                      </div>
+                      <div class="field select-field">
+                        <select id="toAirport" aria-label="Destination airport"></select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="date-grid">
+                    <div class="field-block">
+                      <div class="field-head">
+                        <label class="field-label" for="departDate">Depart</label>
+                      </div>
+                      <div class="field date-field">
+                        <input id="departDate" type="date" aria-label="Departure date" />
+                      </div>
+                    </div>
+                    <div class="field-block" id="returnBlock" hidden>
+                      <div class="field-head">
+                        <label class="field-label" for="returnDate">Return</label>
+                      </div>
+                      <div class="field date-field">
+                        <input id="returnDate" type="date" aria-label="Return date" />
+                      </div>
+                    </div>
+                    <div class="field-block">
+                      <div class="field-head">
+                        <label class="field-label" for="passengers">Passengers</label>
+                      </div>
+                      <div class="field select-field">
+                        <select id="passengers">
+                          <option value="1">1 adult</option>
+                          <option value="2">2 adults</option>
+                          <option value="3">3 adults</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field-block">
+                      <div class="field-head">
+                        <label class="field-label" for="cabin">Cabin</label>
+                      </div>
+                      <div class="field select-field">
+                        <select id="cabin">
+                          <option value="Economy">Economy</option>
+                          <option value="Business">Business</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p class="field-error" id="searchError" role="alert" hidden></p>
+                  <button class="btn btn-primary btn-lg btn-block search-btn" type="submit">
+                    <svg class="ico-sm"><use href="#i-search" /></svg>
+                    Search flights
+                  </button>
+                </form>
+
+                <div class="results" id="results" aria-live="polite">
+                  <div class="results-head">
+                    <div>
+                      <h3 class="results-title" id="resultsTitle">Lagos → Abuja</h3>
+                      <p class="results-sub" id="resultsSub">Thu, 18 Feb 2027 · 1 adult · Economy</p>
+                    </div>
+                    <span class="pill-soft" id="resultCount">3 fares</span>
+                  </div>
+                  <div class="flight-list" id="flightList"></div>
+                  <p class="tiny muted results-note">Sample provider totals in NGN. The live price is re-checked and locked before booking.</p>
+                </div>
+              </div>
+
+              <div id="passengerView" hidden>
+                <div class="selection-bar">
+                  <div>
+                    <p class="selection-kicker">Selected flight</p>
+                    <p class="selection-title" id="selectedFlightTitle">Air Peace · P47102</p>
+                    <p class="selection-meta" id="selectedFlightMeta">Lagos → Abuja · 18 Feb 2027 · 06:30</p>
+                  </div>
+                  <button class="btn btn-outline btn-sm" type="button" id="backToResults">Change flight</button>
+                </div>
+
+                <p class="fare-lock-note" id="lockNote">
+                  <svg class="ico-sm"><use href="#i-clock" /></svg>
+                  <span>Fare held for <strong id="lockTimer">10:00</strong>. Complete passenger details before it expires.</span>
+                </p>
+
+                <form id="passengerForm" novalidate>
+                  <div class="passenger-list" id="passengerList"></div>
+                  <p class="field-error" id="passengerError" role="alert" hidden></p>
+                  <div class="passenger-actions">
+                    <button class="btn btn-outline" type="button" id="backToResults2">Back</button>
+                    <button class="btn btn-primary" type="submit" id="continueToPay">Review payment</button>
+                  </div>
+                  <p class="sheet-note">Passenger names must match the travel document. This mockup does not issue a real ticket.</p>
+                </form>
+              </div>
+
+              <div id="successView" hidden>
+                <div class="success-hero">
+                  <span class="success-icon"><svg class="ico"><use href="#i-check" /></svg></span>
+                  <h3 class="success-title" id="successTitle">Booking confirmed</h3>
+                  <p class="success-copy">Your e-ticket is ready. Download it and keep it with your travel documents.</p>
+                </div>
+
+                <div class="ticket-card">
+                  <div class="ticket-top">
+                    <div>
+                      <p class="ticket-kicker">Booking reference</p>
+                      <p class="ticket-ref" id="bookingRef">WLT-FL-7Q4M2K</p>
+                    </div>
+                    <span class="status status-done">Confirmed</span>
+                  </div>
+                  <div class="ticket-route">
+                    <div>
+                      <span class="ticket-code" id="ticketFrom">LOS</span>
+                      <span class="ticket-city" id="ticketFromCity">Lagos</span>
+                    </div>
+                    <div class="ticket-line">
+                      <svg class="ico-sm"><use href="#i-plane" /></svg>
+                      <span id="ticketDuration">1h 15m</span>
+                    </div>
+                    <div>
+                      <span class="ticket-code" id="ticketTo">ABV</span>
+                      <span class="ticket-city" id="ticketToCity">Abuja</span>
+                    </div>
+                  </div>
+                  <dl class="ticket-facts">
+                    <div><dt>Flight</dt><dd id="ticketFlight">Air Peace · P47102</dd></div>
+                    <div><dt>Date</dt><dd id="ticketDate">18 Feb 2027</dd></div>
+                    <div><dt>Passenger</dt><dd id="ticketPassenger">Vivian Verem</dd></div>
+                    <div><dt>Total paid</dt><dd id="ticketTotal">₦98,500</dd></div>
+                  </dl>
+                </div>
+
+                <div class="success-actions">
+                  <button class="btn btn-primary btn-block" type="button" id="downloadTicket">
+                    <svg class="ico-sm"><use href="#i-download" /></svg>
+                    Download e-ticket (PDF)
+                  </button>
+                  <button class="btn btn-outline btn-block" type="button" id="requestChange">
+                    <svg class="ico-sm"><use href="#i-file-text" /></svg>
+                    Request date change or refund
+                  </button>
+                </div>
+                <p class="tiny muted success-note">This fare is non-refundable. Date changes and refunds are reviewed by support as a modification request.</p>
+                <button class="btn btn-outline btn-block" type="button" id="bookAnother">Book another flight</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="col">
+            <section class="card wallet" aria-labelledby="wallet-title">
+              <div class="wallet-head">
+                <div class="wallet-title">
+                  <h2 class="card-title" id="wallet-title">NGN Wallet</h2>
+                  <span class="dot-brand" aria-hidden="true"></span>
+                </div>
+                <a class="fund-pill" href="#">Fund <svg class="ico-xs"><use href="#i-chevron-right" /></svg></a>
+              </div>
+              <div class="wallet-balance-row">
+                <a class="wallet-balance amount" href="#" id="walletBalance">₦204,678.33</a>
+              </div>
+              <dl class="wallet-stats">
+                <div>
+                  <dt>7d flight spend</dt>
+                  <dd id="flightSpend">₦0.00</dd>
+                </div>
+                <div>
+                  <dt>Bonus Balance</dt>
+                  <dd class="accent">₦1,250.00</dd>
+                </div>
+              </dl>
+              <svg class="wallet-wave" viewBox="0 0 808 76" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 58C120 22 240 74 404 44S660 16 808 46V76H0Z" fill="#2F2FE4" fill-opacity="0.08" />
+                <path d="M0 68C150 44 300 78 460 58S700 38 808 62V76H0Z" fill="#2F2FE4" fill-opacity="0.13" />
+              </svg>
+            </section>
+
+            <section class="card info-card" aria-labelledby="rules-title">
+              <div class="card-head">
+                <h2 class="card-title" id="rules-title">Fare rules</h2>
+                <span class="pill-soft">Sample</span>
+              </div>
+              <ul class="trust-list">
+                <li><svg class="ico-sm"><use href="#i-clock" /></svg> Live fare re-check before booking</li>
+                <li><svg class="ico-sm"><use href="#i-receipt" /></svg> Provider total shown in NGN</li>
+                <li><svg class="ico-sm"><use href="#i-shield-check" /></svg> Non-refundable fares</li>
+                <li><svg class="ico-sm"><use href="#i-headset" /></svg> Changes and refunds go to support</li>
+              </ul>
+            </section>
+
+            <section class="card info-card" aria-labelledby="routes-title">
+              <div class="card-head">
+                <h2 class="card-title" id="routes-title">Popular routes</h2>
+              </div>
+              <div class="route-list">
+                <button class="route-chip" type="button" data-from="LOS" data-to="ABV">
+                  <span><strong>Lagos</strong> to Abuja</span>
+                  <svg class="ico-xs"><use href="#i-arrow-right" /></svg>
+                </button>
+                <button class="route-chip" type="button" data-from="LOS" data-to="LHR">
+                  <span><strong>Lagos</strong> to London</span>
+                  <svg class="ico-xs"><use href="#i-arrow-right" /></svg>
+                </button>
+                <button class="route-chip" type="button" data-from="ABV" data-to="LOS">
+                  <span><strong>Abuja</strong> to Lagos</span>
+                  <svg class="ico-xs"><use href="#i-arrow-right" /></svg>
+                </button>
+              </div>
+            </section>
+
+            <section class="card help" aria-labelledby="help-title">
+              <div class="help-head">
+                <span class="help-icon"><svg class="ico"><use href="#i-headset" /></svg></span>
+                <div>
+                  <h2 class="card-title" id="help-title">Need a hand?</h2>
+                  <p class="help-sub">Support is available 24/7.</p>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-block" type="button" id="supportBtn">Chat with support</button>
+              <ul class="trust-list">
+                <li><svg class="ico-sm"><use href="#i-plane" /></svg> Domestic and international routes</li>
+                <li><svg class="ico-sm"><use href="#i-file-text" /></svg> E-ticket downloads as PDF</li>
+                <li><svg class="ico-sm"><use href="#i-lock" /></svg> Confirmed with your transaction PIN</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" aria-label="Primary mobile navigation">
+      <a class="mobile-link" href="#">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-house" /></svg></span>
+        Home
+      </a>
+      <a class="mobile-link" href="#">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-chart" /></svg></span>
+        Airtime
+      </a>
+      <a class="mobile-link" href="#">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-gift" /></svg></span>
+        Gift Cards
+      </a>
+      <a class="mobile-link" href="#">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-users" /></svg></span>
+        Refer &amp; Earn
+      </a>
+      <a class="mobile-link is-active" href="./bills.html" aria-label="More">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-receipt" /></svg></span>
+        More
+      </a>
+    </nav>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="fareTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      <div id="fareStep">
+        <div class="sheet-head">
+          <div class="sheet-head-left">
+            <h2 class="sheet-title" id="fareTitle">Fare re-check</h2>
+          </div>
+          <button class="round-btn" type="button" id="closeFare" aria-label="Close">
+            <svg class="ico-sm"><use href="#i-x" /></svg>
+          </button>
+        </div>
+
+        <div class="fare-checking" id="fareChecking" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <p>Checking the live fare with the airline…</p>
+        </div>
+
+        <div id="fareLocked" hidden>
+          <div class="fare-locked-head">
+            <span class="fare-check-icon"><svg class="ico"><use href="#i-check" /></svg></span>
+            <div>
+              <p class="fare-locked-title">Fare locked</p>
+              <span class="status status-done">Live price held</span>
+            </div>
+          </div>
+          <p class="sheet-copy">We re-checked the fare and locked the provider total while you add passenger details.</p>
+          <dl class="detail-list">
+            <div><dt>Flight</dt><dd id="fareFlight">Air Peace · P47102</dd></div>
+            <div><dt>Route</dt><dd id="fareRoute">Lagos → Abuja</dd></div>
+            <div><dt>Departure</dt><dd id="fareDeparture">18 Feb 2027 · 06:30</dd></div>
+            <div><dt>Total fare</dt><dd id="fareTotal">₦98,500</dd></div>
+          </dl>
+          <div class="fare-timer"><svg class="ico-sm"><use href="#i-clock" /></svg> Held for <strong id="fareTimer">10:00</strong></div>
+          <button class="btn btn-primary btn-lg btn-block" type="button" id="fareContinue">Add passenger details</button>
+          <p class="sheet-note">Fare and seat availability can change if the hold expires.</p>
+        </div>
+      </div>
+
+      <div id="payStep" hidden>
+        <div class="sheet-head">
+          <div class="sheet-head-left">
+            <h2 class="sheet-title" id="payTitle">Review payment</h2>
+          </div>
+          <button class="round-btn" type="button" id="closePay" aria-label="Close">
+            <svg class="ico-sm"><use href="#i-x" /></svg>
+          </button>
+        </div>
+
+        <p class="sheet-copy">Pay for <strong id="payFlight">Air Peace · P47102</strong> from your NGN wallet.</p>
+        <dl class="detail-list">
+          <div><dt>Route</dt><dd id="payRoute">Lagos → Abuja</dd></div>
+          <div><dt>Passenger</dt><dd id="payPassenger">Vivian Verem</dd></div>
+          <div><dt>Provider total</dt><dd id="payTotal">₦98,500</dd></div>
+          <div><dt>Payment method</dt><dd>NGN Wallet · <span id="payWallet">₦204,678.33</span></dd></div>
+        </dl>
+
+        <div class="alert" id="fundsAlert" role="alert" hidden>
+          <svg class="ico-sm"><use href="#i-credit-card" /></svg>
+          <span>Insufficient wallet balance — add <strong id="fundsShortfall">₦0.00</strong> or choose another fare. <a class="fund-wallet" href="#" id="fundWallet">Fund wallet</a></span>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" type="button" id="payProceed">Continue to PIN</button>
+        <p class="sheet-note">The total is shown exactly as returned by the provider. This mockup does not move real money.</p>
+      </div>
+
+      <div id="pinStep" hidden>
+        <div class="sheet-head">
+          <div class="sheet-head-left">
+            <button class="round-btn" type="button" id="backFromPin" aria-label="Back">
+              <svg class="ico-sm"><use href="#i-arrow-left" /></svg>
+            </button>
+            <h2 class="sheet-title" id="pinTitle">Enter transaction PIN</h2>
+          </div>
+          <button class="round-btn" type="button" id="closePin" aria-label="Close">
+            <svg class="ico-sm"><use href="#i-x" /></svg>
+          </button>
+        </div>
+
+        <p class="pin-copy" id="pinCopy"></p>
+
+        <div class="pin-slots" id="pinSlots" aria-label="4-digit PIN">
+          <div class="pin-slot"></div>
+          <div class="pin-slot"></div>
+          <div class="pin-slot"></div>
+          <div class="pin-slot"></div>
+        </div>
+        <p class="pin-error" id="pinError" role="alert" hidden></p>
+        <div class="pin-locked" id="pinLocked" role="alert" hidden>
+          Too many incorrect attempts. Try again in <strong id="pinLockTimer">30:00</strong>.
+        </div>
+
+        <div class="numpad" role="group" aria-label="PIN keypad">
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <button class="action" type="button" data-key="clear">Clear</button>
+          <button type="button" data-key="0">0</button>
+          <button class="action" type="button" data-key="back" aria-label="Backspace">
+            <svg class="ico"><use href="#i-delete" /></svg>
+          </button>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" type="button" id="payBtn">
+          <svg class="ico-sm"><use href="#i-lock" /></svg>
+          Confirm payment
+        </button>
+        <p class="sheet-note">This mockup does not move real money.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon"><svg class="ico"><use href="#i-check" /></svg></span>
+    <span id="toastText">Done</span>
+  </div>
+
+  <script src="./flights/app.js"></script>
+</body>
+</html>

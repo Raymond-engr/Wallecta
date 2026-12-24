@@ -1,0 +1,55 @@
+// Owner: kyc.
+
+enum KycIdType {
+  NIN
+  BVN
+  PASSPORT
+  DRIVERS_LICENSE
+
+  @@map("kyc_id_type")
+}
+
+enum KycProvider {
+  PREMBLY
+  DOJAH
+
+  @@map("kyc_provider")
+}
+
+enum KycStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+
+  @@map("kyc_status")
+}
+
+/// idNumberEncrypted is AES-256-GCM ciphertext; idNumberHash is the blind index used to find duplicates.
+/// The partial unique index on (idType, idNumberHash) where status = VERIFIED lives in prisma/sql/constraints.sql.
+model KycVerification {
+  id                String      @id @default(uuid(7)) @db.Uuid
+  userId            String      @map("user_id") @db.Uuid
+  tier              Int
+  idType            KycIdType   @map("id_type")
+  idNumberEncrypted String      @map("id_number_encrypted")
+  idNumberHash      String      @map("id_number_hash")
+  selfieUrl         String?     @map("selfie_url")
+  documentUrl       String?     @map("document_url")
+  provider          KycProvider
+  providerRef       String?     @map("provider_ref")
+  status            KycStatus   @default(PENDING)
+  rejectionReason   String?     @map("rejection_reason")
+  reviewedById      String?     @map("reviewed_by_id") @db.Uuid
+  reviewedAt        DateTime?   @map("reviewed_at") @db.Timestamptz(3)
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user       User  @relation("KycSubject", fields: [userId], references: [id], onDelete: Restrict)
+  reviewedBy User? @relation("KycReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([userId, tier])
+  @@index([status, createdAt])
+  @@index([idType, idNumberHash])
+  @@index([reviewedById])
+  @@map("kyc_verifications")
+}

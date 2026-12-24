@@ -1,38 +1,38 @@
 import type { Metadata } from "next";
-import { Hero } from "@/components/crypto/hero";
-import { Markets } from "@/components/crypto/markets";
-import { PortfolioOverview } from "@/components/crypto/portfolio-overview";
-import { PortfolioSummary } from "@/components/crypto/portfolio-summary";
-import { QuickActions } from "@/components/crypto/quick-actions";
-import { RecentTransactions } from "@/components/crypto/recent-transactions";
+import { notFound } from "next/navigation";
+import { WalletQuickCard } from "@/components/airtime/wallet-quick-card";
+import { CryptoTradePanel } from "@/components/crypto/crypto-trade-panel";
+import { RecentCryptoOrders } from "@/components/crypto/recent-orders";
 import { SecurityKyc } from "@/components/crypto/security-kyc";
-import { SupportedAssets } from "@/components/crypto/supported-assets";
-import { TradePromo } from "@/components/crypto/trade-promo";
+import { isCompanion } from "@/lib/app-mode";
 
 export const metadata: Metadata = { title: "Crypto" };
 
-/** Figma 36:38. Two columns (657 / 433, 13px gap) from xl. */
+/**
+ * Distilled mobile-first Crypto screen (main site only).
+ * Mobile: CryptoTradePanel -> RecentCryptoOrders -> WalletQuickCard -> SecurityKyc.
+ * Desktop (xl+): Two balanced columns (657fr / 433fr) with WalletQuickCard, RecentCryptoOrders, and SecurityKyc on the right.
+ */
 export default function CryptoPage() {
+  if (isCompanion) {
+    notFound();
+  }
+
   return (
-    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)] xl:gap-x-[13px]">
-      <div className="grid min-w-0 grid-cols-1 gap-3.5">
-        <div className="grid grid-cols-1 gap-2">
-          <Hero />
-          <SupportedAssets />
-        </div>
-        <div className="@container">
-          <div className="grid grid-cols-1 gap-4 @min-[620px]:grid-cols-[minmax(0,1fr)_180px]">
-            <Markets />
-            <PortfolioOverview />
-          </div>
-        </div>
-        <RecentTransactions />
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)] xl:gap-6">
+      <div className="min-w-0">
+        <CryptoTradePanel />
       </div>
-      <div className="grid min-w-0 grid-cols-1 content-start gap-2.5 xl:pt-[11px]">
-        <PortfolioSummary />
-        <QuickActions />
-        <SecurityKyc />
-        <TradePromo />
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className="order-2 xl:order-1">
+          <WalletQuickCard showBonus={false} />
+        </div>
+        <div className="order-1 xl:order-2">
+          <RecentCryptoOrders />
+        </div>
+        <div className="order-3">
+          <SecurityKyc />
+        </div>
       </div>
     </div>
   );

@@ -1,26 +1,34 @@
-import mongoose from 'mongoose';
-import agenda from './config/agenda';
-import logger from './utils/logger';
-import dotenv from 'dotenv';
+import { onShutdown } from './common/utils/shutdown';
+import { logger } from './config/logger';
+import { disconnectPrisma } from './config/prisma';
+import { disconnectRedis } from './config/redis';
+import { modules } from './modules';
+import { closeQueues } from './queues';
+import {
+  schedulePlatformJobs,
+  startPlatformWorkers,
+} from './queues/platform.jobs';
 
-dotenv.config();
+async function main(): Promise<void> {
+  const workers = [
+    ...startPlatformWorkers(),
+    ...modules.flatMap((module) => module.startWorkers?.() ?? []),
+  ];
+  await schedulePlatformJobs();
+  logger.info('Worker started', {
+    queues: [...new Set(workers.map((worker) => worker.name))],
+  });
 
-async function startWorker() {
-  const mongoUri = process.env.MONGODB_URI;
-  if (!mongoUri) {
-    throw new Error('MONGODB_URI not set in environment.');
-  }
-
-  // Connect Mongoose (for Article and Publication models)
-  await mongoose.connect(mongoUri);
-  logger.info('Mongoose connected in worker.');
-
-  // Start Agenda after DB connection
-  await agenda.start();
-  logger.info('Agenda worker started and listening for jobs...');
+  onShutdown('worker', async () => {
+    await closeQueues(); // waits for running jobs to finish
+    await disconnectPrisma();
+    await disconnectRedis();
+  });
 }
 
-startWorker().catch((err) => {
-  logger.error('Error starting Agenda worker:', err);
+main().catch((error: unknown) => {
+  logger.error('Worker failed to start', {
+    message: error instanceof Error ? error.message : 'unknown',
+  });
   process.exit(1);
 });

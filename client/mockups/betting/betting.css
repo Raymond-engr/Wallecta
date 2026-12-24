@@ -1,0 +1,59 @@
+/* Betting mockup — platform tiles and amount picker.
+   Shell, purchase panel and side cards reuse the cable mockup styles. */
+
+.logo-bet9ja { background: linear-gradient(140deg, #1aa455, #0b6b35); }
+.logo-sportybet { background: linear-gradient(140deg, #f04438, #c31d12); }
+.logo-1xbet { background: linear-gradient(140deg, #2f7cf6, #1346a8); }
+.logo-betway { background: linear-gradient(140deg, #1bb36a, #0b5c31); }
+
+.dot-bet9ja { background: #0b6b35; }
+.dot-sportybet { background: #c31d12; }
+.dot-1xbet { background: #1346a8; }
+.dot-betway { background: #0b5c31; }
+
+/* ---------- Amount ---------- */
+
+.amount-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.amount-chip {
+  height: 38px;
+  padding: 0 2px;
+  border: 1px solid rgba(6, 6, 74, 0.1);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--navy);
+  font-family: var(--font-amount);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.amount-chip:hover { border-color: rgba(47, 47, 228, 0.35); }
+.amount-chip[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: rgba(47, 47, 228, 0.08);
+  color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+
+.amount-field .amount-prefix {
+  padding-left: 12px;
+  color: rgba(6, 6, 74, 0.5);
+  font-family: var(--font-amount);
+  font-size: 15px;
+  font-weight: 700;
+}
+.amount-field input {
+  padding-left: 6px;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 639px) {
+  .amount-chip { height: 36px; font-size: 10.5px; }
+}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { card } from "@/components/wallet/sections";
+import { card } from "@/lib/styles";
 
 const services = [
   { title: "Gift Cards", text: "Buy and sell gift cards from your favourite brands.", cta: "Trade Gift Cards", href: "/gift-cards" },

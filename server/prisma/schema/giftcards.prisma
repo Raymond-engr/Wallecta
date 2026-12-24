@@ -1,0 +1,83 @@
+// Owner: giftcards.
+
+enum CardCountry {
+  US
+  UK
+  CA
+  EU
+
+  @@map("card_country")
+}
+
+enum GiftCardType {
+  ECODE
+  PHYSICAL
+
+  @@map("gift_card_type")
+}
+
+enum GiftCardDirection {
+  BUY
+  SELL
+
+  @@map("gift_card_direction")
+}
+
+enum PayoutDestination {
+  WALLET
+  BANK
+
+  @@map("payout_destination")
+}
+
+model GiftCardRate {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  brand            String
+  country          CardCountry
+  cardType         GiftCardType @map("card_type")
+  minUsd           Decimal      @map("min_usd") @db.Decimal(18, 2)
+  maxUsd           Decimal      @map("max_usd") @db.Decimal(18, 2)
+  wholesaleRateNgn Decimal      @map("wholesale_rate_ngn") @db.Decimal(18, 2)
+  userRateNgn      Decimal      @map("user_rate_ngn") @db.Decimal(18, 2)
+  isActive         Boolean      @default(true) @map("is_active")
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([brand, country, cardType])
+  @@index([isActive])
+  @@map("gift_card_rates")
+}
+
+/// codeEncrypted and pinEncrypted are AES-256-GCM ciphertext; codeHash is the blind index.
+/// The partial unique index on codeHash for live SELL orders lives in prisma/sql/constraints.sql.
+model GiftCardOrder {
+  id                String             @id @default(uuid(7)) @db.Uuid
+  userId            String             @map("user_id") @db.Uuid
+  transactionId     String             @map("transaction_id") @db.Uuid
+  direction         GiftCardDirection
+  brand             String
+  country           CardCountry
+  cardType          GiftCardType       @map("card_type")
+  amountUsd         Decimal            @map("amount_usd") @db.Decimal(18, 2)
+  appliedRateNgn    Decimal            @map("applied_rate_ngn") @db.Decimal(18, 2)
+  payoutNgn         Decimal?           @map("payout_ngn") @db.Decimal(18, 2)
+  payoutDestination PayoutDestination? @map("payout_destination")
+  bankDetails       Json?              @map("bank_details")
+  codeEncrypted     String?            @map("code_encrypted")
+  pinEncrypted      String?            @map("pin_encrypted")
+  codeHash          String?            @map("code_hash")
+  imageUrls         String[]           @default([]) @map("image_urls")
+  status            OrderStatus        @default(PENDING)
+  providerOrderRef  String?            @map("provider_order_ref")
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  @@unique([transactionId])
+  @@index([userId, createdAt])
+  @@index([codeHash])
+  @@index([status, createdAt])
+  @@map("gift_card_orders")
+}

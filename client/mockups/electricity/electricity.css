@@ -1,0 +1,92 @@
+/* Electricity mockup — disco tiles, meter type and amount picker.
+   Shell, purchase panel and side cards reuse the cable mockup styles. */
+
+.logo-ekedc { background: linear-gradient(140deg, #1f6feb, #0b3a9e); }
+.logo-ikedc { background: linear-gradient(140deg, #f97316, #b93a06); }
+.logo-aedc { background: linear-gradient(140deg, #16a34a, #0b6b35); }
+.logo-phed { background: linear-gradient(140deg, #0ea5a4, #0f5f66); }
+
+.dot-ekedc { background: #0b3a9e; }
+.dot-ikedc { background: #b93a06; }
+.dot-aedc { background: #0b6b35; }
+.dot-phed { background: #0f5f66; }
+
+/* ---------- Meter type ---------- */
+
+.meter-type {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 9px;
+  padding: 4px;
+  border: 1px solid rgba(6, 6, 74, 0.1);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.meter-type button {
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(6, 6, 74, 0.6);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.meter-type button:hover { color: var(--navy); }
+.meter-type button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--brand);
+  box-shadow: 0 1px 3px rgba(6, 6, 74, 0.14);
+}
+
+/* ---------- Amount ---------- */
+
+.amount-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.amount-chip {
+  height: 38px;
+  padding: 0 2px;
+  border: 1px solid rgba(6, 6, 74, 0.1);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--navy);
+  font-family: var(--font-amount);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.amount-chip:hover { border-color: rgba(47, 47, 228, 0.35); }
+.amount-chip[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: rgba(47, 47, 228, 0.08);
+  color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+
+.amount-field .amount-prefix {
+  padding-left: 12px;
+  color: rgba(6, 6, 74, 0.5);
+  font-family: var(--font-amount);
+  font-size: 15px;
+  font-weight: 700;
+}
+.amount-field input {
+  padding-left: 6px;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+
+.provider-name { white-space: nowrap; }
+
+@media (max-width: 639px) {
+  .provider-name { font-size: 10px; }
+  .amount-chip { height: 36px; font-size: 10.5px; }
+}

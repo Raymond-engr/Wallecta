@@ -1,38 +1,122 @@
-import { LockKeyhole, LogOut, Mail, Phone, type LucideIcon } from "lucide-react";
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Bookmark, KeyRound, LockKeyhole, LogOut, type LucideIcon } from "lucide-react";
+import { toast } from "sonner";
+import { normaliseApiError } from "@/lib/api-error";
 import { cn } from "@/lib/utils";
+import { useLogoutMutation } from "@/store/api/authApi";
 import { panel } from "./styles";
 
-type Action = { title: string; text: string; icon: LucideIcon };
+type QuickActionItem = {
+  title: string;
+  text: string;
+  icon: LucideIcon;
+  href?: string;
+  onClick?: () => void;
+  danger?: boolean;
+};
 
-// TODO: each action opens its own flow; Log Out ends the session.
-const actions: Action[] = [
-  { title: "Change password", text: "Update your password", icon: LockKeyhole },
-  { title: "Update phone number", text: "Add or change your number", icon: Phone },
-  { title: "Update Email", text: "Change your email address", icon: Mail },
-  { title: "Log Out", text: "Log out of your account", icon: LogOut },
-];
-
-/** Figma 40:1083 (680x320). Cells are 312x84. */
 export function QuickActions() {
+  const router = useRouter();
+  const [logout, { isLoading: isLoggingOut }] = useLogoutMutation();
+
+  const handleLogout = async () => {
+    try {
+      await logout().unwrap();
+      toast.success("Signed out");
+    } catch (err) {
+      toast.error(normaliseApiError(err).message);
+    } finally {
+      router.push("/login");
+    }
+  };
+
+  const actions: QuickActionItem[] = [
+    {
+      title: "Transaction PIN",
+      text: "Set or update your 4-digit PIN",
+      icon: KeyRound,
+      href: "/settings?section=security",
+    },
+    {
+      title: "Change Password",
+      text: "Update your account password",
+      icon: LockKeyhole,
+      href: "/settings?section=security#change-password",
+    },
+    {
+      title: "Saved Beneficiaries",
+      text: "Manage phones, meters, and banks",
+      icon: Bookmark,
+      href: "/settings?section=beneficiaries",
+    },
+    {
+      title: isLoggingOut ? "Signing Out..." : "Log Out",
+      text: "Sign out of this device",
+      icon: LogOut,
+      onClick: handleLogout,
+      danger: true,
+    },
+  ];
+
   return (
-    <section aria-labelledby="settings-quick-actions" className={cn(panel, "min-h-[320px] px-4 pb-6 pt-[26.5px] sm:px-[22.5px]")}>
-      <div className="flex h-[38px] items-center">
-        <h2 id="settings-quick-actions" className="text-lg font-semibold leading-[18px] text-navy">Quick Actions</h2>
-      </div>
-      <ul className="mt-[15px] grid grid-cols-1 gap-2 sm:max-w-[632px] sm:grid-cols-2">
-        {actions.map(({ title, text, icon: Icon }) => (
-          <li key={title}>
-            <button type="button" className="flex min-h-[84px] w-full items-center gap-[17px] rounded-lg border-[0.5px] border-brand/20 bg-canvas px-3 text-left text-navy transition-colors hover:bg-brand/5">
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand/20 text-brand">
-                <Icon className="size-6" strokeWidth={1.5} aria-hidden />
+    <section
+      aria-labelledby="settings-quick-actions"
+      className={cn(panel, "px-4 py-6 sm:px-6")}
+    >
+      <h2 id="settings-quick-actions" className="text-lg font-bold text-navy">
+        Quick Actions
+      </h2>
+      <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        {actions.map(({ title, text, icon: Icon, href, onClick, danger }) => {
+          const content = (
+            <>
+              <span
+                className={cn(
+                  "grid size-11 shrink-0 place-items-center rounded-full",
+                  danger ? "bg-danger/10 text-danger-strong" : "bg-brand/15 text-brand",
+                )}
+              >
+                <Icon className="size-5" strokeWidth={1.6} aria-hidden />
               </span>
               <span className="min-w-0">
-                <span className="block text-xs font-semibold leading-[18px]">{title}</span>
-                <span className="block text-[10px] leading-[normal]">{text}</span>
+                <span
+                  className={cn(
+                    "block text-xs font-semibold leading-tight",
+                    danger ? "text-danger-strong" : "text-navy",
+                  )}
+                >
+                  {title}
+                </span>
+                <span className="mt-1 block text-xs leading-tight text-navy/70">{text}</span>
               </span>
-            </button>
-          </li>
-        ))}
+            </>
+          );
+
+          const sharedClass =
+            "flex min-h-[72px] w-full items-center gap-3.5 rounded-xl bg-surface px-3.5 py-2.5 text-left transition-colors hover:bg-brand/10";
+
+          return (
+            <li key={title}>
+              {href ? (
+                <Link href={href} className={sharedClass}>
+                  {content}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onClick}
+                  disabled={isLoggingOut}
+                  className={cn(sharedClass, "disabled:opacity-60")}
+                >
+                  {content}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

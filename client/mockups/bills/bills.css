@@ -1,0 +1,162 @@
+/* Bills & Utilities hub */
+
+.brand-logo img { display: block; width: 146px; height: auto; }
+
+.page-head { margin-bottom: 16px; }
+.page-title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.service-card:hover {
+  border-color: rgba(47, 47, 228, 0.35);
+  background: #fbfbff;
+}
+.service-card:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.service-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  flex: 0 0 auto;
+  background: rgba(47, 47, 228, 0.1);
+  color: var(--brand);
+}
+.service-icon-electricity { background: rgba(255, 175, 74, 0.22); color: #8a5900; }
+.service-icon-tv { background: rgba(47, 47, 228, 0.1); color: var(--brand); }
+.service-icon-betting { background: rgba(20, 174, 92, 0.16); color: var(--success-strong); }
+.service-icon-exam { background: rgba(242, 72, 34, 0.14); color: var(--danger-strong); }
+.service-icon-intl { background: rgba(6, 6, 74, 0.08); color: #06064a; }
+
+.service-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.service-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #141b34;
+}
+.service-desc {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: rgba(6, 6, 74, 0.6);
+}
+
+.service-arrow {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  background: rgba(6, 6, 74, 0.05);
+  color: rgba(6, 6, 74, 0.45);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.service-card:hover .service-arrow {
+  background: var(--brand);
+  color: #fff;
+}
+
+.recent-badge {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  flex: 0 0 auto;
+  background: rgba(47, 47, 228, 0.1);
+  color: var(--brand);
+}
+.recent-badge.is-electricity { background: rgba(255, 175, 74, 0.22); color: #8a5900; }
+.recent-badge.is-exam { background: rgba(242, 72, 34, 0.14); color: var(--danger-strong); }
+.recent-badge.is-intl { background: rgba(6, 6, 74, 0.08); color: #06064a; }
+
+.buy-head p { font-size: 12px; }
+.pill-soft { font-size: 11.5px; }
+.service-desc { font-size: 12px; }
+.wallet-stats dt { font-size: 11.5px; }
+.fund-pill {
+  min-height: 44px;
+  padding: 0 12px;
+  margin: -10px -12px;
+  font-size: 12px;
+}
+.wallet-balance {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.see-all {
+  min-height: 44px;
+  padding: 0 6px;
+  margin: -10px -6px;
+  font-size: 11.5px;
+}
+.recent-meta { font-size: 11.5px; }
+.recent-reason {
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgba(6, 6, 74, 0.58);
+}
+.status { font-size: 11.5px; }
+.recent-right .retry-link {
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+.help-sub { font-size: 12px; }
+.trust-list li { font-size: 12px; }
+.icon-btn,
+.round-btn { width: 44px; height: 44px; }
+.amount-hero p { font-size: 12px; }
+.detail-list > div { font-size: 12px; }
+.sheet-note { font-size: 12px; }
+.retry-copy {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(6, 6, 74, 0.66);
+}
+
+@media (max-width: 640px) {
+  .buy { padding: 16px; }
+  .service-card { gap: 10px; padding: 11px; }
+  .service-icon { width: 34px; height: 34px; border-radius: 10px; }
+  .service-name { font-size: 12px; }
+  .page-head { margin-bottom: 12px; }
+  .page-title { font-size: 18px; }
+}

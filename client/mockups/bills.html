@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wallecta — Bills &amp; Utilities (mockup)</title>
+  <!-- Static mockup. Shell and card styles reused from the cable mockup. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./cable/base.css" />
+  <link rel="stylesheet" href="./cable/purchase.css" />
+  <link rel="stylesheet" href="./cable/cards.css" />
+  <link rel="stylesheet" href="./bills/bills.css" />
+</head>
+<body>
+  <!-- Lucide icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+    <symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2"/><polyline points="17 2 12 7 7 2"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol>
+    <symbol id="i-bitcoin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.6-1-1.7-1.5-3-1.5H9.5v8.6h2.7c1.5 0 2.8-.7 3.2-1.9.3-1-.1-1.9-1.1-2.4 1-.5 1.4-1.5 1-2.6z"/><path d="M11 6.2v1.5M13 6.2v1.5M11 16.3v1.5M13 16.3v1.5"/></symbol>
+    <symbol id="i-credit-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 0 1 18 0"/><path d="M21 11v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <!-- Desktop sidebar -->
+    <aside class="sidebar" aria-label="Sidebar">
+      <a class="brand-logo" href="./bills.html" aria-label="Wallecta home">
+        <img src="../public/images/brand/wallecta-sidebar-logo.svg" alt="Wallecta" width="146" height="20" />
+      </a>
+      <nav class="side-nav" aria-label="Main">
+        <ul>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-house" /></svg> Dashboard</a></li>
+          <li><a class="side-link" href="./bills.html"><svg class="ico"><use href="#i-chart" /></svg> Airtime &amp; Bills</a></li>
+          <li><a class="side-link" href="./betting.html"><svg class="ico"><use href="#i-trophy" /></svg> Betting</a></li>
+          <li><a class="side-link" href="./electricity.html"><svg class="ico"><use href="#i-zap" /></svg> Electricity</a></li>
+          <li><a class="side-link" href="./cable-subscription.html"><svg class="ico"><use href="#i-tv" /></svg> TV &amp; Cable</a></li>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-gift" /></svg> Gift Cards</a></li>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-bitcoin" /></svg> Crypto</a></li>
+        </ul>
+        <hr />
+        <ul>
+          <li><a class="side-link" href="./cards.html"><svg class="ico"><use href="#i-credit-card" /></svg> Virtual Cards</a></li>
+          <li><a class="side-link" href="./bills.html" aria-current="page"><svg class="ico"><use href="#i-receipt" /></svg> Bills &amp; Utilities</a></li>
+          <li><a class="side-link" href="./esim.html"><svg class="ico"><use href="#i-globe" /></svg> Travel eSIMs</a></li>
+          <li><a class="side-link" href="./flights.html"><svg class="ico"><use href="#i-plane" /></svg> Flights</a></li>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-users" /></svg> Referrals</a></li>
+        </ul>
+        <hr />
+        <ul>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-settings" /></svg> Settings</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="shell-frame">
+      <header class="topbar">
+        <a class="user-pill" href="#" aria-label="Account settings for Vivian Verem">
+          <img class="avatar" src="../public/images/app/avatar.png" alt="" width="38" height="38" />
+          <span>
+            <span class="user-name">Hi, Vivian</span>
+            <span class="user-tier">Tier 2 Account <svg class="ico-xs"><use href="#i-chevron-right" /></svg></span>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <button class="icon-btn" type="button" aria-label="Notifications">
+            <svg class="ico"><use href="#i-bell" /></svg>
+            <span class="dot"></span>
+          </button>
+          <button class="icon-btn" type="button" aria-label="Settings">
+            <svg class="ico"><use href="#i-settings" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="page">
+        <header class="page-head">
+          <h1 class="page-title">Bills &amp; Utilities</h1>
+        </header>
+        <div class="page-grid">
+          <div class="col">
+            <section class="card buy" id="buy" aria-labelledby="buy-title">
+              <div class="buy-head">
+                <div>
+                  <h2 class="card-title" id="buy-title">What would you like to pay?</h2>
+                  <p>Choose a service. Your wallet and PIN stay the same.</p>
+                </div>
+                <span class="pill-soft"><svg class="ico-xs"><use href="#i-receipt" /></svg> 5 services</span>
+              </div>
+
+              <ul class="service-list" aria-label="Bill services">
+                <li>
+                  <a class="service-card" href="./electricity.html" data-category="electricity">
+                    <span class="service-icon service-icon-electricity" aria-hidden="true"><svg class="ico"><use href="#i-zap" /></svg></span>
+                    <span class="service-copy">
+                      <span class="service-name">Electricity</span>
+                      <span class="service-desc">Prepaid and postpaid meter payments.</span>
+                    </span>
+                    <span class="service-arrow" aria-hidden="true"><svg class="ico-xs"><use href="#i-arrow-right" /></svg></span>
+                  </a>
+                </li>
+                <li>
+                  <a class="service-card" href="./cable-subscription.html" data-category="tv-cable">
+                    <span class="service-icon service-icon-tv" aria-hidden="true"><svg class="ico"><use href="#i-tv" /></svg></span>
+                    <span class="service-copy">
+                      <span class="service-name">TV &amp; Cable</span>
+                      <span class="service-desc">Renew DStv, GOtv, StarTimes and more.</span>
+                    </span>
+                    <span class="service-arrow" aria-hidden="true"><svg class="ico-xs"><use href="#i-arrow-right" /></svg></span>
+                  </a>
+                </li>
+                <li>
+                  <a class="service-card" href="./betting.html" data-category="betting">
+                    <span class="service-icon service-icon-betting" aria-hidden="true"><svg class="ico"><use href="#i-trophy" /></svg></span>
+                    <span class="service-copy">
+                      <span class="service-name">Betting</span>
+                      <span class="service-desc">Top up funded betting wallets.</span>
+                    </span>
+                    <span class="service-arrow" aria-hidden="true"><svg class="ico-xs"><use href="#i-arrow-right" /></svg></span>
+                  </a>
+                </li>
+                <li>
+                  <a class="service-card" href="./exam-pins.html" data-category="exam-pins">
+                    <span class="service-icon service-icon-exam" aria-hidden="true"><svg class="ico"><use href="#i-receipt" /></svg></span>
+                    <span class="service-copy">
+                      <span class="service-name">Exam Pins</span>
+                      <span class="service-desc">Buy WAEC, NECO, NABTEB and NBAIS PINs.</span>
+                    </span>
+                    <span class="service-arrow" aria-hidden="true"><svg class="ico-xs"><use href="#i-arrow-right" /></svg></span>
+                  </a>
+                </li>
+                <li>
+                  <a class="service-card" href="./international-airtime.html" data-category="international-airtime">
+                    <span class="service-icon service-icon-intl" aria-hidden="true"><svg class="ico"><use href="#i-globe" /></svg></span>
+                    <span class="service-copy">
+                      <span class="service-name">International Airtime</span>
+                      <span class="service-desc">Send airtime to US, UK, Canada and UAE numbers.</span>
+                    </span>
+                    <span class="service-arrow" aria-hidden="true"><svg class="ico-xs"><use href="#i-arrow-right" /></svg></span>
+                  </a>
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="col">
+            <section class="card wallet" aria-label="NGN Wallet summary">
+              <div class="wallet-head">
+                <div class="wallet-title">
+                  <h2 class="card-title">NGN Wallet</h2>
+                  <span class="dot-brand" aria-hidden="true"></span>
+                </div>
+                <a class="fund-pill" href="#">Fund <svg class="ico-xs"><use href="#i-chevron-right" /></svg></a>
+              </div>
+              <div class="wallet-balance-row">
+                <a class="wallet-balance amount" href="#">₦204,678.33</a>
+              </div>
+              <dl class="wallet-stats">
+                <div>
+                  <dt>Bonus Balance</dt>
+                  <dd class="accent">₦1,250.00</dd>
+                </div>
+                <div>
+                  <dt>7d Deposits</dt>
+                  <dd>₦175,000</dd>
+                </div>
+                <div>
+                  <dt>7d Bills</dt>
+                  <dd>₦38,500</dd>
+                </div>
+              </dl>
+              <svg class="wallet-wave" viewBox="0 0 808 76" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 58C120 22 240 74 404 44S660 16 808 46V76H0Z" fill="#2F2FE4" fill-opacity="0.08" />
+                <path d="M0 68C150 44 300 78 460 58S700 38 808 62V76H0Z" fill="#2F2FE4" fill-opacity="0.13" />
+              </svg>
+            </section>
+
+            <section class="card recent" aria-labelledby="recent-title">
+              <div class="card-head">
+                <h2 class="card-title" id="recent-title">Recent bills</h2>
+                <a class="see-all" href="#">See all <svg class="ico-xs"><use href="#i-chevron-right" /></svg></a>
+              </div>
+              <ul class="recent-list">
+                <li class="recent-item">
+                  <div class="recent-left">
+                    <span class="recent-badge is-electricity" aria-hidden="true"><svg class="ico-sm"><use href="#i-zap" /></svg></span>
+                    <div style="min-width: 0">
+                      <p class="recent-name">EKEDC prepaid</p>
+                      <p class="recent-meta"><span class="num">•••• 5671</span> · Aug 30, 2026</p>
+                    </div>
+                  </div>
+                  <div class="recent-right">
+                    <p class="recent-amount">₦10,000.00</p>
+                    <span class="status status-done">Completed</span>
+                  </div>
+                </li>
+                <li class="recent-item">
+                  <div class="recent-left">
+                    <span class="recent-badge is-exam" aria-hidden="true"><svg class="ico-sm"><use href="#i-receipt" /></svg></span>
+                    <div style="min-width: 0">
+                      <p class="recent-name">WAEC PIN ×2</p>
+                      <p class="recent-meta">Voucher · Aug 27, 2026</p>
+                    </div>
+                  </div>
+                  <div class="recent-right">
+                    <p class="recent-amount">₦7,000.00</p>
+                    <span class="status status-done">Completed</span>
+                  </div>
+                </li>
+                <li class="recent-item">
+                  <div class="recent-left">
+                    <span class="recent-badge is-intl" aria-hidden="true"><svg class="ico-sm"><use href="#i-globe" /></svg></span>
+                    <div style="min-width: 0">
+                      <p class="recent-name">Intl airtime · UAE</p>
+                      <p class="recent-meta">du · Aug 24, 2026</p>
+                      <p class="recent-reason">Number not reachable</p>
+                    </div>
+                  </div>
+                  <div class="recent-right">
+                    <p class="recent-amount">₦8,660.00</p>
+                    <span class="status status-refunded">Refunded</span>
+                    <button class="retry-link" type="button" id="retryBtn" aria-haspopup="dialog" aria-controls="retryModal">Retry</button>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="card help" aria-labelledby="help-title">
+              <div class="help-head">
+                <span class="help-icon" aria-hidden="true"><svg class="ico"><use href="#i-headset" /></svg></span>
+                <div>
+                  <h2 class="card-title" id="help-title">Need a hand?</h2>
+                  <p class="help-sub">Support is available 24/7.</p>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-block" type="button" id="supportBtn">Chat with support</button>
+              <ul class="trust-list">
+                <li><svg class="ico-sm"><use href="#i-receipt" /></svg> One wallet for every bill</li>
+                <li><svg class="ico-sm"><use href="#i-shield-check" /></svg> Details confirmed before payment</li>
+                <li><svg class="ico-sm"><use href="#i-lock" /></svg> Encrypted wallet payment</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" aria-label="Primary mobile navigation">
+      <a class="mobile-link" href="#">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-house" /></svg></span>
+        Home
+      </a>
+      <a class="mobile-link" href="#">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-chart" /></svg></span>
+        Airtime
+      </a>
+      <a class="mobile-link" href="#">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-gift" /></svg></span>
+        Gift Cards
+      </a>
+      <a class="mobile-link" href="#">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-users" /></svg></span>
+        Refer &amp; Earn
+      </a>
+      <a class="mobile-link is-active" href="./bills.html" aria-current="page">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-receipt" /></svg></span>
+        Bills
+      </a>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon"><svg class="ico"><use href="#i-check" /></svg></span>
+    <span id="toastText">Done</span>
+  </div>
+
+  <div class="modal" id="retryModal" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="retryTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div class="sheet-head-left">
+          <h2 class="sheet-title" id="retryTitle">Retry payment?</h2>
+        </div>
+        <button class="round-btn" type="button" id="closeRetry" aria-label="Close">
+          <svg class="ico-sm"><use href="#i-x" /></svg>
+        </button>
+      </div>
+
+      <p class="retry-copy">This will try the same international airtime purchase again.</p>
+
+      <div class="amount-hero">
+        <p>Amount to pay</p>
+        <span class="num">₦8,660.00</span>
+      </div>
+
+      <dl class="detail-list">
+        <div><dt>Service</dt><dd>International airtime</dd></div>
+        <div><dt>Recipient</dt><dd>UAE · du</dd></div>
+        <div><dt>Previous refund</dt><dd>Number not reachable</dd></div>
+        <div><dt>Payment method</dt><dd>NGN Wallet</dd></div>
+      </dl>
+
+      <button class="btn btn-primary btn-lg btn-block" type="button" id="confirmRetry">Retry payment</button>
+      <p class="sheet-note">You’ll review the recipient before paying in the live app.</p>
+    </section>
+  </div>
+
+  <script src="./bills/app.js"></script>
+</body>
+</html>
