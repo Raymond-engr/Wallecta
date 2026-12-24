@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wallecta — Travel eSIMs (mockup)</title>
+  <!-- Static mockup. Shell and card styles reused from the cable mockup. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./cable/base.css" />
+  <link rel="stylesheet" href="./cable/purchase.css" />
+  <link rel="stylesheet" href="./cable/cards.css" />
+  <link rel="stylesheet" href="./esim/esim.css" />
+</head>
+<body>
+  <!-- Lucide icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+    <symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2"/><polyline points="17 2 12 7 7 2"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol>
+    <symbol id="i-bitcoin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.6-1-1.7-1.5-3-1.5H9.5v8.6h2.7c1.5 0 2.8-.7 3.2-1.9.3-1-.1-1.9-1.1-2.4 1-.5 1.4-1.5 1-2.6z"/><path d="M11 6.2v1.5M13 6.2v1.5M11 16.3v1.5M13 16.3v1.5"/></symbol>
+    <symbol id="i-credit-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><line x1="18" x2="12" y1="9" y2="15"/><line x1="12" x2="18" y1="9" y2="15"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 0 1 18 0"/><path d="M21 11v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <!-- Desktop sidebar -->
+    <aside class="sidebar" aria-label="Sidebar">
+      <a class="brand-logo" href="#" aria-label="Wallecta home">
+        <svg viewBox="0 0 148 20" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wallecta">
+          <path d="M18.7916 18.5769L2.25505 2.22928C1.42706 1.41076 2.00667 0 3.17095 0L7.92196 0C8.25828 0 8.58156 0.130062 8.82418 0.362973L18.7961 9.93606C19.304 10.4236 20.1072 10.4195 20.61 9.9269L30.3639 0.37213C30.6074 0.133597 30.9347 0 31.2755 0L36.2441 0C37.4084 0 37.988 1.41076 37.16 2.22928L20.6234 18.5769C20.1159 19.0786 19.2992 19.0786 18.7916 18.5769Z" fill="#2F2FE4" />
+          <path d="M35.3768 18.5769L18.8402 2.22928C18.0122 1.41076 18.5918 0 19.7561 0L24.5071 0C24.8434 0 25.1667 0.130062 25.4093 0.362973L35.3813 9.93606C35.8891 10.4236 36.6923 10.4195 37.1952 9.9269L46.949 0.37213C47.1925 0.133597 47.5198 0 47.8607 0L52.8293 0C53.9935 0 54.5731 1.41076 53.7452 2.22928L37.2086 18.5769C36.701 19.0786 35.8843 19.0786 35.3768 18.5769Z" fill="#2F2FE4" />
+          <path d="M76.67 1.44127L79.59 14.0263L82.645 1.44127H85.355L81.62 15.7413H77.81L74.91 3.68627L71.96 15.7413H68.15L64.47 1.44127H67.275L70.275 14.0263L73.245 1.44127H76.67ZM85.4481 8.65627C85.4481 8.00627 85.5681 7.4196 85.8081 6.89627C86.0481 6.37294 86.3898 5.92794 86.8331 5.56127C87.2798 5.19127 87.8215 4.90794 88.4581 4.71127C89.0981 4.5146 89.8148 4.41627 90.6081 4.41627C91.4381 4.41627 92.1798 4.5246 92.8331 4.74127C93.4898 4.95794 94.0448 5.27127 94.4981 5.68127C94.9548 6.09127 95.3031 6.59294 95.5431 7.18627C95.7831 7.7796 95.9031 8.45127 95.9031 9.20127V15.7413H93.3931V12.8513C93.2631 13.3446 93.0665 13.7896 92.8031 14.1863C92.5431 14.5796 92.2248 14.9146 91.8481 15.1913C91.4715 15.4646 91.0431 15.6746 90.5631 15.8213C90.0865 15.9679 89.5681 16.0413 89.0081 16.0413C88.4248 16.0413 87.8931 15.9613 87.4131 15.8013C86.9365 15.6446 86.5281 15.4229 86.1881 15.1363C85.8481 14.8496 85.5848 14.5046 85.3981 14.1013C85.2148 13.6946 85.1231 13.2446 85.1231 12.7513C85.1231 12.2379 85.2248 11.7779 85.4281 11.3713C85.6315 10.9646 85.9231 10.6196 86.3031 10.3363C86.6865 10.0529 87.1531 9.83627 87.7031 9.68627C88.2531 9.53294 88.8731 9.45627 89.5631 9.45627H93.3931V9.20127C93.3931 8.78461 93.3281 8.41127 93.1981 8.08127C93.0681 7.74794 92.8798 7.4646 92.6331 7.23127C92.3898 6.99794 92.0931 6.8196 91.7431 6.69627C91.3931 6.57294 90.9981 6.51127 90.5581 6.51127C90.1115 6.51127 89.7231 6.56294 89.3931 6.66627C89.0665 6.76627 88.7965 6.90961 88.5831 7.09627C88.3698 7.28294 88.2115 7.50794 88.1081 7.77127C88.0048 8.03461 87.9531 8.32961 87.9531 8.65627H85.4481ZM89.7081 11.2163C89.0215 11.2163 88.5015 11.3313 88.1481 11.5613C87.7981 11.7913 87.6231 12.1313 87.6231 12.5813C87.6231 13.0546 87.8148 13.4179 88.1981 13.6713C88.5848 13.9213 89.1415 14.0463 89.8681 14.0463C90.3815 14.0463 90.8531 13.9846 91.2831 13.8613C91.7165 13.7346 92.0881 13.5596 92.3981 13.3363C92.7115 13.1129 92.9548 12.8479 93.1281 12.5413C93.3048 12.2313 93.3931 11.8946 93.3931 11.5313V11.2163H89.7081ZM99.8081 15.7413H97.2981V0.941272H99.8081V15.7413ZM103.753 15.7413H101.243V0.941272H103.753V15.7413ZM115.619 12.0463C115.472 12.6696 115.244 13.2279 114.934 13.7213C114.624 14.2146 114.245 14.6329 113.799 14.9763C113.352 15.3196 112.845 15.5829 112.279 15.7663C111.712 15.9496 111.1 16.0413 110.444 16.0413C109.897 16.0413 109.38 15.9779 108.894 15.8513C108.41 15.7246 107.965 15.5429 107.559 15.3063C107.152 15.0663 106.787 14.7763 106.464 14.4363C106.14 14.0929 105.867 13.7063 105.644 13.2763C105.42 12.8429 105.249 12.3696 105.129 11.8563C105.009 11.3429 104.949 10.7963 104.949 10.2163C104.949 9.34961 105.079 8.55961 105.339 7.84627C105.602 7.13294 105.972 6.52294 106.449 6.01627C106.925 5.50627 107.497 5.11294 108.164 4.83627C108.83 4.55627 109.57 4.41627 110.384 4.41627C111.184 4.41627 111.909 4.55294 112.559 4.82627C113.212 5.09961 113.769 5.48794 114.229 5.99127C114.689 6.49127 115.044 7.09794 115.294 7.81127C115.544 8.52127 115.669 9.3146 115.669 10.1913C115.669 10.3213 115.665 10.4513 115.659 10.5813C115.655 10.7113 115.645 10.8479 115.629 10.9913H107.429C107.482 11.4513 107.59 11.8629 107.754 12.2263C107.92 12.5863 108.135 12.8929 108.399 13.1463C108.662 13.3996 108.97 13.5929 109.324 13.7263C109.68 13.8596 110.075 13.9263 110.509 13.9263C111.169 13.9263 111.72 13.7696 112.164 13.4563C112.607 13.1429 112.952 12.6729 113.199 12.0463H115.619ZM113.184 9.19127C113.05 8.3146 112.747 7.6496 112.274 7.19627C111.804 6.7396 111.177 6.51127 110.394 6.51127C109.994 6.51127 109.629 6.57127 109.299 6.69127C108.969 6.81127 108.679 6.98627 108.429 7.21627C108.182 7.44627 107.977 7.72794 107.814 8.06127C107.65 8.39127 107.534 8.76794 107.464 9.19127H113.184ZM119.148 10.2263C119.148 10.7896 119.217 11.2946 119.353 11.7413C119.49 12.1846 119.685 12.5613 119.938 12.8713C120.195 13.1779 120.507 13.4129 120.873 13.5763C121.243 13.7396 121.66 13.8213 122.123 13.8213C122.523 13.8213 122.875 13.7629 123.178 13.6463C123.485 13.5263 123.748 13.3613 123.968 13.1513C124.188 12.9413 124.367 12.6946 124.503 12.4113C124.643 12.1246 124.745 11.8163 124.808 11.4863H127.313C127.257 11.9229 127.157 12.3379 127.013 12.7313C126.873 13.1246 126.693 13.4913 126.473 13.8313C126.253 14.1679 125.995 14.4729 125.698 14.7463C125.402 15.0169 125.07 15.2479 124.703 15.4413C124.337 15.6346 123.937 15.7829 123.503 15.8863C123.073 15.9896 122.612 16.0413 122.118 16.0413C121.575 16.0413 121.062 15.9779 120.578 15.8513C120.098 15.7279 119.655 15.5479 119.248 15.3113C118.842 15.0746 118.475 14.7863 118.148 14.4463C117.825 14.1063 117.55 13.7213 117.323 13.2913C117.1 12.8579 116.928 12.3846 116.808 11.8713C116.688 11.3579 116.628 10.8096 116.628 10.2263C116.628 9.3496 116.76 8.55461 117.023 7.84127C117.29 7.12794 117.665 6.51794 118.148 6.01127C118.632 5.50127 119.21 5.10794 119.883 4.83127C120.557 4.5546 121.302 4.41627 122.118 4.41627C122.858 4.41627 123.528 4.53127 124.128 4.76127C124.732 4.98794 125.255 5.30461 125.698 5.71127C126.142 6.11794 126.5 6.59961 126.773 7.15627C127.05 7.7096 127.23 8.3146 127.313 8.97127H124.808C124.748 8.64127 124.648 8.3346 124.508 8.05127C124.372 7.76461 124.193 7.51627 123.973 7.30627C123.753 7.09627 123.49 6.93294 123.183 6.81627C122.877 6.69627 122.523 6.63627 122.123 6.63627C121.66 6.63627 121.243 6.71794 120.873 6.88127C120.507 7.04461 120.195 7.28127 119.938 7.59127C119.685 7.89794 119.49 8.27294 119.353 8.71627C119.217 9.15961 119.148 9.66294 119.148 10.2263ZM135.352 15.6563C134.462 15.9096 133.67 16.0363 132.977 16.0363C131.82 16.0363 130.94 15.6913 130.337 15.0013C129.734 14.3113 129.432 13.2913 129.432 11.9413V6.75627H127.992V4.71627H129.432V2.17627H131.942V4.71627H135.352V6.75627H131.942V11.9463C131.942 12.6296 132.069 13.1313 132.322 13.4513C132.575 13.7713 132.977 13.9313 133.527 13.9313C133.747 13.9313 134.005 13.9079 134.302 13.8613C134.599 13.8119 134.949 13.7329 135.352 13.6263V15.6563ZM136.522 8.65627C136.522 8.00627 136.642 7.4196 136.882 6.89627C137.122 6.37294 137.464 5.92794 137.907 5.56127C138.354 5.19127 138.896 4.90794 139.532 4.71127C140.172 4.5146 140.889 4.41627 141.682 4.41627C142.512 4.41627 143.254 4.5246 143.907 4.74127C144.564 4.95794 145.119 5.27127 145.572 5.68127C146.029 6.09127 146.377 6.59294 146.617 7.18627C146.857 7.7796 146.977 8.45127 146.977 9.20127V15.7413H144.467V12.8513C144.337 13.3446 144.141 13.7896 143.877 14.1863C143.617 14.5796 143.299 14.9146 142.922 15.1913C142.546 15.4646 142.117 15.6746 141.637 15.8213C141.161 15.9679 140.642 16.0413 140.082 16.0413C139.499 16.0413 138.967 15.9613 138.487 15.8013C138.011 15.6446 137.602 15.4229 137.262 15.1363C136.922 14.8496 136.659 14.5046 136.472 14.1013C136.289 13.6946 136.197 13.2446 136.197 12.7513C136.197 12.2379 136.299 11.7779 136.502 11.3713C136.706 10.9646 136.997 10.6196 137.377 10.3363C137.761 10.0529 138.227 9.83627 138.777 9.68627C139.327 9.53294 139.947 9.45627 140.637 9.45627H144.467V9.20127C144.467 8.78461 144.402 8.41127 144.272 8.08127C144.142 7.74794 143.954 7.4646 143.707 7.23127C143.464 6.99794 143.167 6.8196 142.817 6.69627C142.467 6.57294 142.072 6.51127 141.632 6.51127C141.186 6.51127 140.797 6.56294 140.467 6.66627C140.141 6.76627 139.871 6.90961 139.657 7.09627C139.444 7.28294 139.286 7.50794 139.182 7.77127C139.079 8.03461 139.027 8.32961 139.027 8.65627H136.522ZM140.782 11.2163C140.096 11.2163 139.576 11.3313 139.222 11.5613C138.872 11.7913 138.697 12.1313 138.697 12.5813C138.697 13.0546 138.889 13.4179 139.272 13.6713C139.659 13.9213 140.216 14.0463 140.942 14.0463C141.456 14.0463 141.927 13.9846 142.357 13.8613C142.791 13.7346 143.162 13.5596 143.472 13.3363C143.786 13.1129 144.029 12.8479 144.202 12.5413C144.379 12.2313 144.467 11.8946 144.467 11.5313V11.2163H140.782Z" fill="#2F2FE4" />
+        </svg>
+      </a>
+      <nav class="side-nav" aria-label="Main">
+        <ul>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-house" /></svg> Dashboard</a></li>
+          <li><a class="side-link" href="./bills.html"><svg class="ico"><use href="#i-chart" /></svg> Airtime &amp; Bills</a></li>
+          <li><a class="side-link" href="./betting.html"><svg class="ico"><use href="#i-trophy" /></svg> Betting</a></li>
+          <li><a class="side-link" href="./electricity.html"><svg class="ico"><use href="#i-zap" /></svg> Electricity</a></li>
+          <li><a class="side-link" href="./cable-subscription.html"><svg class="ico"><use href="#i-tv" /></svg> TV &amp; Cable</a></li>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-gift" /></svg> Gift Cards</a></li>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-bitcoin" /></svg> Crypto</a></li>
+        </ul>
+        <hr />
+        <ul>
+          <li><a class="side-link" href="./cards.html"><svg class="ico"><use href="#i-credit-card" /></svg> Virtual Cards</a></li>
+          <li><a class="side-link" href="./bills.html"><svg class="ico"><use href="#i-receipt" /></svg> Bills &amp; Utilities</a></li>
+          <li><a class="side-link" href="./esim.html" aria-current="page"><svg class="ico"><use href="#i-globe" /></svg> Travel eSIMs</a></li>
+          <li><a class="side-link" href="./flights.html"><svg class="ico"><use href="#i-plane" /></svg> Flights</a></li>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-users" /></svg> Referrals</a></li>
+        </ul>
+        <hr />
+        <ul>
+          <li><a class="side-link" href="#"><svg class="ico"><use href="#i-settings" /></svg> Settings</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="shell-frame">
+      <header class="topbar">
+        <a class="user-pill" href="#" aria-label="Account settings for Vivian Verem">
+          <img class="avatar" src="../public/images/app/avatar.png" alt="" width="38" height="38" />
+          <span>
+            <span class="user-name">Hi, Vivian</span>
+            <span class="user-tier">Tier 2 Account <svg class="ico-xs"><use href="#i-chevron-right" /></svg></span>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <button class="icon-btn" type="button" aria-label="Notifications">
+            <svg class="ico"><use href="#i-bell" /></svg>
+            <span class="dot"></span>
+          </button>
+          <button class="icon-btn" type="button" aria-label="Settings">
+            <svg class="ico"><use href="#i-settings" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="page">
+        <h1 class="sr-only">Travel eSIMs</h1>
+        <div class="page-grid">
+          <!-- MAIN_COL -->
+          <div class="col">
+            <section class="card buy" id="buy" aria-labelledby="buy-title">
+              <div class="buy-head">
+                <div>
+                  <h2 class="card-title" id="buy-title">Buy a travel eSIM</h2>
+                  <p>Pick a destination, choose data, get your QR by email.</p>
+                </div>
+                <span class="pill-soft"><svg class="ico-xs"><use href="#i-lock" /></svg> Secured by PIN</span>
+              </div>
+
+              <div class="field-block">
+                <div class="field-head">
+                  <span class="field-label"><span class="step">1</span> Select destination</span>
+                  <span class="tiny muted">38+ destinations</span>
+                </div>
+                <div class="provider-grid" role="group" aria-label="Destination">
+                  <button class="provider" type="button" data-provider="usa" aria-pressed="true">
+                    <span class="logo-tile logo-usa">US</span>
+                    <span class="provider-name">United States</span>
+                    <span class="provider-tag">North America</span>
+                  </button>
+                  <button class="provider" type="button" data-provider="uk" aria-pressed="false">
+                    <span class="logo-tile logo-uk">UK</span>
+                    <span class="provider-name">United Kingdom</span>
+                    <span class="provider-tag">Europe</span>
+                  </button>
+                  <button class="provider" type="button" data-provider="uae" aria-pressed="false">
+                    <span class="logo-tile logo-uae">AE</span>
+                    <span class="provider-name">UAE</span>
+                    <span class="provider-tag">Middle East</span>
+                  </button>
+                  <button class="provider" type="button" data-provider="canada" aria-pressed="false">
+                    <span class="logo-tile logo-canada">CA</span>
+                    <span class="provider-name">Canada</span>
+                    <span class="provider-tag">North America</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-block" id="packages">
+                <div class="field-head">
+                  <span class="field-label"><span class="step">2</span> Choose data plan</span>
+                  <span class="tiny muted">Prices in ₦</span>
+                </div>
+                <div class="plan-grid esim-plans" id="planGrid" role="group" aria-label="Data plan"></div>
+                <p class="tiny muted" style="margin-top: 8px">Data starts when you connect in-country. Hotspot included.</p>
+              </div>
+
+              <div class="field-block">
+                <div class="field-head">
+                  <label class="field-label" for="email"><span class="step">3</span> Delivery email</label>
+                  <span class="tiny muted">QR + setup guide</span>
+                </div>
+                <div class="field email-field">
+                  <input id="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="emailHint emailError" />
+                </div>
+                <p class="tiny muted" id="emailHint" style="margin-top: 6px">We send your QR code and setup guide here.</p>
+                <p class="field-error" id="emailError" role="alert" hidden></p>
+
+                <div class="esim-note">
+                  <svg class="ico"><use href="#i-smartphone" /></svg>
+                  <div class="compat-body" role="group" aria-labelledby="compatTitle" aria-describedby="compatError">
+                    <p class="compat-title" id="compatTitle">Before you buy</p>
+                    <label class="compat-check"><input type="checkbox" id="compatUnlocked" /> <span>Phone is carrier-unlocked</span></label>
+                    <label class="compat-check"><input type="checkbox" id="compatEsim" /> <span>Phone supports eSIM</span></label>
+                    <p class="field-error" id="compatError" role="alert" hidden>Confirm both checks to continue.</p>
+                    <p class="compat-help"><button type="button" id="compatBtn">How to check</button></p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="summary" aria-live="polite">
+                <div class="summary-row">
+                  <span class="key">Destination</span>
+                  <span class="val" id="sumDest">United States</span>
+                </div>
+                <div class="summary-row">
+                  <span class="key">Plan</span>
+                  <span class="val" id="sumPlan">3 GB · 15 days</span>
+                </div>
+                <div class="summary-row">
+                  <span class="key">Delivery</span>
+                  <span class="val" id="sumDelivery">vivian.v@gmail.com</span>
+                </div>
+                <div class="summary-total">
+                  <span>Total to pay</span>
+                  <span class="num" id="sumTotal">₦14,000</span>
+                </div>
+              </div>
+
+              <div class="cta-wrap">
+                <button class="btn btn-primary btn-lg btn-block" type="button" id="continueBtn">
+                  <svg class="ico-sm"><use href="#i-lock" /></svg>
+                  Buy eSIM
+                  <span class="cta-price" id="ctaPrice">₦14,000</span>
+                  <svg class="ico-sm"><use href="#i-arrow-right" /></svg>
+                </button>
+                <p class="fineprint">
+                  <svg class="ico-xs"><use href="#i-shield-check" /></svg>
+                  Confirmed with your 4-digit PIN.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <!-- SIDE_COL -->
+          <div class="col">
+            <section class="card wallet" aria-label="NGN Wallet summary">
+              <div class="wallet-head">
+                <div class="wallet-title">
+                  <h2 class="card-title">NGN Wallet</h2>
+                  <span class="dot-brand" aria-hidden="true"></span>
+                </div>
+                <a class="fund-pill" href="#">Fund <svg class="ico-xs"><use href="#i-chevron-right" /></svg></a>
+              </div>
+              <div class="wallet-balance-row">
+                <a class="wallet-balance amount" href="#">₦204,678.33</a>
+                <div class="wallet-change">
+                  <strong>+20%</strong>
+                  <span>vs. last week</span>
+                </div>
+              </div>
+              <dl class="wallet-stats">
+                <div>
+                  <dt>Bonus Balance</dt>
+                  <dd class="accent">₦1,250.00</dd>
+                </div>
+                <div>
+                  <dt>7d Deposits</dt>
+                  <dd>₦175,000</dd>
+                </div>
+                <div>
+                  <dt>7d Bills</dt>
+                  <dd>₦38,500</dd>
+                </div>
+              </dl>
+              <svg class="wallet-wave" viewBox="0 0 808 76" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 58C120 22 240 74 404 44S660 16 808 46V76H0Z" fill="#2F2FE4" fill-opacity="0.08" />
+                <path d="M0 68C150 44 300 78 460 58S700 38 808 62V76H0Z" fill="#2F2FE4" fill-opacity="0.13" />
+              </svg>
+            </section>
+
+            <section class="card recent" aria-labelledby="recent-title">
+              <div class="card-head">
+                <h2 class="card-title" id="recent-title">Recent eSIMs</h2>
+                <a class="see-all" href="#">See all <svg class="ico-xs"><use href="#i-chevron-right" /></svg></a>
+              </div>
+              <ul class="recent-list">
+                <li class="recent-item">
+                  <div class="recent-left">
+                    <span class="logo-tile logo-sm logo-usa">US</span>
+                    <div style="min-width: 0">
+                      <p class="recent-name">United States · 3 GB</p>
+                      <p class="recent-meta">Nov 30, 2026 · 15 days</p>
+                    </div>
+                  </div>
+                  <div class="recent-right">
+                    <p class="recent-amount">₦14,000.00</p>
+                    <span class="status status-done">Completed</span>
+                    <button class="topup-link" type="button" data-topup="usa" data-gb="3">Top up</button>
+                  </div>
+                </li>
+                <li class="recent-item">
+                  <div class="recent-left">
+                    <span class="logo-tile logo-sm logo-uk">UK</span>
+                    <div style="min-width: 0">
+                      <p class="recent-name">United Kingdom · 1 GB</p>
+                      <p class="recent-meta">Oct 12, 2026 · 7 days</p>
+                    </div>
+                  </div>
+                  <div class="recent-right">
+                    <p class="recent-amount">₦8,500.00</p>
+                    <span class="status status-done">Completed</span>
+                    <button class="topup-link" type="button" data-topup="uk" data-gb="1">Top up</button>
+                  </div>
+                </li>
+                <li class="recent-item">
+                  <div class="recent-left">
+                    <span class="logo-tile logo-sm logo-uae">AE</span>
+                    <div style="min-width: 0">
+                      <p class="recent-name">UAE · 5 GB</p>
+                      <p class="recent-meta">Sep 05, 2026 · 30 days</p>
+                    </div>
+                  </div>
+                  <div class="recent-right">
+                    <p class="recent-amount">₦21,500.00</p>
+                    <span class="status status-refunded">Refunded</span>
+                    <button class="retry-link" type="button" data-retry="uae-5gb" aria-label="Retry UAE 5 GB eSIM purchase">Retry</button>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="card help" aria-labelledby="help-title">
+              <div class="help-head">
+                <span class="help-icon"><svg class="ico"><use href="#i-headset" /></svg></span>
+                <div>
+                  <h2 class="card-title" id="help-title">Need a hand?</h2>
+                  <p class="help-sub">We’re online 24/7 for QR or activation issues.</p>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-block" type="button" id="supportBtn">Chat with support</button>
+              <ul class="trust-list">
+                <li><svg class="ico-sm"><use href="#i-zap" /></svg> QR code delivered by email</li>
+                <li><svg class="ico-sm"><use href="#i-shield-check" /></svg> Works on eSIM-ready phones</li>
+                <li><svg class="ico-sm"><use href="#i-lock" /></svg> Encrypted wallet payment</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </main>
+
+    </div>
+
+    <!-- MOBILE_NAV -->
+    <nav class="mobile-nav" aria-label="Primary mobile navigation">
+      <a class="mobile-link" href="#">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-house" /></svg></span>
+        Home
+      </a>
+      <a class="mobile-link" href="#">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-chart" /></svg></span>
+        Airtime
+      </a>
+      <a class="mobile-link" href="#">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-gift" /></svg></span>
+        Gift Cards
+      </a>
+      <a class="mobile-link" href="#">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-users" /></svg></span>
+        Refer &amp; Earn
+      </a>
+      <a class="mobile-link is-active" href="./bills.html" aria-label="More">
+        <span class="ico-wrap"><svg class="ico" style="stroke-width: 1.6"><use href="#i-receipt" /></svg></span>
+        More
+      </a>
+    </nav>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal" id="modal" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      <div id="reviewStep">
+        <div class="sheet-head">
+          <div class="sheet-head-left">
+            <h2 class="sheet-title" id="sheetTitle">Confirm purchase</h2>
+          </div>
+          <button class="round-btn" type="button" id="closeModal" aria-label="Close">
+            <svg class="ico-sm"><use href="#i-x" /></svg>
+          </button>
+        </div>
+
+        <div class="amount-hero">
+          <p>Amount to pay</p>
+          <span class="num" id="modalTotal">₦14,000</span>
+        </div>
+
+        <dl class="detail-list">
+          <div><dt>Destination</dt><dd id="modalDest">United States</dd></div>
+          <div><dt>Plan</dt><dd id="modalPlan">3 GB · 15 days</dd></div>
+          <div><dt>Delivery</dt><dd id="modalDelivery">vivian.v@gmail.com</dd></div>
+          <div><dt>Payment method</dt><dd>NGN Wallet</dd></div>
+        </dl>
+
+        <div class="alert" id="fundsAlert" role="alert" hidden>
+          <svg class="ico-sm"><use href="#i-credit-card" /></svg>
+          <span>Insufficient wallet balance — add <strong id="fundsShortfall">₦0</strong> or choose a smaller plan. <a class="fund-wallet" href="#" id="fundWallet">Fund wallet</a></span>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" type="button" id="proceedBtn">
+          <svg class="ico-sm"><use href="#i-shield-check" /></svg>
+          Proceed
+        </button>
+        <p class="sheet-note">QR code and setup guide are sent by email.</p>
+      </div>
+
+      <div id="pinStep" hidden>
+        <div class="sheet-head">
+          <div class="sheet-head-left">
+            <button class="round-btn" type="button" id="backToReview" aria-label="Back to details">
+              <svg class="ico-sm"><use href="#i-arrow-left" /></svg>
+            </button>
+            <h2 class="sheet-title">Enter transaction PIN</h2>
+          </div>
+          <button class="round-btn" type="button" id="closePin" aria-label="Close">
+            <svg class="ico-sm"><use href="#i-x" /></svg>
+          </button>
+        </div>
+
+        <p class="pin-copy" id="pinCopy">
+          Buy <strong id="pinDest">United States</strong> <strong id="pinPlan">3 GB</strong> eSIM.<br />
+          QR sent to <strong id="pinDelivery">vivian.v@gmail.com</strong>
+        </p>
+
+        <div class="pin-slots" id="pinSlots" aria-label="4-digit PIN">
+          <div class="pin-slot"></div>
+          <div class="pin-slot"></div>
+          <div class="pin-slot"></div>
+          <div class="pin-slot"></div>
+        </div>
+        <p class="pin-error" id="pinError" role="alert" hidden></p>
+        <div class="pin-locked" id="pinLocked" role="alert" hidden>
+          Too many incorrect attempts. Try again in <strong id="pinLockTimer">30:00</strong>.
+        </div>
+
+        <div class="numpad" role="group" aria-label="PIN keypad">
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <button class="action" type="button" data-key="clear">Clear</button>
+          <button type="button" data-key="0">0</button>
+          <button class="action" type="button" data-key="back" aria-label="Backspace">
+            <svg class="ico"><use href="#i-delete" /></svg>
+          </button>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" type="button" id="payBtn">
+          <svg class="ico-sm"><use href="#i-lock" /></svg>
+          Buy eSIM <span class="cta-price" id="payAmount">₦14,000</span>
+        </button>
+        <p class="sheet-note">This mockup does not charge your wallet.</p>
+      </div>
+
+      <div id="activationStep" hidden>
+        <div class="sheet-head">
+          <div class="sheet-head-left">
+            <span class="activation-badge"><svg class="ico"><use href="#i-check" /></svg></span>
+            <div>
+              <h2 class="sheet-title" id="activationTitle">eSIM ready</h2>
+              <p class="activation-sub" id="activationPlan">United States · 3 GB · 15 days</p>
+            </div>
+          </div>
+          <button class="round-btn" type="button" id="closeActivation" aria-label="Close">
+            <svg class="ico-sm"><use href="#i-x" /></svg>
+          </button>
+        </div>
+
+        <div class="qr-card">
+          <svg class="qr-svg" id="qrSvg" viewBox="0 0 29 29" role="img" aria-label="Illustrative eSIM QR code" shape-rendering="crispEdges"></svg>
+          <p class="qr-caption">Scan with your camera to install</p>
+        </div>
+
+        <div class="lpa-block">
+          <div class="lpa-head">
+            <span>Manual activation (LPA)</span>
+            <button class="copy-btn" type="button" id="copyLpa">
+              <svg class="ico-xs"><use href="#i-copy" /></svg> Copy
+            </button>
+          </div>
+          <code class="lpa-code" id="lpaCode">LPA:1$rsp.wallecta.com$WLT-USA-3GB</code>
+        </div>
+
+        <div class="activation-details" aria-label="Manual activation fallback">
+          <div class="activation-row">
+            <span class="activation-key">SM-DP+</span>
+            <code class="activation-val" id="smdpCode">rsp.wallecta.com</code>
+            <button class="copy-btn" type="button" id="copySmdp" aria-label="Copy SM-DP+ address">
+              <svg class="ico-xs"><use href="#i-copy" /></svg> Copy
+            </button>
+          </div>
+          <div class="activation-row">
+            <span class="activation-key">Activation code</span>
+            <code class="activation-val" id="activationCode">WLT-USA-3GB</code>
+            <button class="copy-btn" type="button" id="copyActivation" aria-label="Copy activation code">
+              <svg class="ico-xs"><use href="#i-copy" /></svg> Copy
+            </button>
+          </div>
+          <div class="activation-row">
+            <span class="activation-key">ICCID</span>
+            <code class="activation-val" id="iccidCode">8925403123456789012</code>
+            <button class="copy-btn" type="button" id="copyIccid" aria-label="Copy ICCID">
+              <svg class="ico-xs"><use href="#i-copy" /></svg> Copy
+            </button>
+          </div>
+        </div>
+
+        <p class="activation-note">
+          QR code and setup guide sent to <strong id="activationEmail">vivian.v@gmail.com</strong>.
+        </p>
+
+        <button class="btn btn-primary btn-lg btn-block" type="button" id="addIphone" aria-describedby="oneTapNote">
+          <svg class="ico-sm"><use href="#i-smartphone" /></svg>
+          Add to iPhone
+        </button>
+        <button class="btn btn-outline btn-lg btn-block activation-done" type="button" id="doneBtn">Done</button>
+        <p class="sheet-note" id="oneTapNote">One-tap install requires iOS 17.4 or newer. Otherwise scan the QR or use the details above.</p>
+      </div>
+
+      <div id="topupStep" hidden>
+        <div class="sheet-head">
+          <div class="sheet-head-left">
+            <h2 class="sheet-title">Top up eSIM</h2>
+          </div>
+          <button class="round-btn" type="button" id="closeTopup" aria-label="Close">
+            <svg class="ico-sm"><use href="#i-x" /></svg>
+          </button>
+        </div>
+
+        <p class="topup-sub" id="topupSub">United States · currently 3 GB</p>
+        <div class="plan-grid topup-grid" id="topupGrid" role="group" aria-label="Top-up plan"></div>
+
+        <button class="btn btn-primary btn-lg btn-block" type="button" id="topupBtn">
+          <svg class="ico-sm"><use href="#i-zap" /></svg>
+          Top up <span class="cta-price" id="topupPrice">₦8,500</span>
+        </button>
+        <p class="sheet-note">Adds data to your existing eSIM. No new QR needed.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon"><svg class="ico"><use href="#i-check" /></svg></span>
+    <span id="toastText">Done</span>
+  </div>
+
+  <script src="./esim/app.js"></script>
+</body>
+</html>

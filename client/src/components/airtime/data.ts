@@ -25,22 +25,65 @@ export const networks: Network[] = [
 export const networkById = Object.fromEntries(networks.map((n) => [n.id, n])) as Record<NetworkId, Network>;
 
 /** Quick amounts in naira. */
-export const airtimePresets = [100, 200, 500, 1000, 2000];
+export const airtimePresets = [100, 200, 500, 1000, 2000, 5000];
 
 export type DataPlan = {
   id: string;
   network: NetworkId;
   size: string;
   validity: string;
-  /** As shown in the design, e.g. "₦1000". */
   price: string;
+  priceNum: number;
+  recent?: boolean;
 };
 
+/*
+ * TODO (Backend Integration):
+ * Page 1 of the Data Plan carousel should prioritize the user's most recently purchased plans
+ * for the selected network (backfilled up to 4 items with popular plans if < 4 recent).
+ * Remaining plans should be ordered thoughtfully by validity period (Daily, Weekly, Monthly)
+ * and ascending price within each tier, or sorted by price ascending.
+ */
 export const dataPlans: DataPlan[] = [
-  { id: "mtn-1gb-7d", network: "mtn", size: "1GB", validity: "7 Days", price: "₦1000" },
-  { id: "airtel-2gb-30d", network: "airtel", size: "2GB", validity: "30 Days", price: "₦2000" },
-  { id: "glo-5gb-30d", network: "glo", size: "5GB", validity: "30 Days", price: "₦4500" },
-  { id: "9mobile-10gb-30d", network: "9mobile", size: "10GB", validity: "30 Days", price: "₦8000" },
+  // MTN
+  { id: "mtn-1gb-7d", network: "mtn", size: "1GB", validity: "7 Days", price: "₦1,000", priceNum: 1000, recent: true },
+  { id: "mtn-2gb-30d", network: "mtn", size: "2GB", validity: "30 Days", price: "₦2,000", priceNum: 2000, recent: true },
+  { id: "mtn-500mb-7d", network: "mtn", size: "500MB", validity: "7 Days", price: "₦500", priceNum: 500 },
+  { id: "mtn-1.5gb-30d", network: "mtn", size: "1.5GB", validity: "30 Days", price: "₦1,500", priceNum: 1500 },
+  { id: "mtn-3gb-30d", network: "mtn", size: "3GB", validity: "30 Days", price: "₦2,500", priceNum: 2500 },
+  { id: "mtn-5gb-30d", network: "mtn", size: "5GB", validity: "30 Days", price: "₦4,500", priceNum: 4500 },
+  { id: "mtn-10gb-30d", network: "mtn", size: "10GB", validity: "30 Days", price: "₦8,000", priceNum: 8000 },
+  { id: "mtn-20gb-30d", network: "mtn", size: "20GB", validity: "30 Days", price: "₦15,000", priceNum: 15000 },
+  // Airtel
+  { id: "airtel-2gb-30d", network: "airtel", size: "2GB", validity: "30 Days", price: "₦2,000", priceNum: 2000, recent: true },
+  { id: "airtel-500mb-7d", network: "airtel", size: "500MB", validity: "7 Days", price: "₦500", priceNum: 500 },
+  { id: "airtel-1gb-7d", network: "airtel", size: "1GB", validity: "7 Days", price: "₦1,000", priceNum: 1000 },
+  { id: "airtel-5gb-30d", network: "airtel", size: "5GB", validity: "30 Days", price: "₦4,500", priceNum: 4500 },
+  { id: "airtel-10gb-30d", network: "airtel", size: "10GB", validity: "30 Days", price: "₦8,000", priceNum: 8000 },
+  // Glo
+  { id: "glo-5gb-30d", network: "glo", size: "5GB", validity: "30 Days", price: "₦4,500", priceNum: 4500, recent: true },
+  { id: "glo-1gb-7d", network: "glo", size: "1GB", validity: "7 Days", price: "₦800", priceNum: 800 },
+  { id: "glo-2.5gb-30d", network: "glo", size: "2.5GB", validity: "30 Days", price: "₦1,800", priceNum: 1800 },
+  { id: "glo-10gb-30d", network: "glo", size: "10GB", validity: "30 Days", price: "₦7,500", priceNum: 7500 },
+  { id: "glo-20gb-30d", network: "glo", size: "20GB", validity: "30 Days", price: "₦14,000", priceNum: 14000 },
+  // 9mobile
+  { id: "9mobile-10gb-30d", network: "9mobile", size: "10GB", validity: "30 Days", price: "₦8,000", priceNum: 8000, recent: true },
+  { id: "9mobile-1gb-7d", network: "9mobile", size: "1GB", validity: "7 Days", price: "₦900", priceNum: 900 },
+  { id: "9mobile-2gb-30d", network: "9mobile", size: "2GB", validity: "30 Days", price: "₦1,900", priceNum: 1900 },
+  { id: "9mobile-5gb-30d", network: "9mobile", size: "5GB", validity: "30 Days", price: "₦4,200", priceNum: 4200 },
+  { id: "9mobile-15gb-30d", network: "9mobile", size: "15GB", validity: "30 Days", price: "₦11,500", priceNum: 11500 },
+];
+
+export type SavedNumber = {
+  phone: string;
+  label: string;
+  network: NetworkId;
+};
+
+export const savedNumbers: SavedNumber[] = [
+  { phone: "07084028447", label: "0708 402 8447", network: "airtel" },
+  { phone: "07061481502", label: "0706 148 1502", network: "mtn" },
+  { phone: "09156239846", label: "0915 623 9846", network: "glo" },
 ];
 
 export const usage = {

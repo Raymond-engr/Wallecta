@@ -4,9 +4,18 @@ import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /** Figma 76:1853. Copies `value` to the clipboard and shows "Copied" for two seconds. */
-export function CopyLinkButton({ value }: { value: string }) {
+export function CopyLinkButton({
+  value,
+  disabled = false,
+  className,
+}: {
+  value: string;
+  disabled?: boolean;
+  className?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -29,7 +38,12 @@ export function CopyLinkButton({ value }: { value: string }) {
   const Icon = copied ? Check : Copy;
 
   return (
-    <Button type="button" onClick={copy} className="w-[120px] gap-1 rounded-lg px-0">
+    <Button
+      type="button"
+      onClick={copy}
+      disabled={disabled || !value}
+      className={cn("w-full gap-1 rounded-lg px-0 sm:w-[120px]", className)}
+    >
       <Icon className="size-[18px]" strokeWidth={1.5} aria-hidden />
       {copied ? "Copied" : "Copy"}
     </Button>

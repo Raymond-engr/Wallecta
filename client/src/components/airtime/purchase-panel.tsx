@@ -1,46 +1,136 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import Image from "next/image";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, Delete, LockKeyhole, ShieldCheck, Smartphone, Wifi, X } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { FieldError } from "@/components/ui/field-error";
-import { purchaseSchema } from "@/lib/validations/airtime";
+import { normaliseApiError } from "@/lib/api-error";
+import { useIdempotencyKey } from "@/lib/idempotency";
+import { formatNaira } from "@/lib/money";
+import { withPin } from "@/lib/pin-vault";
+import { card } from "@/lib/styles";
 import { cn } from "@/lib/utils";
-import { airtimePresets, dataPlans, networkById, networks, type NetworkId } from "./data";
+import { purchaseSchema } from "@/lib/validations/airtime";
+import {
+  useGetDataPlansQuery,
+  useGetSavedNumbersQuery,
+  usePayBillMutation,
+} from "@/store/api/servicesApi";
+import type { DataPlanItem } from "@/types/api/services";
+import {
+  airtimePresets,
+  dataPlans as fallbackDataPlans,
+  networkById,
+  networks,
+  savedNumbers as fallbackSavedNumbers,
+  type NetworkId,
+} from "./data";
+import { DataPlanGrid } from "./data-plan-grid";
 import { NetworkLogo } from "./network-logo";
-import { field, outlined, primaryButton } from "./styles";
 
 type Tab = "airtime" | "data";
 type FieldName = "network" | "phone" | "amount" | "plan";
 type FieldErrors = Partial<Record<FieldName, string>>;
+type SheetStep = "closed" | "review" | "pin";
 
 const FIELD_ORDER: FieldName[] = ["network", "phone", "amount", "plan"];
-const tabs: { id: Tab; label: string }[] = [
-  { id: "airtime", label: "Airtime" },
-  { id: "data", label: "Data" },
+const tabs = [
+  { id: "airtime" as const, label: "Airtime", icon: Smartphone },
+  { id: "data" as const, label: "Data", icon: Wifi },
 ];
 
-const label = "text-[10px] leading-[normal] text-navy";
-const errorText = "mt-0 text-[10px]";
 const naira = (value: number) => `₦${value.toLocaleString("en-US")}`;
+
+/**
+ * Builds pages for the data plan carousel (6 items = 3x2 on mobile and desktop):
+ * Page 1 = user's recent plans (backfilled to pageSize with lowest-priced plans).
+ * Pages 2+ = remaining plans sorted by price ascending.
+ */
+const PLAN_PAGE_SIZE = 6;
+
+function buildPlanPages(allPlans: DataPlanItem[], network: NetworkId, pageSize: number): DataPlanItem[][] {
+  const networkPlans = allPlans.filter((p) => p.network === network);
+  const recent = networkPlans.filter((p) => p.recent);
+  const others = networkPlans
+    .filter((p) => !p.recent)
+    .sort((a, b) => Number(a.priceNgn) - Number(b.priceNgn));
+
+  const page1 = [...recent, ...others.slice(0, Math.max(0, pageSize - recent.length))].slice(0, pageSize);
+  const page1Ids = new Set(page1.map((p) => p.id));
+  const rest = others.filter((p) => !page1Ids.has(p.id));
+
+  const pages: DataPlanItem[][] = [page1];
+  for (let i = 0; i < rest.length; i += pageSize) {
+    pages.push(rest.slice(i, i + pageSize));
+  }
+  return pages;
+}
 
 type Props = { initialTab: Tab; initialNetwork: NetworkId; initialPlan: string };
 
-/** Figma 77:3374 (tabs 77:3408, 77:3410) and the form card 77:3375. */
 export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props) {
+  const { data: plansRes } = useGetDataPlansQuery();
+  const { data: savedNumbersRes } = useGetSavedNumbersQuery();
+  const [payBill, { isLoading: isPaying }] = usePayBillMutation();
+  const idempotencyKey = useIdempotencyKey();
+
+  const allPlans: DataPlanItem[] = useMemo(
+    () =>
+      plansRes?.data ??
+      fallbackDataPlans.map((p) => ({
+        id: p.id,
+        network: p.network,
+        size: p.size,
+        validity: p.validity,
+        priceNgn: p.priceNum.toFixed(2),
+        recent: p.recent,
+      })),
+    [plansRes],
+  );
+  const recentNumbers = savedNumbersRes?.data ?? fallbackSavedNumbers;
+
   const [tab, setTab] = useState<Tab>(initialTab);
   const [network, setNetwork] = useState<NetworkId>(initialNetwork);
   const [phone, setPhone] = useState("");
-  const [amount, setAmount] = useState("");
-  const [custom, setCustom] = useState(false);
-  const [plan, setPlan] = useState(initialPlan);
+  const [amount, setAmount] = useState("1000");
+  const [planPage, setPlanPage] = useState(0);
+  const [plan, setPlan] = useState(() => {
+    if (initialPlan) return initialPlan;
+    const pages = buildPlanPages(allPlans, initialNetwork, PLAN_PAGE_SIZE);
+    return pages[0]?.[0]?.id ?? "";
+  });
   const [errors, setErrors] = useState<FieldErrors>({});
-  const amountInput = useRef<HTMLInputElement>(null);
+  const [sheetStep, setSheetStep] = useState<SheetStep>("closed");
+  const [pinDigits, setPinDigits] = useState<string[]>(["", "", "", ""]);
+  const [pinError, setPinError] = useState("");
+  const pinRefs = useRef<Array<HTMLInputElement | null>>([]);
 
-  const selected = networkById[network];
-  const plans = dataPlans.filter((p) => p.network === network);
+  const selectedNetwork = networkById[network];
+  const planPages = useMemo(
+    () => buildPlanPages(allPlans, network, PLAN_PAGE_SIZE),
+    [allPlans, network],
+  );
+  const currentPlans = planPages[planPage] ?? planPages[0] ?? [];
+  const selectedPlanObj = useMemo(
+    () => allPlans.find((p) => p.id === plan) ?? planPages[0]?.[0],
+    [allPlans, plan, planPages],
+  );
+
+  useEffect(() => {
+    if (sheetStep === "closed") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSheetStep("closed");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sheetStep]);
+
+  useEffect(() => {
+    if (sheetStep === "pin" && window.matchMedia("(min-width: 640px)").matches) {
+      setTimeout(() => pinRefs.current[0]?.focus(), 50);
+    }
+  }, [sheetStep]);
 
   function clearError(name: FieldName) {
     setErrors((prev) => (prev[name] ? { ...prev, [name]: undefined } : prev));
@@ -49,17 +139,23 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
   function changeTab(next: Tab) {
     setTab(next);
     setErrors({});
+    idempotencyKey.renew();
   }
 
-  function pickPreset(value: number) {
-    setAmount(String(value));
-    setCustom(false);
-    clearError("amount");
+  function selectNetwork(next: NetworkId) {
+    setNetwork(next);
+    setPlanPage(0);
+    const nextPages = buildPlanPages(allPlans, next, PLAN_PAGE_SIZE);
+    setPlan(nextPages[0]?.[0]?.id ?? "");
+    clearError("network");
+    clearError("plan");
+    idempotencyKey.renew();
   }
 
-  function startCustomAmount() {
-    setCustom(true);
-    amountInput.current?.focus();
+  function fillSaved(savedPhone: string, savedNet: NetworkId) {
+    setPhone(savedPhone);
+    selectNetwork(savedNet);
+    clearError("phone");
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -80,157 +176,487 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
     }
 
     setErrors({});
-    // TODO: open the confirmation step and call services/airtime.ts. Neither is designed or built yet.
-    toast.info("Details look good. The payment step is not built yet.");
+    setPinDigits(["", "", "", ""]);
+    setPinError("");
+    setSheetStep("review");
   }
 
+  function handlePinChange(index: number, value: string) {
+    const digit = value.replace(/\D/g, "").slice(-1);
+    const next = [...pinDigits];
+    next[index] = digit;
+    setPinDigits(next);
+    if (pinError) setPinError("");
+    if (digit && index < 3) {
+      pinRefs.current[index + 1]?.focus();
+    }
+  }
+
+  function handlePinKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace" && !pinDigits[index] && index > 0) {
+      pinRefs.current[index - 1]?.focus();
+    }
+  }
+
+  function pressNumpad(key: string) {
+    if (pinError) setPinError("");
+    if (key === "clear") {
+      setPinDigits(["", "", "", ""]);
+      return;
+    }
+    if (key === "back") {
+      const lastFilled = [...pinDigits].reverse().findIndex((d) => d !== "");
+      if (lastFilled !== -1) {
+        const idx = 3 - lastFilled;
+        const next = [...pinDigits];
+        next[idx] = "";
+        setPinDigits(next);
+      }
+      return;
+    }
+    const firstEmpty = pinDigits.findIndex((d) => d === "");
+    if (firstEmpty !== -1) {
+      const next = [...pinDigits];
+      next[firstEmpty] = key;
+      setPinDigits(next);
+    }
+  }
+
+  async function handleConfirmPay() {
+    const pin = pinDigits.join("");
+    if (pin.length < 4) {
+      setPinError("Enter your 4-digit transaction PIN");
+      return;
+    }
+
+    try {
+      const res = await withPin(pin, () =>
+        payBill({
+          kind: tab,
+          network,
+          phone,
+          amountNgn: tab === "airtime" ? Number(amount).toFixed(2) : selectedPlanObj?.priceNgn,
+          planId: tab === "data" ? selectedPlanObj?.id : undefined,
+          idempotencyKey: idempotencyKey.get(),
+        }).unwrap(),
+      );
+      setPinDigits(["", "", "", ""]);
+      setSheetStep("closed");
+      idempotencyKey.renew();
+      toast.success(res.message);
+    } catch (err) {
+      setPinDigits(["", "", "", ""]);
+      const normalized = normaliseApiError(err);
+      if (normalized.code === "DUPLICATE_IDEMPOTENCY") {
+        setSheetStep("closed");
+        idempotencyKey.renew();
+        toast.success("Already processed.");
+        return;
+      }
+      if (normalized.code === "INVALID_PIN") {
+        setPinError(
+          `Wrong PIN.${normalized.remainingAttempts !== undefined ? ` ${normalized.remainingAttempts} attempts left.` : ""}`,
+        );
+        return;
+      }
+      if (normalized.code === "PIN_LOCKED") {
+        setPinError(normalized.message);
+        return;
+      }
+      toast.error(normalized.message);
+    }
+  }
+
+  const displayPrice =
+    tab === "airtime"
+      ? amount && Number(amount) > 0
+        ? naira(Number(amount))
+        : ""
+      : selectedPlanObj
+        ? formatNaira(selectedPlanObj.priceNgn, { decimals: 0 })
+        : "";
+
   return (
-    <section id="purchase" aria-label="Buy airtime or data" className={cn(outlined, "bg-white px-[19px] pb-[19px] pt-5")}>
-      <div role="group" aria-label="Purchase type" className="flex w-fit overflow-hidden rounded-lg border-[0.5px] border-brand/20 bg-white shadow-[10px_10px_4px_0_rgba(0,0,0,0.02)]">
-        {tabs.map(({ id, label: text }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={tab === id}
-            onClick={() => changeTab(id)}
-            className={cn("h-12 w-[120px] text-xs font-semibold text-brand transition-colors", tab === id ? "bg-brand/10" : "hover:bg-brand/5")}
-          >
-            {text}
-          </button>
-        ))}
-      </div>
-
-      <form onSubmit={handleSubmit} noValidate aria-labelledby="purchase-title" className={cn("@container mt-[18px] rounded-xl border-[0.5px] border-brand/20 bg-white px-2.5 pb-3 pt-2")}>
-        <h2 id="purchase-title" className="text-sm font-semibold leading-[14px] text-navy">
-          {tab === "airtime" ? "Buy Airtime" : "Buy Data"}
-        </h2>
-
-        <div className="mt-2 grid grid-cols-1 gap-x-2 gap-y-2.5 @min-[480px]:grid-cols-[minmax(0,180fr)_minmax(0,220fr)_minmax(0,180fr)]">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="network" className={label}>Select Network</label>
-            <div className={cn(field, "relative")}>
-              <NetworkLogo network={selected} className="pointer-events-none absolute left-2.5 h-[18px] w-6 rounded-sm" />
-              <select
-                id="network"
-                value={network}
-                aria-invalid={Boolean(errors.network)}
-                aria-describedby={errors.network ? "network-error" : undefined}
-                onChange={(e) => {
-                  setNetwork(e.target.value as NetworkId);
-                  setPlan("");
-                  clearError("network");
-                }}
-                className="h-full w-full min-w-0 appearance-none bg-transparent pl-[41px] pr-7 outline-none"
+    <>
+      <section id="purchase" aria-label="Buy airtime or data" className={cn(card, "p-4 sm:p-5")}>
+        {/* Segmented Switch */}
+        <div role="tablist" aria-label="Purchase type" className="grid grid-cols-2 gap-1 rounded-2xl border border-navy/10 bg-surface p-1">
+          {tabs.map(({ id, label, icon: Icon }) => {
+            const active = tab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => changeTab(id)}
+                className={cn(
+                  "flex h-10 items-center justify-center gap-2 rounded-xl text-xs font-bold transition-all sm:text-sm",
+                  active
+                    ? "bg-canvas text-navy shadow-[0_1px_3px_rgba(6,6,74,0.08),0_1px_2px_rgba(6,6,74,0.04)]"
+                    : "text-navy/60 hover:text-navy",
+                )}
               >
-                {networks.map((n) => (
-                  <option key={n.id} value={n.id}>{n.name}</option>
-                ))}
-              </select>
-              {/* The chevron is not in Figma: a native select needs some sign that it opens. */}
-              <ChevronDown className="pointer-events-none absolute right-2.5 size-3 text-navy/50" aria-hidden />
+                <Icon className={cn("size-4", active ? "text-brand" : "text-navy/50")} aria-hidden />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="mt-4 flex flex-col gap-4">
+          {/* Recent Numbers */}
+          <div>
+            <p className="mb-2 text-xs font-semibold text-navy">Recent Numbers</p>
+            <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {recentNumbers.map((item) => {
+                const net = networkById[item.network];
+                return (
+                  <button
+                    key={item.phone}
+                    type="button"
+                    onClick={() => fillSaved(item.phone, item.network)}
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-brand/15 bg-surface px-3 py-1.5 text-[11px] font-semibold text-navy transition-colors hover:bg-brand/10"
+                  >
+                    <NetworkLogo network={net} className="size-4 rounded-full" />
+                    <span className="font-amount tabular-nums">{item.label}</span>
+                  </button>
+                );
+              })}
             </div>
-            <FieldError id="network-error" message={errors.network} className={errorText} />
           </div>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="phone" className={label}>Phone Number</label>
-            <div className={cn(field, "pl-1.5")}>
-              <Image src="/images/airtime/flags/ng.png" alt="" width={18} height={18} className="size-[18px] shrink-0 rounded-full object-cover" />
-              <span className="ml-[15px] shrink-0">+234</span>
-              <span className="ml-1.5 h-full w-px shrink-0 bg-brand/20" aria-hidden />
+          {/* 4-Column Network Grid */}
+          <div>
+            <p className="mb-2 text-xs font-semibold text-navy">Select Network</p>
+            <div id="network" className="grid grid-cols-4 gap-2">
+              {networks.map((item) => {
+                const active = network === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => selectNetwork(item.id)}
+                    className={cn(
+                      "flex flex-col items-center gap-1.5 rounded-2xl border px-1 py-2.5 transition-all",
+                      active
+                        ? "border-brand bg-brand/8 shadow-[0_2px_10px_rgba(47,47,228,0.1)]"
+                        : "border-navy/10 bg-surface hover:border-brand/30",
+                    )}
+                  >
+                    <NetworkLogo network={item} className="size-8 rounded-full" />
+                    <span className="text-[11px] font-bold text-navy">{item.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <FieldError id="network-error" message={errors.network} className="mt-1 text-xs" />
+          </div>
+
+          {/* Phone Number */}
+          <div>
+            <label htmlFor="phone" className="mb-1.5 block text-xs font-semibold text-navy">
+              Phone Number
+            </label>
+            <div className="flex h-11 items-center gap-2.5 rounded-xl border border-navy/15 bg-canvas px-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
+              <span className="border-r border-navy/10 pr-2.5 text-xs font-bold text-navy/65">+234</span>
               <input
                 id="phone"
                 type="tel"
                 inputMode="numeric"
-                autoComplete="tel-national"
-                maxLength={11}
-                placeholder="8061840284"
                 value={phone}
                 aria-invalid={Boolean(errors.phone)}
                 aria-describedby={errors.phone ? "phone-error" : undefined}
                 onChange={(e) => {
-                  setPhone(e.target.value.replace(/\D/g, ""));
+                  setPhone(e.target.value);
                   clearError("phone");
+                  idempotencyKey.renew();
                 }}
-                className="h-full min-w-0 flex-1 bg-transparent px-[13px] outline-none placeholder:text-navy/20"
+                placeholder="0801 234 5678"
+                className="w-full min-w-0 bg-transparent font-amount text-sm font-bold text-navy outline-none placeholder:font-sans placeholder:font-normal placeholder:text-navy/60"
               />
             </div>
-            <FieldError id="phone-error" message={errors.phone} className={errorText} />
+            <FieldError id="phone-error" message={errors.phone} className="mt-1 text-xs" />
           </div>
 
+          {/* Airtime Quick Amounts OR Data 4-Item Carousel */}
           {tab === "airtime" ? (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-2">
-                <label htmlFor="amount" className={label}>Amount</label>
-                <button type="button" onClick={startCustomAmount} className="text-[8px] leading-[normal] text-brand hover:underline">
-                  Custom Amount
-                </button>
+            <div>
+              <span className="mb-2 block text-xs font-semibold text-navy">Select Amount</span>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {airtimePresets.map((preset) => {
+                  const active = amount === String(preset);
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        setAmount(String(preset));
+                        clearError("amount");
+                        idempotencyKey.renew();
+                      }}
+                      className={cn(
+                        "h-11 rounded-xl border font-amount text-xs font-bold tabular-nums transition-colors sm:text-sm",
+                        active
+                          ? "border-brand bg-brand/10 text-brand"
+                          : "border-navy/10 bg-surface text-navy hover:border-brand/30",
+                      )}
+                    >
+                      {naira(preset)}
+                    </button>
+                  );
+                })}
               </div>
-              <div className={field}>
+
+              <div className="mt-2.5 flex h-11 items-center gap-2 rounded-xl border border-navy/15 bg-canvas px-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
+                <span className="font-amount text-sm font-bold text-navy/65">₦</span>
                 <input
-                  ref={amountInput}
                   id="amount"
+                  type="number"
                   inputMode="numeric"
-                  readOnly={!custom}
-                  placeholder="Select Amount"
-                  value={custom || !amount ? amount : naira(Number(amount))}
+                  value={amount}
                   aria-invalid={Boolean(errors.amount)}
                   aria-describedby={errors.amount ? "amount-error" : undefined}
                   onChange={(e) => {
-                    setAmount(e.target.value.replace(/\D/g, ""));
+                    setAmount(e.target.value);
                     clearError("amount");
+                    idempotencyKey.renew();
                   }}
-                  className="h-full min-w-0 flex-1 bg-transparent px-2 outline-none placeholder:text-navy"
+                  placeholder="Or enter custom amount (min ₦50)"
+                  className="w-full min-w-0 bg-transparent font-amount text-sm font-bold text-navy outline-none placeholder:font-sans placeholder:text-xs placeholder:font-normal placeholder:text-navy/60"
                 />
               </div>
-              <FieldError id="amount-error" message={errors.amount} className={errorText} />
+              <FieldError id="amount-error" message={errors.amount} className="mt-1 text-xs" />
             </div>
           ) : (
-            <div className="flex flex-col gap-2">
-              {/* Not in Figma: the Data tab is not drawn. Same box as the amount field, with the plans for the chosen network. */}
-              <label htmlFor="plan" className={label}>Data Plan</label>
-              <div className={cn(field, "relative")}>
-                <select
-                  id="plan"
-                  value={plan}
-                  aria-invalid={Boolean(errors.plan)}
-                  aria-describedby={errors.plan ? "plan-error" : undefined}
-                  onChange={(e) => {
-                    setPlan(e.target.value);
-                    clearError("plan");
-                  }}
-                  className="h-full w-full min-w-0 appearance-none bg-transparent pl-2 pr-7 outline-none"
-                >
-                  <option value="">Select Data Plan</option>
-                  {plans.map((p) => (
-                    <option key={p.id} value={p.id}>{`${p.size} - ${p.validity} (${p.price})`}</option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 size-3 text-navy/50" aria-hidden />
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-navy">Choose Data Plan</span>
+                <span className="text-[11px] font-semibold text-navy/65">
+                  {planPage === 0 ? "Recent & Popular" : `Sorted by price (Page ${planPage + 1})`}
+                </span>
               </div>
-              <FieldError id="plan-error" message={errors.plan} className={errorText} />
+
+              <DataPlanGrid
+                plans={currentPlans}
+                selectedPlanId={plan}
+                network={selectedNetwork}
+                onSelectPlan={(planId) => {
+                  setPlan(planId);
+                  clearError("plan");
+                  idempotencyKey.renew();
+                }}
+              />
+
+              {/* Numbered carousel pills: active is 26px, inactive is smaller (22px) */}
+              {planPages.length > 1 && (
+                <div className="mt-3 flex items-center justify-center gap-2" role="tablist" aria-label="Data plan pages">
+                  {planPages.map((_, idx) => {
+                    const active = idx === planPage;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        aria-label={`Data plans page ${idx + 1}`}
+                        onClick={() => setPlanPage(idx)}
+                        className={cn(
+                          "grid place-items-center rounded-full font-amount text-[11px] font-bold transition-all",
+                          active
+                            ? "size-[26px] bg-brand text-white shadow-sm"
+                            : "size-[22px] border border-navy/15 bg-surface text-navy/70 hover:border-brand/40",
+                        )}
+                      >
+                        {idx + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              <FieldError id="plan-error" message={errors.plan} className="mt-1 text-xs" />
             </div>
           )}
-        </div>
 
-        <div className="mt-2 flex flex-wrap gap-2">
-          {tab === "airtime" &&
-            airtimePresets.map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={!custom && amount === String(value)}
-                onClick={() => pickPreset(value)}
-                className="h-9 w-20 rounded-md border-[0.5px] border-brand/20 bg-brand/5 font-amount text-[10px] font-bold text-navy transition-colors hover:bg-brand/10 aria-pressed:border-brand aria-pressed:bg-brand/15"
-              >
-                {naira(value)}
-              </button>
-            ))}
-          <button type="submit" className={cn(primaryButton, "min-w-[156px] flex-1 rounded-md", tab === "data" && "flex-none")}>
-            Continue <ArrowRight className="size-4" aria-hidden />
+          <button
+            type="submit"
+            className="mt-1 flex h-12 w-full items-center justify-center rounded-2xl bg-brand text-sm font-bold text-white shadow-[0_8px_20px_rgba(47,47,228,0.24)] transition-colors hover:bg-brand-hover"
+          >
+            {tab === "airtime" ? "Buy Airtime" : "Buy Data"}
+            {displayPrice ? ` (${displayPrice})` : ""}
           </button>
+        </form>
+      </section>
+
+      {/* Review & PIN Bottom Sheet (Centered modal on sm+, bottom sheet on mobile) */}
+      {sheetStep !== "closed" && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-navy/45 backdrop-blur-[2px] sm:items-center sm:p-4"
+          onClick={() => setSheetStep("closed")}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label={sheetStep === "review" ? "Confirm top-up details" : "Enter transaction PIN"}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-t-[24px] border border-navy/10 bg-canvas px-5 pb-6 pt-3 shadow-[0_-12px_36px_rgba(6,6,74,0.2)] sm:rounded-[24px]"
+          >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-navy/15 sm:hidden" aria-hidden />
+
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                {sheetStep === "pin" && (
+                  <button
+                    type="button"
+                    onClick={() => setSheetStep("review")}
+                    aria-label="Back to details"
+                    className="grid size-8 place-items-center rounded-full bg-surface text-navy hover:bg-brand/10"
+                  >
+                    <ArrowLeft className="size-4" aria-hidden />
+                  </button>
+                )}
+                <h2 className="text-base font-bold text-navy">
+                  {sheetStep === "review" ? "Confirm Purchase" : "Enter Transaction PIN"}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSheetStep("closed")}
+                aria-label="Close"
+                className="grid size-8 place-items-center rounded-full bg-surface text-navy hover:bg-brand/10"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </div>
+
+            {sheetStep === "review" ? (
+              <div className="mt-4 space-y-4">
+                <div className="rounded-2xl border border-navy/10 bg-surface p-4 text-center">
+                  <p className="text-xs font-medium text-navy/65">Amount to Pay</p>
+                  <p className="mt-1 font-amount text-2xl font-bold tabular-nums text-navy">
+                    {displayPrice}
+                  </p>
+                </div>
+
+                <dl className="divide-y divide-navy/10 rounded-2xl border border-navy/10 bg-canvas px-4 text-xs">
+                  <div className="flex items-center justify-between py-3">
+                    <dt className="text-navy/65">Service</dt>
+                    <dd className="font-semibold text-navy">{tab === "airtime" ? "Airtime Top-up" : "Data Bundle"}</dd>
+                  </div>
+                  <div className="flex items-center justify-between py-3">
+                    <dt className="text-navy/65">Network</dt>
+                    <dd className="flex items-center gap-2 font-semibold text-navy">
+                      <NetworkLogo network={selectedNetwork} className="size-5 rounded-full" />
+                      {selectedNetwork.name}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-3">
+                    <dt className="text-navy/65">Phone Number</dt>
+                    <dd className="font-amount font-bold tabular-nums text-navy">{phone}</dd>
+                  </div>
+                  {tab === "data" && selectedPlanObj && (
+                    <div className="flex items-center justify-between py-3">
+                      <dt className="text-navy/65">Data Plan</dt>
+                      <dd className="font-semibold text-navy">
+                        {selectedPlanObj.size} ({selectedPlanObj.validity})
+                      </dd>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between py-3">
+                    <dt className="text-navy/65">Payment Method</dt>
+                    <dd className="font-semibold text-navy">NGN Wallet</dd>
+                  </div>
+                </dl>
+
+                <button
+                  type="button"
+                  onClick={() => setSheetStep("pin")}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand text-sm font-bold text-white shadow-[0_8px_20px_rgba(47,47,228,0.24)] transition-colors hover:bg-brand-hover"
+                >
+                  <ShieldCheck className="size-4" aria-hidden />
+                  Proceed
+                </button>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-4">
+                <p className="text-xs text-navy/70">
+                  Enter your 4-digit PIN to pay{" "}
+                  <strong className="font-amount text-navy">{displayPrice}</strong> for{" "}
+                  <strong className="text-navy">{selectedNetwork.name}</strong>.
+                </p>
+
+                {/* Mobile visual PIN slots (driven by custom numpad below) */}
+                <div className="grid grid-cols-4 gap-3 px-4 sm:hidden" aria-label="4-digit PIN display">
+                  {pinDigits.map((digit, idx) => (
+                    <div
+                      key={idx}
+                      className={cn(
+                        "grid h-12 place-items-center rounded-xl border bg-surface font-amount text-xl font-bold text-navy",
+                        digit ? "border-brand bg-brand/8" : "border-navy/20",
+                      )}
+                    >
+                      {digit ? "•" : ""}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop / tablet keyboard PIN inputs */}
+                <div className="hidden grid-cols-4 gap-3 px-4 sm:grid">
+                  {pinDigits.map((digit, idx) => (
+                    <input
+                      key={idx}
+                      ref={(el) => {
+                        pinRefs.current[idx] = el;
+                      }}
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={1}
+                      aria-label={`PIN digit ${idx + 1}`}
+                      value={digit}
+                      onChange={(e) => handlePinChange(idx, e.target.value)}
+                      onKeyDown={(e) => handlePinKeyDown(idx, e)}
+                      className="h-12 w-full rounded-xl border border-navy/20 bg-surface text-center font-amount text-lg font-bold text-navy outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+                    />
+                  ))}
+                </div>
+
+                {pinError && <p className="text-center text-xs font-medium text-danger-strong">{pinError}</p>}
+
+                {/* Custom Mobile Numpad */}
+                <div className="grid grid-cols-3 gap-2 sm:hidden" role="group" aria-label="PIN keypad">
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "back"].map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => pressNumpad(key)}
+                      aria-label={key === "back" ? "Backspace" : key === "clear" ? "Clear PIN" : `Digit ${key}`}
+                      className={cn(
+                        "grid h-12 place-items-center rounded-xl font-amount text-base font-bold transition-colors active:scale-95",
+                        key === "clear" || key === "back"
+                          ? "bg-canvas text-xs font-semibold text-navy/75 hover:bg-surface"
+                          : "border border-navy/10 bg-surface text-navy hover:bg-brand/10",
+                      )}
+                    >
+                      {key === "back" ? <Delete className="size-5" aria-hidden /> : key === "clear" ? "Clear" : key}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={isPaying}
+                  onClick={handleConfirmPay}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand text-sm font-bold text-white shadow-[0_8px_20px_rgba(47,47,228,0.24)] transition-colors hover:bg-brand-hover disabled:opacity-60"
+                >
+                  <LockKeyhole className="size-4" aria-hidden />
+                  {isPaying ? "Processing..." : `Confirm & Pay ${displayPrice}`}
+                </button>
+              </div>
+            )}
+          </section>
         </div>
-      </form>
-    </section>
+      )}
+    </>
   );
 }

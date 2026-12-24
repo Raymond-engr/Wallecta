@@ -34,7 +34,7 @@ export function ProfileTabs() {
 
   return (
     <div>
-      <div role="tablist" aria-label="Profile sections" className="relative z-10 flex gap-0.5 overflow-x-auto">
+      <div role="tablist" aria-label="Profile sections" className="relative z-10 flex gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map(({ id, label }, index) => {
           const selected = active === id;
           return (
