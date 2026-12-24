@@ -83,7 +83,7 @@ export async function retry(req: Request, res: Response) {
       before: { status: row.status },
     })
   );
-  await requeryTransaction(row);
+  await requeryTransaction(row, new Date(), { byStaff: true });
   sendSuccess(res, {
     message: 'Asked again',
     data: view(await mustFind(row.id)),
@@ -115,21 +115,29 @@ export async function refund(req: Request, res: Response) {
       'CONFLICT',
       'There is no money to give back on this transaction'
     );
-  await prisma.$transaction((db) =>
-    writeAudit(db, {
-      actorId,
-      action: 'wallet.release',
-      entityType: 'Transaction',
-      entityId: row.id,
-      reason: body.reason,
-      before: { status: row.status },
-      after: { status: 'FAILED' },
-    })
+  const done = await settleTransaction(
+    row.id,
+    { status: 'failed', reason: `Closed by staff: ${body.reason}` },
+    {
+      // Only from the state staff looked at: it may have been sent to the vendor since.
+      from: [row.status],
+      onReleased: (db) =>
+        writeAudit(db, {
+          actorId,
+          action: 'wallet.release',
+          entityType: 'Transaction',
+          entityId: row.id,
+          reason: body.reason,
+          before: { status: row.status },
+          after: { status: 'FAILED' },
+        }),
+    }
   );
-  const done = await settleTransaction(row.id, {
-    status: 'failed',
-    reason: `Closed by staff: ${body.reason}`,
-  });
+  if (done.status !== 'FAILED')
+    throw new AppError(
+      'CONFLICT',
+      'This transaction changed. Look at it again'
+    );
   sendSuccess(res, { message: 'Released', data: view(done) });
 }
 

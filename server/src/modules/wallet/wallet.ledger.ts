@@ -153,9 +153,10 @@ export function planSpend(
     BONUS: ZERO,
   };
   let remaining = total;
-  const order = (only ?? SPEND_ORDER[category]).filter(
-    (bucket) => bucket !== 'BONUS' || useBonus
-  );
+  // Buckets the caller names (a staff adjustment) are used as named. The opt-in is for users.
+  const order =
+    only ??
+    SPEND_ORDER[category].filter((bucket) => bucket !== 'BONUS' || useBonus);
   for (const bucket of order) {
     if (remaining.lte(0)) break;
     const take = Prisma.Decimal.min(remaining, bucketBalance(wallet, bucket));

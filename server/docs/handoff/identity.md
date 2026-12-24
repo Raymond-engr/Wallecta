@@ -96,7 +96,7 @@ Redis keys (all written here):
 | Key | Value | TTL |
 |---|---|---|
 | `session:<sid>` | JSON `{ userId, surface, createdAt }`; live while it exists | 30 days, renewed on every refresh |
-| `sessions:user:<userId>` | set of live `sid`s, for "end everything" | 30 days |
+| `sessions:user:<userId>` | set of live `sid`s, for "end everything" | 30 days, renewed on every refresh (an index that lapsed before a session did would leave that session alive after a password reset) |
 | `refresh:<keyedHash>` | JSON `{ sid, userId, status: "active" \| "rotated" }` | 30 days |
 | `refresh-grace:<oldHash>` | the successor token, encrypted (AAD = the old hash) | `REFRESH_GRACE_SECONDS` |
 | `devices:<userId>` | sorted set of keyed device hashes, newest 20 | 180 days |

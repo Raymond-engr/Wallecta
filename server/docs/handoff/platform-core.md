@@ -82,7 +82,7 @@ Redis keys: `session:<sid>` (read only; auth writes it), `otp:code|attempts|cool
 - `createWorker` keeps one worker per queue per process and merges handlers from later calls, so `maintenance` can serve `cleanup` (platform) and `reset-review-sandbox` (users). A second, different handler for the same job name throws. A job with no handler fails once without retries.
 - The `notifications` module must process `notifications:send`.
 - Socket events: `wallet:updated`, `transaction:updated`, `notification:new`, `card:otp` (rooms are `user:<userId>`).
-- Webhooks: `ingestWebhook` verifies the signature over the raw bytes, inserts the event once, queues it and answers 200. The processor hands the event to every `AppModule.webhooks` entry for that provider. All `handled` or `ignored` ends in `PROCESSED` or `IGNORED`. A throw sets `FAILED`, records `lastError`, and BullMQ retries (5 attempts, exponential). After 3 attempts `alertOps` is called. The sweeper re-queues `RECEIVED` or `FAILED` events with fewer than 5 attempts whose `updatedAt` is older than 5 minutes.
+- Webhooks: `ingestWebhook` verifies the signature over the raw bytes, inserts the event once, queues it and answers 200. The processor hands the event to every `AppModule.webhooks` entry for that provider. All `handled` or `ignored` ends in `PROCESSED` or `IGNORED`. A throw sets `FAILED`, records `lastError`, and BullMQ retries (5 attempts, exponential). After 3 attempts `alertOps` is called. The sweeper re-queues `RECEIVED` or `FAILED` events: after 5 quiet minutes while they have fewer than 5 attempts, then once an hour, until the event is 72 hours old.
 
 ## Config
 

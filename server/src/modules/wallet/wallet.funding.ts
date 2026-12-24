@@ -20,7 +20,7 @@ import {
   getMinFunding,
 } from './wallet.settings';
 import { openCredit } from './wallet.service';
-import { creditVerifiedDeposit } from './wallet.deposit';
+import { creditVerifiedDeposit, type CreditOptions } from './wallet.deposit';
 import { settleTransaction } from './wallet.settlement';
 
 const naira = (value: Prisma.Decimal) => value.toFixed(2);
@@ -120,7 +120,8 @@ export async function initializeFunding(args: {
 
 /** Asks Paystack what happened to a deposit and applies it. Safe to call as often as wanted. */
 export async function verifyDeposit(
-  deposit: Transaction
+  deposit: Transaction,
+  opts: CreditOptions = {}
 ): Promise<Transaction> {
   // A closed deposit is still asked about: a payment that lands after we gave up must reach a person.
   if (deposit.status === 'SUCCESS' || deposit.status === 'REFUNDED')
@@ -129,9 +130,15 @@ export async function verifyDeposit(
   const provider = getPaymentsProvider({
     sandbox: facts?.isReviewSandbox ?? false,
   });
-  const verified = await provider.verifyTransaction(deposit.reference);
+  // A dedicated-account payment has no checkout of ours: Paystack knows only its own reference.
+  const { paystackReference } = (deposit.metadata ?? {}) as {
+    paystackReference?: string;
+  };
+  const verified = await provider.verifyTransaction(
+    paystackReference ?? deposit.reference
+  );
   if (verified.status === 'success')
-    return (await creditVerifiedDeposit(deposit, verified)).transaction;
+    return (await creditVerifiedDeposit(deposit, verified, opts)).transaction;
   if (verified.status === 'failed' && deposit.status !== 'FAILED')
     return settleTransaction(deposit.id, {
       status: 'failed',

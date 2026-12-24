@@ -90,5 +90,8 @@ export async function assertOtp(
       remainingAttempts: MAX_ATTEMPTS - attempts,
     });
   }
-  await redis.del(codeKey(userId, purpose), attemptsKey(userId, purpose));
+  // Parallel requests can all have read the code. Only the one that removes it may use it.
+  if ((await redis.del(codeKey(userId, purpose))) !== 1)
+    throw new AppError('OTP_INVALID');
+  await redis.del(attemptsKey(userId, purpose));
 }

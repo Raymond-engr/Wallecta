@@ -18,6 +18,11 @@ const naira = (value: Prisma.Decimal) => value.toFixed(2);
 
 export type Credit = { transaction: Transaction; credited: boolean };
 
+export type CreditOptions = {
+  /** A person asked (the admin retry): only then may a held deposit be credited. */
+  byStaff?: boolean;
+};
+
 /**
  * Credits a deposit from what the vendor VERIFIED (never from the webhook body): the status must be
  * success, the currency naira, and for a checkout we started the amount must be exactly what we
@@ -28,7 +33,8 @@ export type Credit = { transaction: Transaction; credited: boolean };
  */
 export async function creditVerifiedDeposit(
   deposit: Transaction,
-  verified: VerifiedTransaction
+  verified: VerifiedTransaction,
+  opts: CreditOptions = {}
 ): Promise<Credit> {
   const facts = await getUserFacts(deposit.userId);
   if (!facts) throw new AppError('NOT_FOUND', 'User not found');
@@ -68,6 +74,10 @@ export async function creditVerifiedDeposit(
           credited: false,
         };
       }
+      // Held for a person. The owner or a webhook asking again must not decide it: staff may
+      // have settled it by hand, and a new day would otherwise clear the limit by itself.
+      if (t.needsReview && !opts.byStaff)
+        return { transaction: t, credited: false };
       // A dedicated-account payment has no checkout of ours: Paystack made its reference and the amount.
       const dedicated =
         (t.metadata as { channel?: string } | null)?.channel ===

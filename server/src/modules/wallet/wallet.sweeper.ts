@@ -10,6 +10,7 @@ import {
   STALE_PENDING_MS,
   nextRequeryDelay,
 } from './wallet.constants';
+import type { CreditOptions } from './wallet.deposit';
 import { verifyDeposit } from './wallet.funding';
 import { dispatchPayout, settlePayout } from './wallet.payout';
 import { getStatusResolver } from './wallet.resolvers';
@@ -50,9 +51,13 @@ async function flagStuck(t: Transaction): Promise<void> {
     );
 }
 
-async function requeryDeposit(t: Transaction, now: Date): Promise<void> {
+async function requeryDeposit(
+  t: Transaction,
+  now: Date,
+  opts: CreditOptions
+): Promise<void> {
   try {
-    const after = await verifyDeposit(t);
+    const after = await verifyDeposit(t, opts);
     if (after.status !== 'PENDING' && after.status !== 'PROCESSING') return;
     if (after.needsReview) return;
   } catch (error) {
@@ -61,6 +66,8 @@ async function requeryDeposit(t: Transaction, now: Date): Promise<void> {
       reference: t.reference,
       message: error instanceof Error ? error.message : 'unknown',
     });
+    // Held means the money was already seen: a lookup that fails never closes it.
+    if (t.needsReview) return;
   }
   if (now.getTime() - t.createdAt.getTime() >= DAY_MS) {
     // Most unfinished deposits are checkouts the user walked away from: close them quietly.
@@ -77,9 +84,10 @@ async function requeryDeposit(t: Transaction, now: Date): Promise<void> {
 /** Re-asks the vendor about one open transaction and applies the answer. Used by the sweeper and the admin retry. */
 export async function requeryTransaction(
   t: Transaction,
-  now: Date = new Date()
+  now: Date = new Date(),
+  opts: CreditOptions = {}
 ): Promise<Transaction | void> {
-  if (t.category === 'DEPOSIT') return requeryDeposit(t, now);
+  if (t.category === 'DEPOSIT') return requeryDeposit(t, now, opts);
   if (t.category === 'WITHDRAWAL' && t.status === 'PENDING') {
     // Never started: no money was sent, so start it again (the PROCESSING win keeps it to one send).
     const after = await dispatchPayout(t);
