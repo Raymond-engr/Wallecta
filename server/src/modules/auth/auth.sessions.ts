@@ -6,7 +6,9 @@ import { redis } from '../../config/redis';
 
 // Redis layout (CONTRACTS section 6: a session is live while `session:<sid>` exists):
 //   session:<sid>              JSON { userId, surface, createdAt }, TTL = refresh lifetime, renewed on rotation
-//   sessions:user:<userId>     set of live session ids, so "revoke everything" can find them
+//   sessions:user:<userId>     set of live session ids, so "revoke everything" can find them; its
+//                              TTL is renewed with the session on every rotation, or a session kept
+//                              alive by refreshing would outlive the index and survive a password reset
 //   refresh:<hash>             JSON { sid, userId, status: active | rotated }, hash = keyed hash of the token
 //   refresh-grace:<oldHash>    the successor token, encrypted, for REFRESH_GRACE_SECONDS after a rotation
 
@@ -56,7 +58,7 @@ export async function createSession(
 
 // One atomic step, so two parallel refreshes with the same token cannot both "win" and a loser
 // never sees a half-written rotation. Returns [outcome, sid, userId, graceCipher?].
-// KEYS: old refresh record, new refresh record, grace key, session key.
+// KEYS: old refresh record, new refresh record, grace key, session key, the user's session index.
 // ARGV: session ttl, grace seconds, encrypted new token.
 const ROTATE_SCRIPT = `
 local raw = redis.call('GET', KEYS[1])
@@ -73,6 +75,10 @@ redis.call('SET', KEYS[1], cjson.encode(rec), 'KEEPTTL')
 redis.call('SET', KEYS[2], cjson.encode({sid = rec.sid, userId = rec.userId, status = 'active'}), 'EX', ARGV[1])
 redis.call('SET', KEYS[3], ARGV[3], 'EX', ARGV[2])
 redis.call('EXPIRE', KEYS[4], ARGV[1])
+-- The index must live as long as the session. SADD also rebuilds it for a session whose index
+-- had already lapsed, so "sign out everywhere" reaches it from the next refresh on.
+redis.call('SADD', KEYS[5], rec.sid)
+redis.call('EXPIRE', KEYS[5], ARGV[1])
 return {'rotated', rec.sid, rec.userId}
 `;
 
@@ -97,15 +103,19 @@ export async function rotateRefreshToken(presented: string): Promise<Rotation> {
   // the script re-reads the record and the session key itself.
   const peek = await redis.get(refreshKey(oldHash));
   if (!peek) throw unauthorized();
-  const { sid } = JSON.parse(peek) as { sid: string };
+  const { sid, userId: owner } = JSON.parse(peek) as {
+    sid: string;
+    userId: string;
+  };
 
   const result = (await redis.eval(
     ROTATE_SCRIPT,
-    4,
+    5,
     refreshKey(oldHash),
     refreshKey(freshHash),
     graceKey(oldHash),
     sessionKey(sid),
+    userSessionsKey(owner),
     String(ttl),
     String(env.REFRESH_GRACE_SECONDS),
     encrypt(fresh, oldHash)
