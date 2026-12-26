@@ -27,3 +27,12 @@ sandbox, price per call, and whether the vendor keeps the files. Write it in the
 ## Done when
 
 Tests cover match, mismatch, duplicate ID, manual review path, and that files are encrypted at rest.
+
+## Integration facts (wave 0 and 1 are merged)
+
+- Files: `getStorageProvider()` from `src/providers/storage` (it has `save`, `read`, `getAccessUrl`, `delete`). Back up `KYC_STORAGE_KEY` with `ENCRYPTION_KEY`.
+- Export a function that deletes or anonymises a user's KYC rows and files; `users` calls it when an account is deleted
+  (see `integration-cleanup`). Keep the vendor result JSON only as long as the retention rule allows.
+- The wallet's dedicated-account adapter may need a BVN that only this module holds (`docs/handoff/wallet.md`, open question 4). Export
+  a function that returns a verified BVN reference for a user if the owner decides to supply it.
+- A withdrawal to a name that does not match the KYC name is an open owner decision; keep a function ready that returns the verified name.

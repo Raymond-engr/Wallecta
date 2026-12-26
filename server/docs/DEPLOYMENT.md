@@ -11,6 +11,11 @@ by the code agents; it is the owner's checklist. Tick items off when done.
 - [ ] **Redis must use `noeviction`.** The default can silently delete queued payment jobs.
 - [ ] **Sandbox gate** (section 6) before any production vendor key is set.
 - [ ] **Legal launch gate** L-01 in `DECISIONS.md` (customer balances) and L-04 for crypto.
+- [ ] **Back up `KYC_STORAGE_KEY` together with `ENCRYPTION_KEY`.** Without it the stored KYC files cannot be read.
+- [ ] **Set the pricing settings before launch** (`pricing.fx.*`, `pricing.markups.*`) in the admin. The seed does not create them in
+      production, so purchases that need a rate are refused until they exist.
+- [ ] **Paystack dashboard:** webhook URL `POST /api/webhooks/paystack`, transfer confirmation (OTP) turned off, Transfers and
+      dedicated accounts allowed for the account. Set `PAYSTACK_WEBHOOK_SECRET` when the verifier supports it (see the wallet handoff).
 - [ ] Rotate the seeded admin password and the reviewer PIN; set real `SEED_*` values only on first seed.
 - [ ] Set `PROVIDERS_MODE=live` only on the production server. The app refuses `fake` in production.
 

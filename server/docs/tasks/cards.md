@@ -29,3 +29,9 @@ Strowallet were the alternatives named).
 
 Flag off, wrong tier and wrong surface behave; auto-freeze at 3 tested; PAN and CVV are absent from
 the database and logs; handoff has the shapes.
+
+## Integration facts (wave 0 and 1 are merged)
+
+- Read "Rules for modules that sell things" in `docs/handoff/wallet.md`. Card creation, funding and fees spend `AVAILABLE` money only.
+- Register `registerStatusResolver('CARD', ...)`. Use `emitToUser` for `card:otp` and `enqueueNotification` for the email; never log an OTP.
+- Needs KYC Tier 2 (`requireKycTier(2)`) and the `virtualCards` flag (`requireFeature`).

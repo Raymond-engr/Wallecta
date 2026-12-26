@@ -24,3 +24,9 @@ activation code, QR image), refund rules, and rate limits. Confirm the vendor is
 
 Success, failed and pending orders tested with the fake adapter; a pending order that later succeeds
 delivers the credentials; handoff documents all shapes.
+
+## Integration facts (wave 0 and 1 are merged)
+
+- Read "Rules for modules that sell things" in `docs/handoff/wallet.md`. `getMarkup('esim')` already has a seeded placeholder.
+- Register `registerStatusResolver('ESIM', ...)` and `registerReceiptSource('ESIM', ...)` (activation data only for the owner).
+- Tier 1 and PIN are this module's gates (`requireKycTier(1)`, `requirePin`).

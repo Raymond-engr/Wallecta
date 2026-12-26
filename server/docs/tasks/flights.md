@@ -30,3 +30,11 @@ and say so. Confirm airline coverage (Air Peace, Ibom Air, United Nigeria) and f
 
 Search to ticket works against the fake adapter for all three outcomes; stale fare, expired lock and
 fare increase tested; handoff has the shapes.
+
+## Integration facts (wave 0 and 1 are merged)
+
+- Read "Rules for modules that sell things" in `docs/handoff/wallet.md`; register `registerStatusResolver('FLIGHT', ...)` and
+  `registerReceiptSource('FLIGHT', ...)` (ticket numbers only for the owner).
+- **Export an ownership check** (for example `assertOwnsFlightBooking(userId, bookingId)`) and tell comms: support currently reads
+  `FlightBooking` directly (`support.service.ts`, `assertOwnsFlightBooking`) and must switch to your function.
+- The modification request route calls `createTicket`; the staff queue is `GET /api/v1/admin/support/tickets`.
