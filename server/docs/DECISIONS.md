@@ -44,6 +44,28 @@ overrides `ARCHITECTURE.md`, `CONTRACTS.md` and the PRD where they disagree.
 |---|---|---|
 | O-04 | Is the **gift card fee/rate model** per brand only, or also per amount tier? | Per brand, country and card type (`GiftCardRate`), as in the PRD. |
 
+## Open: raised by the wave 1 agents (owner decides; the default applies until then)
+
+| # | Question | Recommended default |
+|---|---|---|
+| Q-01 | **Margin on fees.** Card funding is charged 1.5% capped at 2,000, but Paystack charges 1.5% plus NGN 100 (about NGN 100 short per funding of NGN 2,500 or more). A dedicated-account deposit can cost up to NGN 300 against a NGN 50 fee; a withdrawal of NGN 10,000 or more costs about NGN 75 to 100 against a NGN 50 fee. | Pass the real charge on (set the funding `flatNgn` to 100 and match the other fees to Paystack's), or raise the withdrawal fee. Fees are `SystemSetting`s, no code change. |
+| Q-02 | **Daily limit meaning.** Is a tier's daily number a separate cap on deposits and on outflow (as built), outflow only, or a lifetime total? | Keep as built. D-11 stays "NGN 50,000 per day". |
+| Q-03 | **Tier 1 to withdraw.** | Keep: KYC before cash-out. |
+| Q-04 | **Dedicated accounts may need a BVN** that only `kyc` holds, depending on Paystack's rules for our business category. | Build without it; confirm with Paystack when the account is opened. |
+| Q-05 | **Take back a referral bonus when the purchase that earned it is refunded?** | Yes, from the `BONUS` bucket, up to what remains. |
+| Q-06 | **Import cycles at call time** (`users`, `wallet`, `notifications`, `receipts` call each other inside functions; a test fails if one moves to load time). `ARCHITECTURE.md` 4.4 forbids cycles. | Accept call-time cycles and amend 4.4. |
+| Q-07 | **Payee name check:** must a withdrawal's resolved account name match the KYC name? | Not in phase 1; rely on tier limits and review. Revisit with launch data. |
+| Q-08 | **Pricing direction.** Sells pay the customer, so the spread should reduce the rate; buys add it. | Sells `rate x (1 - spread/100)`, buys `rate x (1 + spread/100)`, computed from the snapshot. |
+| Q-09 | **Fail closed on pricing in production:** an unset rate blocks the purchase instead of using a placeholder. | Yes. |
+| Q-10 | **Password rules.** Only length (8 to 128) today. | Keep length only; add a breached-password check later. |
+| Q-11 | **Unverified accounts hold an email forever** (the real owner then gets `CONFLICT`). | A new signup may replace an unverified account older than 24 hours; purge unverified accounts after 7 days. |
+| Q-12 | **Wrong passwords** are limited per address, not per account. | A growing delay per account after 5 failures plus a warning email; no hard lock. |
+| Q-13 | **Review account sample transactions** cannot be deleted (append-only ledger). | Accept that the list grows; hide them with a flag later if needed. |
+| Q-14 | **Push receipts** (to remove dead tokens). | Yes, before the mobile app launches; not needed for web. |
+| Q-15 | **A general support ticket route** (`POST /support/tickets`); the frontend has a Support page. | Yes, add it. |
+| Q-16 | **Secrets in the receipt PDF** (for example an electricity token). | No: PDFs get shared. |
+| Q-17 | **Staff assigning a ticket to a colleague.** | Not now. |
+
 ## Launch gates (not code; nothing goes live until each is done)
 
 | # | Gate |

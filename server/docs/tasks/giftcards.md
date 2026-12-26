@@ -32,3 +32,12 @@ statuses, async behaviour, webhook events, code delivery, rate and settlement be
 
 All three outcomes tested for buy and sell, duplicate code rejected, negative spread blocked, codes
 never appear in logs, handoff has the shapes.
+
+## Integration facts (wave 0 and 1 are merged)
+
+- Read "Rules for modules that sell things" in `docs/handoff/wallet.md`. For a sale paid to a bank: credit the wallet first, then
+  `requestBankPayout` with the amount **net of `getWithdrawalFee()`**.
+- Register `registerStatusResolver('GIFTCARD', ...)` and `registerReceiptSource('GIFTCARD', ...)`; never put a code in a log, a
+  notification or a push. Gift card **buy** spends `AVAILABLE` money only.
+- Pricing: for sells the customer is paid, so apply the spread as `rate x (1 - spreadPercent / 100)` from the snapshot (see the open question in `docs/handoff/platform-followups.md`).
+- Live VTU.ng access needs business verification (launch gate L-02): build and test against the fake adapter and the sandbox.

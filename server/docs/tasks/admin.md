@@ -27,3 +27,11 @@ module and ties it together. Owns `src/modules/admin/**` (except the `GET /confi
 
 Every role boundary is tested (a `KYC_SUPPORT` user cannot touch money); settings validation tested;
 handoff lists all routes with their roles.
+
+## Integration facts (wave 0 and 1 are merged)
+
+- Already built elsewhere: wallet admin routes (`/admin/wallet`: payout queue, approve and reject, adjustments), support ticket queue
+  (`/admin/support/tickets`), public `GET /config`. Do not rebuild them; link to them.
+- The wallet exposes `ledgerCheck()` and `revenueCheck()` (see its handoff): surface their output in the admin overview.
+- Pricing: edit `pricing.fx.*` and `pricing.markups.*` here; the settings schemas live in the platform-followups handoff.
+- Roles: `SUPER_ADMIN`, `FINANCE_OPS`, `KYC_SUPPORT`. Staff accounts are created here.
