@@ -7,15 +7,11 @@ const emailField = z
   .pipe(z.email("Enter a valid email address"));
 
 export const loginSchema = z.object({
-  // The Figma login frame includes a "Name" field. It is not required to sign in,
-  // so it stays optional until design confirms its purpose.
-  name: z.string().trim().max(80, "Name is too long").optional(),
   email: emailField,
   password: z
     .string()
     .min(1, "Enter your password")
     .min(8, "Password must be at least 8 characters"),
-  terms: z.literal(true, { error: "Accept the Terms & Privacy to continue" }),
 });
 
 export type LoginPayload = Pick<z.infer<typeof loginSchema>, "email" | "password">;
@@ -33,6 +29,7 @@ export const signupSchema = z
       .min(1, "Create a password")
       .min(8, "Password must be at least 8 characters"),
     confirmPassword: z.string().min(1, "Confirm your password"),
+    terms: z.literal(true, { error: "Accept the Terms & Privacy to continue" }),
   })
   .refine((values) => values.password === values.confirmPassword, {
     path: ["confirmPassword"],

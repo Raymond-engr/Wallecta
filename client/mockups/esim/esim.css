@@ -1,0 +1,222 @@
+/* Travel eSIM mockup — destination tiles, plan grid and compatibility note.
+   Shell, purchase panel and side cards reuse the cable mockup styles. */
+
+.logo-usa { background: linear-gradient(140deg, #3b5bdb, #1b2a7a); }
+.logo-uk { background: linear-gradient(140deg, #3341c9, #141c7a); }
+.logo-uae { background: linear-gradient(140deg, #10a86a, #076b45); }
+.logo-canada { background: linear-gradient(140deg, #e5383b, #9d0208); }
+
+.provider-name { white-space: nowrap; }
+
+.esim-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.email-field input {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* ---------- Compatibility note ---------- */
+
+.esim-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(47, 47, 228, 0.12);
+  border-radius: 12px;
+  background: rgba(47, 47, 228, 0.05);
+}
+.esim-note .ico { width: 16px; height: 16px; margin-top: 1px; color: var(--brand); }
+.esim-note p { font-size: 10.5px; line-height: 1.55; color: rgba(6, 6, 74, 0.65); }
+.esim-note button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.esim-note button:hover { text-decoration: underline; }
+
+/* ---------- Activation ---------- */
+
+.activation-badge {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(20, 174, 92, 0.14);
+  color: var(--success-strong);
+  flex: 0 0 auto;
+}
+.activation-badge .ico { width: 17px; height: 17px; }
+.activation-sub {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(6, 6, 74, 0.6);
+}
+
+.qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid rgba(6, 6, 74, 0.1);
+  border-radius: 16px;
+  background: #fff;
+}
+.qr-svg { width: 150px; height: 150px; border-radius: 6px; }
+.qr-caption {
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(6, 6, 74, 0.58);
+}
+
+.lpa-block {
+  margin-top: 12px;
+  padding: 11px 12px;
+  border: 1px solid rgba(6, 6, 74, 0.1);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.lpa-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(6, 6, 74, 0.6);
+}
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid rgba(47, 47, 228, 0.18);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--brand);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.copy-btn:hover { background: rgba(47, 47, 228, 0.06); }
+.lpa-code {
+  display: block;
+  margin-top: 7px;
+  font-family: var(--font-amount);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.activation-note {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.5;
+  color: rgba(6, 6, 74, 0.58);
+}
+.activation-note strong { color: var(--navy); }
+.sheet .activation-done { margin-top: 8px; }
+
+/* ---------- Top-up ---------- */
+
+.topup-sub {
+  margin-top: 14px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(6, 6, 74, 0.62);
+}
+.topup-grid { margin-top: 8px; }
+.topup-link {
+  display: block;
+  margin-left: auto;
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-align: right;
+  cursor: pointer;
+}
+.topup-link:hover { text-decoration: underline; }
+
+@media (max-width: 639px) {
+  .provider-name { font-size: 9.5px; }
+}
+
+.compat-body { min-width: 0; }
+.compat-title { font-size: 10.5px; font-weight: 700; color: var(--navy); }
+.compat-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 7px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: rgba(6, 6, 74, 0.7);
+  cursor: pointer;
+}
+.compat-check input {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin: 1px 0 0;
+  accent-color: var(--brand);
+}
+.compat-help { margin-top: 6px; }
+.compat-help button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.compat-help button:hover { text-decoration: underline; }
+.esim-note .field-error { margin-top: 7px; }
+
+.activation-details {
+  margin-top: 10px;
+  padding: 2px 12px;
+  border: 1px solid rgba(6, 6, 74, 0.1);
+  border-radius: 12px;
+  background: #fff;
+}
+.activation-row {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 9.5px;
+}
+.activation-row:first-child { border-top: 0; }
+.activation-key { font-weight: 600; color: rgba(6, 6, 74, 0.58); }
+.activation-val {
+  font-family: var(--font-amount);
+  font-weight: 500;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+.activation-row .copy-btn { padding: 2px 6px; font-size: 8.5px; }
+
+@media (max-width: 380px) {
+  .activation-row { grid-template-columns: 74px minmax(0, 1fr) auto; gap: 6px; }
+}

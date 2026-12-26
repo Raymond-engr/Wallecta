@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { card } from "@/components/wallet/sections";
+import { card } from "@/lib/styles";
 
 /** Figma 18:338 (636x240). Holds the page's only h1. */
 export function Welcome({ firstName }: { firstName: string }) {

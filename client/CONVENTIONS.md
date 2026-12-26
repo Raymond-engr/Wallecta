@@ -91,6 +91,7 @@ The node ids, names and column numbers above are examples: take yours from your 
 | Need | Use |
 |---|---|
 | Card surface | `card` from `@/lib/styles`, as `cn(card, "...")` |
+| Input / select control | `control` from `@/lib/styles`, as `cn(control, "...")` (`rounded-control`, `12px`); wrap `<select>` with `appearance-none` + `ChevronDown` |
 | Merging classes | `cn` from `@/lib/utils` |
 | Deposit/withdraw table | `TransactionsTable` from `@/components/app/transactions-table` |
 | Completed / Processing / Failed | `StatusBadge` from `@/components/app/status-badge` |
