@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Change } from "@/components/app/change";
+import { ErrorFallback } from "@/components/app/state-notice";
 import { formatNaira } from "@/lib/money";
 import { card } from "@/lib/styles";
 import { cn } from "@/lib/utils";
@@ -18,7 +19,7 @@ const xLabels = [
 
 export function VolumeChart() {
   const [range, setRange] = useState<7 | 30>(30);
-  const { data: overviewRes, isLoading } = useGetWalletOverviewQuery({ range });
+  const { data: overviewRes, isLoading, isError, refetch } = useGetWalletOverviewQuery({ range });
 
   const deposits = Number(overviewRes?.data.deposits ?? 0);
   const withdrawals = Number(overviewRes?.data.withdrawals ?? 0);
@@ -35,6 +36,8 @@ export function VolumeChart() {
           </h2>
           {isLoading && !overviewRes ? (
             <div className="mt-1.5 h-7 w-36 animate-pulse rounded-lg bg-surface" />
+          ) : isError && !overviewRes ? (
+            <p className="mt-1 text-xs font-semibold text-danger-strong">Volume unavailable</p>
           ) : (
             <p className="mt-0.5 font-amount text-2xl font-bold leading-tight tabular-nums text-navy">
               {formatNaira(totalVolume)}
@@ -72,9 +75,16 @@ export function VolumeChart() {
         </div>
       </div>
 
+      {isError && !overviewRes ? (
+        <ErrorFallback
+          className="mt-4"
+          title="Unable to load volume data"
+          onRetry={() => refetch()}
+        />
+      ) : (
       <div
         role="img"
-        aria-label={`Line chart of total volume for the last ${range} days, ending at ₦312,450`}
+        aria-label={`Line chart of total volume for the last ${range} days, ending at ${formatNaira(totalVolume)}`}
         className="relative mt-4 h-[232px] w-full sm:h-[256px]"
       >
         <div className="absolute bottom-6 left-11 right-1 top-2">
@@ -170,6 +180,7 @@ export function VolumeChart() {
           ))}
         </div>
       </div>
+      )}
     </section>
   );
 }

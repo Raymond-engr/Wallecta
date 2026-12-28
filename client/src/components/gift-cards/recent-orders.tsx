@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { mapApiStatus, StatusBadge } from "@/components/app/status-badge";
+import { EmptyState, ErrorFallback } from "@/components/app/state-notice";
 import { formatNaira } from "@/lib/money";
 import { card } from "@/lib/styles";
 import { cn } from "@/lib/utils";
@@ -10,7 +11,7 @@ import { useGetGiftCardOrdersQuery } from "@/store/api/servicesApi";
 import { BrandLogo } from "./brand-logo";
 
 export function RecentGiftCardOrders() {
-  const { data, isLoading } = useGetGiftCardOrdersQuery();
+  const { data, isLoading, isError, refetch } = useGetGiftCardOrdersQuery();
   const orders = (data?.data ?? []).slice(0, 4);
 
   return (
@@ -33,10 +34,22 @@ export function RecentGiftCardOrders() {
             <div key={i} className="h-12 animate-pulse rounded-xl bg-navy/5" />
           ))}
         </div>
+      ) : isError && orders.length === 0 ? (
+        <ErrorFallback
+          compact
+          className="mt-3"
+          title="Unable to load gift card orders"
+          onRetry={() => refetch()}
+        />
       ) : orders.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-navy/10 bg-surface px-3 py-4 text-center text-xs text-navy/70">
-          No gift card orders yet. Buy or sell your first e-code above.
-        </p>
+        <EmptyState
+          compact
+          className="mt-3"
+          imageSrc="/images/gift-cards/empty-orders.png"
+          imageAlt="No gift card orders yet"
+          title="No gift card orders yet"
+          description="Buy or sell your first e-code above and track it here."
+        />
       ) : (
         <ul className="mt-2 divide-y divide-navy/10">
           {orders.map((order) => (

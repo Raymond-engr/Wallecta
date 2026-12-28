@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { z } from "zod";
 import { BackButton } from "@/components/app/back-button";
+import { EmptyState, ErrorFallback } from "@/components/app/state-notice";
 import { FieldError } from "@/components/ui/field-error";
 import { normaliseApiError } from "@/lib/api-error";
 import { useIdempotencyKey } from "@/lib/idempotency";
@@ -113,7 +114,12 @@ function formatCountdown(seconds: number): string {
 }
 
 export function CryptoTradePanel() {
-  const { data: ratesRes, isLoading: ratesLoading } = useGetCryptoRatesQuery();
+  const {
+    data: ratesRes,
+    isLoading: ratesLoading,
+    isError: ratesError,
+    refetch: refetchRates,
+  } = useGetCryptoRatesQuery();
   const [buyCrypto, { isLoading: isBuying }] = useBuyCryptoMutation();
   const [getSellQuote, { isLoading: isQuoting }] = useGetCryptoSellQuoteMutation();
   const [confirmSell, { isLoading: isConfirmingSell }] = useConfirmCryptoSellMutation();
@@ -541,6 +547,20 @@ export function CryptoTradePanel() {
                   <div key={i} className="h-[84px] animate-pulse rounded-2xl bg-navy/5" />
                 ))}
               </div>
+            ) : ratesError && rates.length === 0 ? (
+              <ErrorFallback
+                compact
+                title="Unable to load crypto rates"
+                onRetry={() => refetchRates()}
+              />
+            ) : rates.length === 0 ? (
+              <EmptyState
+                compact
+                imageSrc="/images/crypto/empty-orders.png"
+                imageAlt="No crypto assets available"
+                title="No crypto assets available"
+                description="Check back shortly for live crypto rates."
+              />
             ) : (
               <>
                 <div id="asset" className="grid grid-cols-3 gap-2 md:grid-cols-4 md:gap-2.5">

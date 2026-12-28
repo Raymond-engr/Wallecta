@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { z } from "zod";
 import { BackButton } from "@/components/app/back-button";
+import { EmptyState, ErrorFallback } from "@/components/app/state-notice";
 import { FieldError } from "@/components/ui/field-error";
 import { normaliseApiError } from "@/lib/api-error";
 import { useIdempotencyKey } from "@/lib/idempotency";
@@ -82,7 +83,12 @@ const nigerianBanks = [
 ];
 
 export function GiftCardPanel() {
-  const { data: ratesRes, isLoading: ratesLoading } = useGetGiftCardRatesQuery();
+  const {
+    data: ratesRes,
+    isLoading: ratesLoading,
+    isError: ratesError,
+    refetch: refetchRates,
+  } = useGetGiftCardRatesQuery();
   const [buyGiftCard, { isLoading: isBuying }] = useBuyGiftCardMutation();
   const [sellGiftCard, { isLoading: isSelling }] = useSellGiftCardMutation();
   const idempotencyKey = useIdempotencyKey();
@@ -401,6 +407,20 @@ export function GiftCardPanel() {
                   <div key={i} className="h-[84px] animate-pulse rounded-2xl bg-navy/5" />
                 ))}
               </div>
+            ) : ratesError && rates.length === 0 ? (
+              <ErrorFallback
+                compact
+                title="Unable to load gift card rates"
+                onRetry={() => refetchRates()}
+              />
+            ) : rates.length === 0 ? (
+              <EmptyState
+                compact
+                imageSrc="/images/gift-cards/empty-orders.png"
+                imageAlt="No gift card brands available"
+                title="No gift card brands available"
+                description="Check back shortly for supported gift card rates."
+              />
             ) : (
               <>
                 <div id="brandId" className="grid grid-cols-3 gap-2 md:grid-cols-4 md:gap-2.5">

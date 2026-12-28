@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ArrowUp, ChevronDown, Wallet } from "lucide-react";
+import { ErrorFallback } from "@/components/app/state-notice";
 import { card } from "@/lib/styles";
 import { formatNaira } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -11,24 +12,24 @@ import { useGetWalletOverviewQuery } from "@/store/api/walletApi";
 /** Figma 18:304 (636x144). */
 export function WalletOverview() {
   const [range, setRange] = useState<7 | 30>(7);
-  const { data } = useGetWalletOverviewQuery({ range });
+  const { data, isLoading, isError, refetch } = useGetWalletOverviewQuery({ range });
   const overview = data?.data;
 
   const stats = [
     [
       "Deposits",
-      overview ? formatNaira(overview.deposits) : "₦175,000.00",
-      overview?.depositsChangePercent ?? "20%",
+      overview ? formatNaira(overview.deposits) : "₦0.00",
+      overview?.depositsChangePercent ?? "0%",
     ],
     [
       "Withdrawals",
-      overview ? formatNaira(overview.withdrawals) : "₦85,000.00",
-      overview?.withdrawalsChangePercent ?? "12%",
+      overview ? formatNaira(overview.withdrawals) : "₦0.00",
+      overview?.withdrawalsChangePercent ?? "0%",
     ],
     [
       "Transactions",
-      overview ? String(overview.transactionsCount) : "24",
-      overview?.transactionsChangePercent ?? "8%",
+      overview ? String(overview.transactionsCount) : "0",
+      overview?.transactionsChangePercent ?? "0%",
     ],
   ];
 
@@ -65,33 +66,49 @@ export function WalletOverview() {
         />
       </div>
 
-      <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-center md:gap-6">
-        <div className="relative h-[110px] w-full md:h-[116px]">
-          <Image
-            src="/images/dashboard/overview-chart.svg"
-            alt="Line chart of wallet activity"
-            fill
-            className="object-fill"
+      {isLoading && !overview ? (
+        <div className="mx-4 my-2 grid grid-cols-3 gap-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-20 animate-pulse rounded-xl bg-navy/5" />
+          ))}
+        </div>
+      ) : isError && !overview ? (
+        <div className="px-4 py-2">
+          <ErrorFallback
+            compact
+            title="Unable to load wallet overview"
+            onRetry={() => refetch()}
           />
         </div>
-        <dl className="grid grid-cols-3 px-[26px] md:pl-0">
-          {stats.map(([label, value, change]) => (
-            <div
-              key={label}
-              className="flex min-h-[98px] flex-col gap-1.5 border-l border-black/5 pl-3 pt-[18px] md:pl-4"
-            >
-              <dt className="text-xs leading-[18px] text-navy/70">{label}</dt>
-              <dd className="whitespace-nowrap font-amount text-xs font-bold leading-[18px] tabular-nums text-ink-strong">
-                {value}
-              </dd>
-              <dd className="flex items-center gap-0.5 text-xs leading-[18px] text-success-strong">
-                <ArrowUp className="size-3" aria-label="Up" />
-                {change}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      ) : (
+        <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-center md:gap-6">
+          <div className="relative h-[110px] w-full md:h-[116px]">
+            <Image
+              src="/images/dashboard/overview-chart.svg"
+              alt="Line chart of wallet activity"
+              fill
+              className="object-fill"
+            />
+          </div>
+          <dl className="grid grid-cols-3 px-[26px] md:pl-0">
+            {stats.map(([label, value, change]) => (
+              <div
+                key={label}
+                className="flex min-h-[98px] flex-col gap-1.5 border-l border-black/5 pl-3 pt-[18px] md:pl-4"
+              >
+                <dt className="text-xs leading-[18px] text-navy/70">{label}</dt>
+                <dd className="whitespace-nowrap font-amount text-xs font-bold leading-[18px] tabular-nums text-ink-strong">
+                  {value}
+                </dd>
+                <dd className="flex items-center gap-0.5 text-xs leading-[18px] text-success-strong">
+                  <ArrowUp className="size-3" aria-label="Up" />
+                  {change}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorFallback } from "@/components/app/state-notice";
 import { isCompanion } from "@/lib/app-mode";
 import { card } from "@/lib/styles";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,7 @@ const circumference = 2 * Math.PI * radius;
 const gap = 2;
 
 export function TransactionBreakdown() {
-  const { data, isLoading } = useGetPagedTransactionsQuery({ page: 1, limit: 50 });
+  const { data, isLoading, isError, refetch } = useGetPagedTransactionsQuery({ page: 1, limit: 50 });
 
   const rows = (data?.data ?? []).filter((tx) => !(isCompanion && tx.category === "CRYPTO"));
   const totalCount = rows.length;
@@ -79,6 +80,13 @@ export function TransactionBreakdown() {
 
       {isLoading && rows.length === 0 ? (
         <div className="mt-4 h-[148px] animate-pulse rounded-xl bg-surface" />
+      ) : isError && rows.length === 0 ? (
+        <ErrorFallback
+          compact
+          className="mt-4"
+          title="Unable to load category breakdown"
+          onRetry={() => refetch()}
+        />
       ) : breakdown.length === 0 ? (
         <p className="mt-4 text-xs text-navy/65">
           Category distribution will appear once you have transactions.

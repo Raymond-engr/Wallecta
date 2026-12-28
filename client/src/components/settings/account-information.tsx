@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, ChevronRight, ShieldCheck, SquarePen, X } from "lucide-react";
 import { toast } from "sonner";
+import { ErrorFallback } from "@/components/app/state-notice";
 import { normaliseApiError } from "@/lib/api-error";
 import { control } from "@/lib/styles";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,7 @@ const kycTierLabels: Record<0 | 1 | 2, string> = {
 
 export function AccountInformation() {
   const authUser = useAppSelector((s) => s.auth.user);
-  const { data: meData } = useGetMeQuery();
+  const { data: meData, isLoading: meLoading, isError: meError, refetch: refetchMe } = useGetMeQuery();
   const user = meData?.data ?? authUser;
 
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
@@ -40,11 +41,11 @@ export function AccountInformation() {
   const kycTier = user?.kycTier ?? 0;
 
   const startEditing = () => {
-    setFirstName(user?.firstName ?? "Vivian");
-    setLastName(user?.lastName ?? "Verem");
-    setPhone(user?.phone ?? "+2348012345678");
-    setLocation(user?.location ?? "Lagos, Nigeria");
-    setDateOfBirth(user?.dateOfBirth ?? "1995-01-12");
+    setFirstName(user?.firstName ?? "");
+    setLastName(user?.lastName ?? "");
+    setPhone(user?.phone ?? "");
+    setLocation(user?.location ?? "");
+    setDateOfBirth(user?.dateOfBirth ?? "");
     setFieldErrors({});
     setEditing(true);
   };
@@ -133,7 +134,8 @@ export function AccountInformation() {
           <button
             type="button"
             onClick={startEditing}
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-control border border-brand/25 bg-surface px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand/10"
+            disabled={!user}
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-control border border-brand/25 bg-surface px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand/10 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <SquarePen className="size-4" strokeWidth={1.75} aria-hidden />
             Edit Profile
@@ -150,7 +152,19 @@ export function AccountInformation() {
         )}
       </div>
 
-      {editing ? (
+      {meLoading && !user ? (
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {[0, 1, 2, 3].map((idx) => (
+            <div key={idx} className="h-14 animate-pulse rounded-xl bg-surface" />
+          ))}
+        </div>
+      ) : meError && !user ? (
+        <ErrorFallback
+          className="mt-6"
+          title="Unable to load your profile"
+          onRetry={() => refetchMe()}
+        />
+      ) : editing ? (
         <form onSubmit={handleSave} className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="profile-first-name" className="mb-1.5 block text-xs font-semibold text-navy">
