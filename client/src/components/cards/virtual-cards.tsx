@@ -111,7 +111,8 @@ function ActivityStatusPill({ status }: { status: VirtualCardActivityStatus }) {
 
 export function VirtualCards() {
   const dispatch = useAppDispatch();
-  const { data: cardsRes } = useGetCardsQuery();
+  const { data: cardsRes, isLoading: cardsLoading, isError: cardsError, refetch: refetchCards } =
+    useGetCardsQuery();
   const { data: walletRes } = useGetWalletQuery();
   const [fundVirtualCard, { isLoading: isFunding }] = useFundVirtualCardMutation();
   const [setCardFrozen, { isLoading: isFreezing }] = useSetCardFrozenMutation();
@@ -119,7 +120,7 @@ export function VirtualCards() {
   const idempotencyKey = useIdempotencyKey();
   const lockout = usePinLockout();
 
-  const cards = cardsRes?.data ?? seedVirtualCards;
+  const cards = cardsRes?.data ?? [];
   const [selectedId, setSelectedId] = useState("usd");
   const selectedCard = cards.find((item) => item.id === selectedId) ?? cards[0] ?? seedVirtualCards[0];
 
@@ -464,6 +465,63 @@ export function VirtualCards() {
       )}
 
       <div className="flex flex-col gap-4">
+        {cardsLoading && !cardsRes ? (
+          <section aria-label="Loading virtual cards" className={cn(cardSurface, "p-4 sm:p-5")}>
+            <div className="h-11 animate-pulse rounded-xl bg-navy/5" />
+            <div className="mt-4 h-52 animate-pulse rounded-2xl bg-navy/5" />
+            <div className="mt-4 h-12 animate-pulse rounded-xl bg-navy/5" />
+          </section>
+        ) : cardsError && !cardsRes ? (
+          <section aria-label="Virtual cards error" className={cn(cardSurface, "p-6 text-center")}>
+            <div className="mx-auto max-w-sm py-4">
+              <p className="text-base font-bold text-navy">Unable to load your virtual cards</p>
+              <p className="mt-1.5 text-sm text-navy/70">
+                Check your connection and try loading your cards again.
+              </p>
+              <button
+                type="button"
+                onClick={() => refetchCards()}
+                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+              >
+                Try again
+              </button>
+            </div>
+          </section>
+        ) : cards.length === 0 ? (
+          <section aria-label="No virtual cards" className={cn(cardSurface, "p-6 text-center sm:p-8")}>
+            <div className="mx-auto flex max-w-sm flex-col items-center">
+              <div className="relative h-56 w-56 sm:h-64 sm:w-64">
+                <Image
+                  src="/images/cards/empty-cards-stack.png"
+                  alt="Stacked Wallecta virtual cards"
+                  fill
+                  sizes="(max-width: 640px) 224px, 256px"
+                  className="object-contain"
+                />
+              </div>
+              <h2 className="mt-2 text-lg font-bold text-navy">No virtual cards yet</h2>
+              <p className="mt-1.5 text-sm leading-6 text-navy/70">
+                Your USD and NGN virtual cards for global online payments will appear here once issued.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => refetchCards()}
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+                >
+                  Refresh
+                </button>
+                <Link
+                  href="/support"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-navy/15 bg-white px-5 text-sm font-semibold text-navy transition-colors hover:bg-surface"
+                >
+                  Contact Support
+                </Link>
+              </div>
+            </div>
+          </section>
+        ) : (
+        <>
         <section aria-label="Virtual cards" className={cn(cardSurface, "p-4 sm:p-5")}>
             <div className="border-b border-navy/10 pb-4">
               <div
@@ -802,6 +860,8 @@ export function VirtualCards() {
               ))}
             </ul>
           </section>
+        </>
+        )}
 
         <PurchaseHelpCard
           subtitle="Support is available 24/7."
