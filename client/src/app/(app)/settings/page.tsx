@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BackButton } from "@/components/app/back-button";
+import { PageHeader } from "@/components/app/page-header";
 import { redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { AccountInformation } from "@/components/settings/account-information";
 import { BeneficiariesPanel } from "@/components/settings/beneficiaries-panel";
 import { settingsSections } from "@/components/settings/data";
@@ -47,15 +47,8 @@ export default async function SettingsPage({
         >
           {hasExplicitSection && (
             <div className="flex items-center gap-3 pb-1">
-              <Link
-                href="/settings"
-                aria-label="Back to settings"
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-navy/15 bg-canvas px-3.5 text-xs font-semibold text-navy transition-colors hover:bg-brand/5"
-              >
-                <ArrowLeft className="size-4" aria-hidden />
-                <span>Settings</span>
-              </Link>
-              <h1 className="truncate text-lg font-bold text-navy">{active.title}</h1>
+              <BackButton href="/settings" ariaLabel="Back to settings" />
+              <PageHeader className="min-w-0" title={active.title} />
             </div>
           )}
 

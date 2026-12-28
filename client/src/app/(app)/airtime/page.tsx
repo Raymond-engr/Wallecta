@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { dataPlans, networks } from "@/components/airtime/data";
+import { PageHeader } from "@/components/app/page-header";
 import { PurchasePanel } from "@/components/airtime/purchase-panel";
 import { RecentPurchases } from "@/components/airtime/recent-purchases";
 import { card } from "@/lib/styles";
@@ -24,6 +25,10 @@ export default async function AirtimePage({ searchParams }: { searchParams: Sear
 
   return (
     <div className="flex flex-col gap-4">
+      <PageHeader
+        title="Airtime & Data"
+        description="Top up airtime or buy data for all major networks."
+      />
       {/* The key restarts the panel when query params change. */}
       <PurchasePanel key={`${tab}-${network}-${plan}`} initialTab={tab} initialNetwork={network} initialPlan={plan} />
 

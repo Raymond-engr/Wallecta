@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
   ArrowDownLeft,
-  ArrowLeft,
   ArrowUpRight,
   Building2,
   Check,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { BackButton } from "@/components/app/back-button";
 import { FieldError } from "@/components/ui/field-error";
 import { normaliseApiError } from "@/lib/api-error";
 import { useIdempotencyKey } from "@/lib/idempotency";
@@ -1102,14 +1102,7 @@ export function CryptoTradePanel() {
             {sheetStep === "pin" && (
               <>
                 <div className="flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setSheetStep("review")}
-                    aria-label="Back to review"
-                    className="grid size-8 place-items-center rounded-full bg-surface text-navy hover:bg-brand/10"
-                  >
-                    <ArrowLeft className="size-4" aria-hidden />
-                  </button>
+                  <BackButton ariaLabel="Back to review" onClick={() => setSheetStep("review")} />
                   <div className="flex items-center gap-1.5 text-sm font-bold text-navy">
                     <LockKeyhole className="size-4 text-brand" aria-hidden />
                     Enter Transaction PIN

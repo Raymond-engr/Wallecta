@@ -318,23 +318,12 @@ export function WalletPanel() {
 
   return (
     <>
-      <section aria-labelledby="wallet-panel-heading" className={cn(card, "p-4 sm:p-6")}>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 id="wallet-panel-heading" className="text-lg font-bold text-navy sm:text-xl">
-              NGN Wallet
-            </h1>
-            <p className="mt-0.5 text-xs text-navy/70">
-              Fund your wallet, withdraw to a Nigerian bank, or send free P2P transfers.
-            </p>
-          </div>
-        </div>
-
+      <section aria-label="Wallet actions" className={cn(card, "p-4 sm:p-6")}>
         {/* Recessed Segmented Selector */}
         <div
           role="tablist"
           aria-label="Wallet action"
-          className="mt-4 grid grid-cols-3 gap-1 rounded-2xl bg-surface p-1"
+          className="grid grid-cols-3 gap-1 rounded-2xl bg-surface p-1"
         >
           {[
             { id: "fund" as const, label: "Fund", icon: Download },

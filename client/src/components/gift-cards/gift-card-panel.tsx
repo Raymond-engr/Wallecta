@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
-  ArrowLeft,
   Banknote,
   Building2,
   Check,
@@ -17,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { BackButton } from "@/components/app/back-button";
 import { FieldError } from "@/components/ui/field-error";
 import { normaliseApiError } from "@/lib/api-error";
 import { useIdempotencyKey } from "@/lib/idempotency";
@@ -737,14 +737,7 @@ export function GiftCardPanel() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 {sheetStep === "pin" && (
-                  <button
-                    type="button"
-                    onClick={() => setSheetStep("review")}
-                    aria-label="Back to details"
-                    className="grid size-8 place-items-center rounded-full bg-surface text-navy hover:bg-brand/10"
-                  >
-                    <ArrowLeft className="size-4" aria-hidden />
-                  </button>
+                  <BackButton ariaLabel="Back to details" onClick={() => setSheetStep("review")} />
                 )}
                 <h2 className="text-base font-bold text-navy">
                   {sheetStep === "review"

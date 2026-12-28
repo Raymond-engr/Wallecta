@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/app/page-header";
 import { CryptoTradePanel } from "@/components/crypto/crypto-trade-panel";
 import { RecentCryptoOrders } from "@/components/crypto/recent-orders";
 import { SecurityKyc } from "@/components/crypto/security-kyc";
@@ -18,6 +19,7 @@ export default function CryptoPage() {
 
   return (
     <div className="flex flex-col gap-4">
+      <PageHeader title="Crypto" description="Buy and sell crypto from your NGN wallet." />
       <CryptoTradePanel />
       <RecentCryptoOrders />
       <SecurityKyc />

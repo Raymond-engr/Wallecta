@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/app/page-header";
 import { KycStatusStrip } from "@/components/dashboard/kyc-status-strip";
 import { QuickActions } from "@/components/dashboard/quick-actions";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
@@ -15,6 +16,10 @@ export const metadata: Metadata = { title: "Dashboard" };
 export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-4">
+      <PageHeader
+        title="Dashboard"
+        description="Your balance, quick actions, and recent activity at a glance."
+      />
       <BalanceCard />
       <KycStatusStrip />
       <QuickActions />
