@@ -12,6 +12,7 @@ import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
 import { PageHeader } from "@/components/app/page-header";
 import { PurchaseCta } from "@/components/app/purchase-cta";
+import { SavedPills } from "@/components/app/saved-pills";
 import { Sheet } from "@/components/app/sheet";
 import { normaliseApiError } from "@/lib/api-error";
 import {
@@ -766,40 +767,28 @@ export function ElectricityPurchase({
                 })}
               </div>
 
-              <div className="mb-2.5 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-navy/70">Saved</span>
-                {savedMeters.map((saved) => {
-                  const selected =
-                    isVerified && saved.discoId === discoId && saved.meterNumber === meter;
-                  return (
-                    <button
-                      key={saved.id}
-                      type="button"
-                      onClick={() => requestSavedMeter(saved)}
-                      aria-pressed={selected}
-                      aria-label={`Use saved ${saved.label} ${METER_TYPES[saved.meterType].label} meter`}
+              <SavedPills
+                className="mb-2.5"
+                title="Saved Meters"
+                items={savedMeters.map((saved) => ({
+                  id: saved.id,
+                  label: saved.label,
+                  sublabel: METER_TYPES[saved.meterType].label,
+                  selected:
+                    isVerified && saved.discoId === discoId && saved.meterNumber === meter,
+                  ariaLabel: `Use saved ${saved.label} ${METER_TYPES[saved.meterType].label} meter`,
+                  icon: (
+                    <span
                       className={cn(
-                        "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-                        selected
-                          ? "border-brand/40 bg-brand/10 text-navy"
-                          : "border-brand/20 bg-surface text-navy hover:border-brand/40",
+                        "size-2 rounded-full",
+                        savedDotStyles[saved.discoId] ?? "bg-navy/50",
                       )}
-                    >
-                      <span
-                        className={cn(
-                          "size-2 rounded-full",
-                          savedDotStyles[saved.discoId] ?? "bg-navy/50",
-                        )}
-                        aria-hidden="true"
-                      />
-                      {saved.label}
-                      <span className="text-[11px] font-medium text-navy/60">
-                        {METER_TYPES[saved.meterType].label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                      aria-hidden="true"
+                    />
+                  ),
+                  onClick: () => requestSavedMeter(saved),
+                }))}
+              />
 
               {pendingSavedId && (
                 <div

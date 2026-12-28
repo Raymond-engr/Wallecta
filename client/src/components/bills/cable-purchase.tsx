@@ -13,6 +13,7 @@ import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
 import { PageHeader } from "@/components/app/page-header";
 import { PurchaseCta } from "@/components/app/purchase-cta";
+import { SavedPills } from "@/components/app/saved-pills";
 import { Sheet } from "@/components/app/sheet";
 import { isInvalidPinError, PIN_LENGTH, usePinLockout } from "@/lib/pin-lockout";
 import { utilityReceiptToHistoryRecord } from "@/lib/bill-records";
@@ -427,33 +428,25 @@ export function CablePurchase({
                 </p>
               )}
 
-              <div className="mb-2.5 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-navy/70">Saved</span>
-                {savedCableAccounts.map((account) => {
-                  const selected =
-                    isVerified && account.providerId === providerId && account.customerId === smartcard;
-                  return (
-                    <button
-                      key={account.id}
-                      type="button"
-                      onClick={() => requestSavedAccount(account)}
-                      aria-pressed={selected}
-                      className={cn(
-                        "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-                        selected
-                          ? "border-brand/40 bg-brand/10 text-navy"
-                          : "border-brand/20 bg-surface text-navy hover:border-brand/40",
-                      )}
-                    >
-                      <span
-                        className={cn("size-2 rounded-full", savedDotStyles[account.providerId])}
-                        aria-hidden="true"
-                      />
-                      {account.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <SavedPills
+                className="mb-2.5"
+                title="Saved Smartcards"
+                items={savedCableAccounts.map((account) => ({
+                  id: account.id,
+                  label: account.label,
+                  selected:
+                    isVerified &&
+                    account.providerId === providerId &&
+                    account.customerId === smartcard,
+                  icon: (
+                    <span
+                      className={cn("size-2 rounded-full", savedDotStyles[account.providerId])}
+                      aria-hidden="true"
+                    />
+                  ),
+                  onClick: () => requestSavedAccount(account),
+                }))}
+              />
 
               {pendingSavedId && (
                 <div

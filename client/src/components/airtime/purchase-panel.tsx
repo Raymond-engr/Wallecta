@@ -5,6 +5,7 @@ import { ShieldCheck, Smartphone, Wifi, X } from "lucide-react";
 import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
 import { PurchaseCta } from "@/components/app/purchase-cta";
+import { SavedPills } from "@/components/app/saved-pills";
 import { toast } from "sonner";
 import { z } from "zod";
 import { FieldError } from "@/components/ui/field-error";
@@ -251,25 +252,19 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
 
         <form onSubmit={handleSubmit} noValidate className="mt-4 flex flex-col gap-4">
           {/* Recent Numbers */}
-          <div>
-            <p className="mb-2 text-xs font-semibold text-navy">Recent Numbers</p>
-            <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {recentNumbers.map((item) => {
-                const net = networkById[item.network];
-                return (
-                  <button
-                    key={item.phone}
-                    type="button"
-                    onClick={() => fillSaved(item.phone, item.network)}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-brand/15 bg-surface px-3 py-1.5 text-[11px] font-semibold text-navy transition-colors hover:bg-brand/10"
-                  >
-                    <NetworkLogo network={net} className="size-4 rounded-full" />
-                    <span className="font-amount tabular-nums">{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <SavedPills
+            title="Recent Numbers"
+            tabular
+            items={recentNumbers.map((item) => {
+              const net = networkById[item.network];
+              return {
+                id: item.phone,
+                label: item.label,
+                icon: <NetworkLogo network={net} className="size-4 rounded-full" />,
+                onClick: () => fillSaved(item.phone, item.network),
+              };
+            })}
+          />
 
           {/* 4-Column Network Grid */}
           <div>
