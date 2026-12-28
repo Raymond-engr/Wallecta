@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, X } from "lucide-react";
+import { X } from "lucide-react";
+import { BackButton } from "@/components/app/back-button";
 import { cn } from "@/lib/utils";
 
 const subscribeMounted = () => () => {};
@@ -158,16 +159,7 @@ export function Sheet({
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-navy/20 sm:hidden" aria-hidden="true" />
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            {onBack && (
-              <button
-                type="button"
-                onClick={onBack}
-                aria-label={backLabel}
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-navy transition-colors hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                <ArrowLeft className="size-4" aria-hidden="true" />
-              </button>
-            )}
+            {onBack && <BackButton ariaLabel={backLabel} onClick={onBack} />}
             <h2 id={titleId} className="truncate text-base font-bold text-navy">
               {title}
             </h2>
