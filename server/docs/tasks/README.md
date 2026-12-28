@@ -3,10 +3,15 @@
 Every area of the backend has one brief in this folder. A model takes **one** brief, does it, and
 hands over. This file is the map and the rules that apply to every brief.
 
-## State (2026-12-15)
+## State (2026-12-24)
 
-Done: `foundation`, `platform-core`. Not started: everything below. The first database migration
-is created by the owner (`PRISMA_POSTGRES_GUIDE.md`); until then database tests run with `prisma db push`.
+**Done and merged:** `foundation`, `platform-core`, `platform-followups`, `wallet`, `identity`, `comms`.
+The first migration exists and CI applies it with `prisma migrate deploy`.
+
+**Not started:** `integration-cleanup`, `bills`, `kyc`, `esims`, `giftcards`, `flights`, `cards`, `crypto`, `admin`.
+
+**Integrator work** (contracts for the frontend, doc sync, owner decisions) is tracked in
+[`../continue/contract-sync.md`](../continue/contract-sync.md).
 
 ## Order and parallelism
 
@@ -16,6 +21,7 @@ is created by the owner (`PRISMA_POSTGRES_GUIDE.md`); until then database tests 
 | 1 | [`wallet.md`](wallet.md) | `wallet` | followups | identity, comms |
 | 1 | [`identity.md`](identity.md) | `identity` (auth and users) | followups | wallet, comms |
 | 1 | [`comms.md`](comms.md) | `comms` (notifications, receipts, support) | followups | wallet, identity |
+| 1.5 | [`integration-cleanup.md`](integration-cleanup.md) | `integration-cleanup` | wave 1 merged | bills, kyc, esims, giftcards |
 | 2 | [`bills.md`](bills.md) | `bills` | wallet | kyc, esims |
 | 2 | [`kyc.md`](kyc.md) | `kyc` | identity | bills, esims |
 | 2 | [`esims.md`](esims.md) | `esims` | wallet | bills, kyc |
@@ -28,6 +34,21 @@ is created by the owner (`PRISMA_POSTGRES_GUIDE.md`); until then database tests 
 Phase 1 of the product is waves 0 to 2 plus admin; phase 2 is flights, cards and crypto. Wave 1 can
 start together because the wallet interface is already frozen in `CONTRACTS.md` section 8
 (platform-core ships it as stubs). Code against the stubs; the integrator runs everything together after merging.
+
+## What waves 0 and 1 give you (all real now)
+
+- **Wallet** (`modules/wallet`): `reserveDebit`, `beginProviderCall`, `settleTransaction`, `openCredit`, `creditNow`,
+  `debitNow`, `refundTransaction`, `transferP2P`, `requestBankPayout`, `getTransactionByReference`,
+  `registerStatusResolver`, `getWithdrawalFee`, `notifyWalletChange`. Read the "Rules for modules that
+  sell things" in `docs/handoff/wallet.md` before you write a purchase flow.
+- **Receipts:** `registerReceiptSource(category, fn)` at module load; decrypt your own secrets there, only for the owner.
+- **Notifications:** `enqueueNotification` with `NOTIFICATION_TYPES`; never put codes, tokens or PINs in a payload.
+- **Pricing:** `getFxRate`, `getMarkup`, `applyMarkup` (they throw in production until `pricing.*` settings exist). Store the snapshot.
+- **Storage:** `getStorageProvider()` (encrypted local adapter and an in-memory one), with `read(key)`.
+- **Identity:** `getUserContact`, `findUserByHandle`, `setKycTier`, the PIN and OTP middleware, `x-device-id`.
+- **Support:** `createTicket`. **Config:** public `GET /config`.
+- Tests: integration tests run against PostgreSQL and Redis (`docker compose up -d`); `deleteUsers()` truncates the
+  whole test database, so create what a test needs inside that test.
 
 ## Rules for every brief
 

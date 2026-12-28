@@ -330,3 +330,16 @@ Table-access exceptions to "owner only":
 - `common/middleware` reads `User` and updates the PIN counters; `idempotent()` owns `IdempotencyKey`.
 - `common/utils` writes `AuditLog` and reads `SystemSetting` (`admin` edits it).
 - `webhooks` owns `WebhookEvent`.
+
+## 13. Additions made by waves 0 and 1
+
+What the code now exports or serves beyond sections 6 to 12. The exact signatures are in the area's handoff.
+
+| Area | Addition | Where it is described |
+|---|---|---|
+| platform-followups | `StorageProvider.read(key)`; `getFxRate`, `getMarkup`, `applyMarkup` (return `{ value, snapshot }`; settings `pricing.fx.<PAIR>`, `pricing.markups.<category>`); setting `bills.minAirtimeNgn`; `GET /api/v1/config` (`{ features, limits: { tier0DailyNgn, minAirtimeNgn } }`, cached 60 s, weak ETag) | `docs/handoff/platform-followups.md` |
+| wallet | `getTransactionByReference`, `getWithdrawalFee`, `notifyWalletChange`, `BankPayoutRequest.bank.bankName?`, `transferP2P({ idempotencyKey?, reference? })`, `reserveDebit({ useBonus })`, `ledgerCheck()`, `revenueCheck()`; admin routes under `/api/v1/admin/wallet`; webhook `POST /api/webhooks/paystack` | `docs/handoff/wallet.md` |
+| identity | `UserContact.isReviewSandbox`; `resetReviewSandbox`; routes `POST /auth/pin/otp`, `POST /auth/refresh` (cookie on web, body on mobile), `POST /auth/logout`, `DELETE /users/push-token`; header `x-device-id` is required on login for real users; Redis keys for sessions, refresh tokens, devices and OTP cooldowns | `docs/handoff/identity.md` |
+| comms | `registerReceiptSource(category, fn)`, `NOTIFICATION_TYPES`, the `Receipt` shape, `GET /receipts/:reference` and `GET /receipts/:reference/pdf`, support routes (user `GET /support/tickets`; staff `GET /api/v1/admin/support/tickets`), the `notification:new` payload; the `in_app` channel means a row plus the socket event | `docs/handoff/comms.md` |
+
+Transaction PIN is **4 digits** (decision D-27). One-time email codes are 6 digits.
