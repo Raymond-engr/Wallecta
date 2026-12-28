@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BackButton } from "@/components/app/back-button";
+import { PageHeader } from "@/components/app/page-header";
 import { redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { AccountInformation } from "@/components/settings/account-information";
 import { BeneficiariesPanel } from "@/components/settings/beneficiaries-panel";
 import { settingsSections } from "@/components/settings/data";
@@ -16,9 +16,8 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Settings" };
 
 /**
- * Mobile (`< xl`): list-and-detail flow (`/settings` shows the list,
- * `/settings?section=<id>` shows a top-left Back button + the section content).
- * Desktop (`xl+`): two-column layout (420 / 680, 9px gap).
+ * Single centered list-and-detail flow at all widths: `/settings` shows the
+ * list, `/settings?section=<id>` shows a top-left Back button + the section content.
  */
 export default async function SettingsPage({
   searchParams,
@@ -33,30 +32,23 @@ export default async function SettingsPage({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:gap-8">
-      <div className={hasExplicitSection ? "hidden xl:block" : "block"}>
+      <div className={hasExplicitSection ? "hidden" : "block"}>
         <SettingsHeader />
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,420fr)_minmax(0,680fr)] xl:gap-x-[9px]">
+      <div className="grid grid-cols-1 items-start gap-4">
         <SettingsNav active={active.id} hasExplicitSection={hasExplicitSection} />
 
         <div
           className={cn(
             "min-w-0 grid-cols-1 gap-3",
-            hasExplicitSection ? "grid" : "hidden xl:grid",
+            hasExplicitSection ? "grid" : "hidden",
           )}
         >
           {hasExplicitSection && (
-            <div className="flex items-center gap-3 pb-1 xl:hidden">
-              <Link
-                href="/settings"
-                aria-label="Back to settings"
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-navy/15 bg-canvas px-3.5 text-xs font-semibold text-navy transition-colors hover:bg-brand/5"
-              >
-                <ArrowLeft className="size-4" aria-hidden />
-                <span>Settings</span>
-              </Link>
-              <h1 className="truncate text-lg font-bold text-navy">{active.title}</h1>
+            <div className="flex items-center gap-3 pb-1">
+              <BackButton href="/settings" ariaLabel="Back to settings" />
+              <PageHeader className="min-w-0" title={active.title} />
             </div>
           )}
 

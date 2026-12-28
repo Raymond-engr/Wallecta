@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { Change } from "@/components/app/change";
 import { formatNaira } from "@/lib/money";
@@ -9,12 +8,13 @@ import { cn } from "@/lib/utils";
 import { useGetWalletOverviewQuery } from "@/store/api/walletApi";
 
 const yLabels = ["₦400k", "₦300k", "₦200k", "₦100k", "₦0"];
+const xTicks = [0, 32, 58, 86];
 const xLabels = [
-  { text: "Aug 22", left: 59 },
-  { text: "Aug 24", left: 111 },
-  { text: "Aug 26", left: 202 },
-  { text: "Aug 28", left: 296 },
-];
+  { text: "Aug 22", at: xTicks[0], align: "start" },
+  { text: "Aug 24", at: xTicks[1], align: "center" },
+  { text: "Aug 26", at: xTicks[2], align: "center" },
+  { text: "Aug 28", at: xTicks[3], align: "center" },
+] as const;
 
 export function VolumeChart() {
   const [range, setRange] = useState<7 | 30>(30);
@@ -72,60 +72,98 @@ export function VolumeChart() {
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div
-          role="img"
-          aria-label={`Line chart of total volume for the last ${range} days, ending at ₦312,450`}
-          className="relative mx-auto h-[208px] w-[372px]"
-        >
-          {yLabels.map((label, i) => (
+      <div
+        role="img"
+        aria-label={`Line chart of total volume for the last ${range} days, ending at ₦312,450`}
+        className="relative mt-4 h-[232px] w-full sm:h-[256px]"
+      >
+        <div className="absolute bottom-6 left-11 right-1 top-2">
+          {yLabels.map((label, index) => (
             <p
               key={label}
-              style={{ top: i * 42 }}
-              className="absolute left-1 w-[46px] font-amount text-[11px] font-bold leading-[18px] text-navy/70"
+              style={{ top: `${(index / (yLabels.length - 1)) * 100}%` }}
+              className="absolute right-full mr-2 w-9 -translate-y-1/2 text-right font-amount text-[11px] font-bold leading-none text-navy/70"
             >
               {label}
             </p>
           ))}
-          {[8, 51, 94, 137, 180].map((top) => (
+
+          {yLabels.map((label, index) => (
             <span
-              key={top}
+              key={label}
               aria-hidden
-              style={{ top }}
-              className="absolute left-14 h-px w-[297px] bg-navy/10"
+              style={{ top: `${(index / (yLabels.length - 1)) * 100}%` }}
+              className="absolute left-0 right-0 h-px bg-navy/10"
             />
           ))}
-          {[57, 121, 217, 313].map((left) => (
+
+          {xTicks.map((tick) => (
             <span
-              key={left}
+              key={tick}
               aria-hidden
-              style={{ left }}
-              className="absolute top-[7px] h-[173px] w-px bg-navy/10"
+              style={{ left: `${tick}%` }}
+              className="absolute bottom-0 top-0 w-px bg-navy/10"
             />
           ))}
-          <div
-            aria-hidden
-            className="absolute left-[58px] top-[5px] h-[175px] w-[295px] overflow-hidden"
-          >
-            <Image
-              src="/images/transactions/insights-wave.svg"
-              alt=""
-              width={313}
-              height={142}
-              className="absolute left-[-9px] top-[32px] max-w-none"
-            />
-            <div className="absolute left-[212px] top-[25px] grid h-5 w-[66px] place-items-center rounded bg-brand font-amount text-[11px] font-semibold text-white shadow-[0_4px_4px_0_rgba(47,47,228,0.2)]">
-              ₦312,450
-            </div>
-            <span className="absolute left-[250px] top-[44px] h-[8px] w-[10px] bg-brand [clip-path:polygon(0_0,100%_0,50%_100%)]" />
-            <span className="absolute left-[250.4px] top-[58.4px] box-border size-[9.23px] rounded-full border-[1.23px] border-surface bg-brand" />
+
+          <div className="absolute inset-0 overflow-hidden" aria-hidden>
+            <svg
+              viewBox="0 0 313 142"
+              preserveAspectRatio="none"
+              className="h-full w-full overflow-visible"
+            >
+              <defs>
+                <linearGradient
+                  id="volume-fill"
+                  x1="156.5"
+                  y1="1"
+                  x2="156.5"
+                  y2="141"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stopColor="var(--brand)" />
+                  <stop offset="1" stopColor="var(--brand)" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient
+                  id="volume-stroke"
+                  x1="156.5"
+                  y1="1"
+                  x2="156.5"
+                  y2="141"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0.40167" stopColor="var(--brand)" />
+                  <stop offset="1" stopColor="var(--brand)" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M65.3448 100.114C43.8899 115.941 1 126.042 1 126.042V141H312V27.317C312 27.317 309.718 4.64581 298.059 1.38936C282.706 -2.89844 291.055 29.5616 275.538 33.3004C262.061 36.5474 256.199 20.7253 242.293 21.3337C213.078 22.6119 235.075 81.7223 205.831 82.1641C181.845 82.5264 185.842 42.8986 161.862 42.2753C129.464 41.4332 158.105 118.645 126.472 112.081C105.787 107.788 114.273 69.8634 93.2276 72.1919C77.3372 73.95 77.8816 90.866 65.3448 100.114Z"
+                fill="url(#volume-fill)"
+                stroke="url(#volume-stroke)"
+                strokeWidth="2"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
           </div>
-          {xLabels.map(({ text, left }) => (
+
+          <div className="absolute left-[82.7%] top-[18.3%] -translate-x-1/2 -translate-y-1/2">
+            <span className="block size-[9px] rounded-full border-[1.23px] border-surface bg-brand" />
+            <div className="absolute bottom-full left-1/2 mb-[11px] flex -translate-x-1/2 flex-col items-center">
+              <span className="grid h-5 min-w-[66px] place-items-center whitespace-nowrap rounded bg-brand px-2 font-amount text-[11px] font-semibold leading-none text-white shadow-[0_4px_4px_0_rgba(47,47,228,0.2)]">
+                ₦312,450
+              </span>
+              <span className="block h-2 w-[10px] bg-brand [clip-path:polygon(0_0,100%_0,50%_100%)]" />
+            </div>
+          </div>
+
+          {xLabels.map(({ text, at, align }) => (
             <p
               key={text}
-              aria-hidden
-              style={{ left }}
-              className="absolute top-[186px] w-[44px] text-[11px] text-navy/70"
+              style={{ left: `${at}%` }}
+              className={cn(
+                "absolute top-full mt-2 whitespace-nowrap text-[11px] leading-none text-navy/70",
+                align === "center" && "-translate-x-1/2",
+              )}
             >
               {text}
             </p>

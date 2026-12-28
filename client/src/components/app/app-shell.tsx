@@ -17,7 +17,7 @@ import { useAppSelector } from "@/store/hooks";
  */
 const allDesktopPrimary = [
   { href: "/dashboard", label: "Home", desktopLabel: "Dashboard", icon: House },
-  { href: "/airtime", label: "Airtime", desktopLabel: "Airtime & Bills", icon: ChartNoAxesColumn },
+  { href: "/airtime", label: "Airtime", desktopLabel: "Airtime & Data", icon: ChartNoAxesColumn },
   { href: "/bills?category=betting", label: "Betting", desktopLabel: "Betting", icon: Trophy },
   { href: "/bills?category=electricity", label: "Electricity", desktopLabel: "Electricity", icon: Zap },
   { href: "/bills?category=cable", label: "TV & Cable", desktopLabel: "TV & Cable", icon: Tv },
@@ -66,17 +66,35 @@ const moreServices = isCompanion
   ? allMoreServices.filter((item) => item.href !== "/crypto")
   : allMoreServices;
 
+const categoryBillPaths = ["/bills/betting", "/bills/electricity", "/bills/cable"];
+
+function navTargetPath(href: string) {
+  const category = href.match(/[?&]category=([^&]+)/)?.[1];
+  if (category === "betting") return "/bills/betting";
+  if (category === "electricity") return "/bills/electricity";
+  if (category === "cable") return "/bills/cable";
+  return href.split("?")[0];
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const user = useAppSelector((s) => s.auth.user);
   const [moreOpen, setMoreOpen] = useState(false);
   const isActive = (href: string) => {
-    const baseHref = href.split("?")[0];
-    return pathname === baseHref || pathname.startsWith(`${baseHref}/`);
+    const target = navTargetPath(href);
+    if (target === "/bills") {
+      const isCategoryPage = categoryBillPaths.some(
+        (path) => pathname === path || pathname.startsWith(`${path}/`),
+      );
+      return pathname === "/bills" || (pathname.startsWith("/bills/") && !isCategoryPage);
+    }
+    return pathname === target || pathname.startsWith(`${target}/`);
   };
   const isMoreActive =
     moreOpen ||
-    ["/crypto", "/cards", "/bills", "/esim", "/flights", "/wallet", "/transactions", "/settings"].some(isActive);
+    ["/crypto", "/cards", "/bills", "/esim", "/flights", "/wallet", "/transactions", "/settings"].some(
+      (href) => (href === "/bills" ? pathname === "/bills" || pathname.startsWith("/bills/") : isActive(href)),
+    );
   const firstName = user?.firstName ?? "Vivian";
   const fullName = user ? `${user.firstName} ${user.lastName}` : "Vivian Verem";
   const accountLabel = user && user.kycTier >= 2 ? "Verified Account" : `Tier ${user?.kycTier ?? 0} Account`;
@@ -108,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     ));
 
   return (
-    <div className="min-h-dvh bg-canvas lg:pl-[264px]">
+    <div id="app-shell" className="min-h-dvh bg-canvas lg:pl-[264px]">
       {/* Fixed desktop sidebar */}
       <aside className="hidden border-r border-navy/5 bg-surface px-[23px] py-7 lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[264px] lg:overflow-y-auto">
         <Link href="/dashboard" className="ml-[19px] inline-block">
@@ -159,7 +177,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 pb-24 lg:pb-6 lg:pl-10 lg:pr-[30px] lg:pt-6">{children}</main>
+        <main className="flex-1 p-4 pb-24 lg:px-10 lg:pb-8 lg:pt-6">
+          <div className="mx-auto w-full max-w-[820px]">{children}</div>
+        </main>
       </div>
 
       {/* Mobile bottom navigation bar: Home · Airtime · Gift Cards · Refer & Earn · More */}
@@ -226,27 +246,43 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setMoreOpen(false)}
                 aria-label="Close more services"
-                className="grid size-8 place-items-center rounded-full bg-surface text-navy transition-colors hover:bg-brand/10"
+                className="grid size-11 place-items-center rounded-full bg-surface text-navy transition-colors hover:bg-brand/10"
               >
                 <X className="size-4" aria-hidden />
               </button>
             </div>
 
             <ul className="mt-4 grid grid-cols-4 gap-x-2 gap-y-3.5">
-              {moreServices.map(({ label, href, icon: Icon }) => (
-                <li key={label}>
-                  <Link
-                    href={href}
-                    onClick={() => setMoreOpen(false)}
-                    className="flex flex-col items-center gap-1.5 py-1 text-center"
-                  >
-                    <span className="grid size-11 place-items-center rounded-2xl bg-surface text-brand transition-transform active:scale-95">
-                      <Icon className="size-5" strokeWidth={1.7} aria-hidden />
-                    </span>
-                    <span className="text-[11px] font-semibold leading-tight text-navy">{label}</span>
-                  </Link>
-                </li>
-              ))}
+              {moreServices.map(({ label, href, icon: Icon }) => {
+                const active = isActive(href);
+                return (
+                  <li key={label}>
+                    <Link
+                      href={href}
+                      onClick={() => setMoreOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className="flex flex-col items-center gap-1.5 py-1 text-center"
+                    >
+                      <span
+                        className={cn(
+                          "grid size-11 place-items-center rounded-2xl transition-transform active:scale-95",
+                          active ? "bg-brand text-white" : "bg-surface text-brand",
+                        )}
+                      >
+                        <Icon className="size-5" strokeWidth={1.7} aria-hidden />
+                      </span>
+                      <span
+                        className={cn(
+                          "text-[11px] leading-tight",
+                          active ? "font-bold text-brand" : "font-semibold text-navy",
+                        )}
+                      >
+                        {label}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         </div>

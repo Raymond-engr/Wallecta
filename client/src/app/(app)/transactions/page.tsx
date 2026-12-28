@@ -9,21 +9,16 @@ export const metadata: Metadata = { title: "Transactions" };
 
 /**
  * Distilled mobile-first Transactions screen.
- * Mobile: Header -> Stats -> Filters & Ledger -> Transaction Insights -> Category Breakdown.
- * Desktop (xl+): Two balanced columns (657fr / 433fr) matching /gift-cards and /crypto.
+ * Single centered column: Header -> Stats -> Volume Chart -> Category Breakdown -> Filters & Ledger.
  */
 export default function TransactionsPage() {
   return (
-    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)] xl:gap-6">
-      <div className="grid min-w-0 grid-cols-1 gap-4">
-        <TransactionsHeader />
-        <TransactionStats />
-        <TransactionsBrowser />
-      </div>
-      <div className="flex min-w-0 flex-col gap-4">
-        <VolumeChart />
-        <TransactionBreakdown />
-      </div>
+    <div className="flex flex-col gap-4">
+      <TransactionsHeader />
+      <TransactionStats />
+      <VolumeChart />
+      <TransactionBreakdown />
+      <TransactionsBrowser />
     </div>
   );
 }

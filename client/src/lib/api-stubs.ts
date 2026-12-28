@@ -8,6 +8,69 @@ import type {
   UpdateProfileArgs,
   UserPreferences,
 } from "@/types/api/auth";
+import { cableProviderById, electricityDiscoById } from "@/lib/bill-catalog";
+import { formatCardMoney, seedVirtualCards } from "@/lib/cards-catalog";
+import { examBoards, MAX_EXAM_PINS } from "@/lib/exam-pins-catalog";
+import {
+  formatIntlLocalAmount,
+  formatIntlRate,
+  intlDestinationById,
+} from "@/lib/intl-airtime-catalog";
+import {
+  computeEsimExpiry,
+  computeEsimTopupExpiry,
+  esimCatalog,
+  formatEsimDataLabel,
+  formatEsimDate,
+} from "@/lib/esim-catalog";
+import type {
+  EsimActivation,
+  EsimDestination,
+  EsimOrderRecord,
+  EsimPlan,
+  EsimPurchaseArgs,
+  EsimPurchaseReceipt,
+  EsimTopupArgs,
+  EsimTopupReceipt,
+} from "@/types/api/esim";
+import type {
+  CardSensitiveDetails,
+  FundVirtualCardArgs,
+  FundVirtualCardReceipt,
+  VirtualCard,
+  VirtualCardActivity,
+} from "@/types/api/cards";
+import {
+  buildFlightFares,
+  FLIGHT_HOLD_MS,
+  FLIGHT_PIN_LENGTH,
+  flightAirportMap,
+  isInternationalFlightRoute,
+  passengerFullName,
+  validateFlightPassengers,
+  validateFlightSearch,
+} from "@/lib/flights-catalog";
+import type {
+  BookFlightArgs,
+  FlightBookingReceipt,
+  FlightFare,
+  FlightFareLock,
+  FlightModificationArgs,
+  FlightModificationReceipt,
+  FlightRevalidateArgs,
+  FlightSearchArgs,
+} from "@/types/api/flights";
+import type {
+  BillHistoryRecord,
+  BillVerification,
+  BillVerifyArgs,
+  BuyExamPinsArgs,
+  BuyIntlAirtimeArgs,
+  ExamPinReceipt,
+  IntlAirtimeReceipt,
+  PayUtilityArgs,
+  UtilityReceipt,
+} from "@/types/api/bills";
 import type { ApiFailure, ApiSuccess } from "@/types/api/common";
 import type { ReferralSummary } from "@/types/api/referrals";
 import type {
@@ -54,6 +117,21 @@ import type {
 
 let stubAvailableNgn = 204678.33;
 const stubBonusNgn = 1250.0;
+
+function cloneVirtualCard(card: VirtualCard): VirtualCard {
+  return {
+    ...card,
+    quickAmounts: [...card.quickAmounts],
+    ledger: card.ledger.map((item) => ({ ...item })),
+  };
+}
+
+const stubVirtualCards: VirtualCard[] = seedVirtualCards.map(cloneVirtualCard);
+
+const stubCardSensitive: Record<string, { number: string; cvv: string }> = {
+  usd: { number: "4242 4242 4242 4821", cvv: "314" },
+  ngn: { number: "4242 4242 4242 7314", cvv: "927" },
+};
 
 const stubUser: AuthUser = {
   id: "usr_vivian_01",
@@ -567,6 +645,35 @@ const stubCryptoOrders: CryptoOrderRecord[] = [
 
 const stubSellQuotes = new Map<string, CryptoSellQuote>();
 
+const stubFlightHolds = new Map<
+  string,
+  { holdId: string; fare: FlightFare; totalNgn: string; expiresAt: number; used: boolean }
+>();
+
+const stubFlightBookings = new Map<string, FlightBookingReceipt>();
+
+function flightSearchArgs(body: unknown): FlightSearchArgs {
+  const raw = (body && typeof body === "object" ? body : {}) as Partial<FlightSearchArgs>;
+  return {
+    from: typeof raw.from === "string" ? raw.from : "",
+    to: typeof raw.to === "string" ? raw.to : "",
+    departDate: typeof raw.departDate === "string" ? raw.departDate : "",
+    returnDate: typeof raw.returnDate === "string" ? raw.returnDate : null,
+    passengers: typeof raw.passengers === "number" ? raw.passengers : 0,
+    cabin: raw.cabin === "business" ? "business" : "economy",
+    trip: raw.trip === "round-trip" ? "round-trip" : "one-way",
+  };
+}
+
+function makeFlightReference(): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  for (let index = 0; index < 6; index += 1) {
+    suffix += alphabet[Math.floor(Math.random() * alphabet.length)];
+  }
+  return `WLT-FL-${suffix}`;
+}
+
 const stubDepositAddresses: Record<CryptoSellQuote["network"], string> = {
   "TRC-20": "TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE",
   "BEP-20": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
@@ -577,6 +684,451 @@ const stubDepositAddresses: Record<CryptoSellQuote["network"], string> = {
 
 export type StubError = { __stubError: true; status: number; body: ApiFailure };
 export type StubResult = ApiSuccess<unknown> | StubError;
+
+const stubBillHistory: BillHistoryRecord[] = [
+  {
+    id: "bill-hist-1",
+    reference: "WLC-ELC-490182",
+    service: "electricity",
+    title: "EKEDC prepaid",
+    subtitle: "•••• 5671 · Dec 15, 2026",
+    amountNgn: "10000.00",
+    dateLabel: "Dec 15, 2026",
+    createdAt: "2026-12-15T09:12:00Z",
+    status: "SUCCESS",
+    token: "1234-5678-9012-3456-7890",
+    details: [
+      { label: "Provider", value: "Eko Electricity (EKEDC)" },
+      { label: "Meter number", value: "0412 334 5671" },
+      { label: "Meter type", value: "Prepaid" },
+      { label: "Account name", value: "ADEYEMI OLUWASEUN" },
+      { label: "Units", value: "44.4 kWh" },
+      { label: "Payment method", value: "NGN Wallet" },
+    ],
+  },
+  {
+    id: "bill-hist-1b",
+    reference: "WLC-ELC-490103",
+    service: "electricity",
+    title: "AEDC prepaid",
+    subtitle: "•••• 0213 · Nov 22, 2026",
+    amountNgn: "5000.00",
+    dateLabel: "Nov 22, 2026",
+    createdAt: "2026-11-22T11:05:00Z",
+    status: "REFUNDED",
+    refundReason: "Meter top-up failed · refund returned to wallet",
+    retryHref: "/bills/electricity?disco=aedc&meter=03418890213&amount=5000&type=prepaid",
+    details: [
+      { label: "Provider", value: "Abuja Electricity (AEDC)" },
+      { label: "Meter number", value: "0341 889 0213" },
+      { label: "Meter type", value: "Prepaid" },
+      { label: "Account name", value: "MUSA ABDULLAHI" },
+      { label: "Refund", value: "₦5,000.00 returned to your wallet" },
+      { label: "Payment method", value: "NGN Wallet" },
+    ],
+  },
+  {
+    id: "bill-hist-2",
+    reference: "WLC-EXM-771902",
+    service: "exam-pins",
+    title: "WAEC PIN ×2",
+    subtitle: "PIN delivered · Dec 12, 2026",
+    amountNgn: "7000.00",
+    dateLabel: "Dec 12, 2026",
+    createdAt: "2026-12-12T13:40:00Z",
+    status: "SUCCESS",
+    pins: [
+      { pin: "WAE-5829-1140", serial: "SN-882741" },
+      { pin: "WAE-5829-1141", serial: "SN-882742" },
+    ],
+    details: [
+      { label: "Board", value: "WAEC" },
+      { label: "Quantity", value: "2 PINs" },
+      { label: "Unit price", value: "₦3,500" },
+      { label: "Payment method", value: "NGN Wallet" },
+    ],
+  },
+  {
+    id: "bill-hist-2b",
+    reference: "WLC-EXM-771684",
+    service: "exam-pins",
+    title: "NECO PIN ×1",
+    subtitle: "PIN delivered · Dec 01, 2026",
+    amountNgn: "1500.00",
+    dateLabel: "Dec 01, 2026",
+    createdAt: "2026-12-01T10:15:00Z",
+    status: "SUCCESS",
+    pins: [{ pin: "NEC-4410-2289", serial: "SN-771604" }],
+    details: [
+      { label: "Board", value: "NECO" },
+      { label: "Quantity", value: "1 PIN" },
+      { label: "Unit price", value: "₦1,500" },
+      { label: "Payment method", value: "NGN Wallet" },
+    ],
+  },
+  {
+    id: "bill-hist-2c",
+    reference: "WLC-EXM-770311",
+    service: "exam-pins",
+    title: "NABTEB PIN ×1",
+    subtitle: "Nov 22, 2026",
+    amountNgn: "1500.00",
+    dateLabel: "Nov 22, 2026",
+    createdAt: "2026-11-22T08:30:00Z",
+    status: "REFUNDED",
+    refundReason: "PIN delivery failed · refund returned to wallet",
+    retryHref: "/bills/exam-pins?exam=nabteb&qty=1",
+    details: [
+      { label: "Board", value: "NABTEB" },
+      { label: "Quantity", value: "1 PIN" },
+      { label: "Unit price", value: "₦1,500" },
+      { label: "Refund", value: "₦1,500.00 returned to your wallet" },
+      { label: "Payment method", value: "NGN Wallet" },
+    ],
+  },
+  {
+    id: "bill-hist-3",
+    reference: "WLC-INT-660418",
+    service: "intl-airtime",
+    title: "Intl airtime · UAE",
+    subtitle: "du · Dec 9, 2026",
+    amountNgn: "8660.00",
+    dateLabel: "Dec 9, 2026",
+    createdAt: "2026-12-09T17:05:00Z",
+    status: "REFUNDED",
+    refundReason: "Number not reachable",
+    retryHref: "/bills/international-airtime?retry=bill-hist-3",
+    details: [
+      { label: "Service", value: "International airtime" },
+      { label: "Recipient", value: "UAE · du" },
+      { label: "Phone number", value: "+971 50 123 4567" },
+      { label: "Recipient gets", value: "AED 20" },
+      { label: "Rate", value: "₦433 / AED 1" },
+      { label: "Refund", value: "₦8,660.00 returned to your wallet" },
+      { label: "Payment method", value: "NGN Wallet" },
+    ],
+  },
+  {
+    id: "bill-hist-4",
+    reference: "WLC-CBL-884120",
+    service: "cable",
+    title: "DStv Compact",
+    subtitle: "•••• 4756 · Dec 8, 2026",
+    amountNgn: "19000.00",
+    dateLabel: "Dec 8, 2026",
+    createdAt: "2026-12-08T11:20:00Z",
+    status: "SUCCESS",
+    details: [
+      { label: "Provider", value: "DStv" },
+      { label: "Package", value: "Compact" },
+      { label: "Smartcard", value: "7029384756" },
+      { label: "Account name", value: "ADEYEMI OLUWASEUN" },
+      { label: "Duration", value: "1 month" },
+      { label: "Active until", value: "Jan 8, 2027" },
+      { label: "Payment method", value: "NGN Wallet" },
+    ],
+  },
+  {
+    id: "bill-hist-5",
+    reference: "WLC-CBL-771245",
+    service: "cable",
+    title: "GOtv Max",
+    subtitle: "•••• 2458 · Dec 2, 2026",
+    amountNgn: "8500.00",
+    dateLabel: "Dec 2, 2026",
+    createdAt: "2026-12-02T16:05:00Z",
+    status: "SUCCESS",
+    details: [
+      { label: "Provider", value: "GOtv" },
+      { label: "Package", value: "Max" },
+      { label: "Smartcard", value: "7030112458" },
+      { label: "Account name", value: "VIVIAN VEREM" },
+      { label: "Duration", value: "1 month" },
+      { label: "Active until", value: "Jan 2, 2027" },
+      { label: "Payment method", value: "NGN Wallet" },
+    ],
+  },
+  {
+    id: "bill-hist-6",
+    reference: "WLC-CBL-660983",
+    service: "cable",
+    title: "StarTimes Super",
+    subtitle: "•••• 7561 · Nov 25, 2026",
+    amountNgn: "9000.00",
+    dateLabel: "Nov 25, 2026",
+    createdAt: "2026-11-25T08:30:00Z",
+    status: "REFUNDED",
+    refundReason: "Activation failed · refund returned to wallet",
+    retryHref: "/bills/cable?provider=startimes&plan=super&customerId=9033847561&months=1",
+    details: [
+      { label: "Provider", value: "StarTimes" },
+      { label: "Package", value: "Super" },
+      { label: "Smartcard", value: "9033847561" },
+      { label: "Account name", value: "ADEYEMI OLUWASEUN" },
+      { label: "Duration", value: "1 month" },
+      { label: "Refund", value: "₦9,000.00 returned to your wallet" },
+      { label: "Payment method", value: "NGN Wallet" },
+    ],
+  },
+  {
+    id: "bill-hist-7",
+    reference: "WLC-BET-338104",
+    service: "betting",
+    title: "Bet9ja wallet",
+    subtitle: "•••• 1330 · OKONKWO CHINEDU · Dec 8, 2026",
+    amountNgn: "10000.00",
+    dateLabel: "Dec 8, 2026",
+    createdAt: "2026-12-08T14:15:00Z",
+    status: "SUCCESS",
+    details: [
+      { label: "Platform", value: "Bet9ja" },
+      { label: "Betting account", value: "8094 221 330" },
+      { label: "Account name", value: "OKONKWO CHINEDU" },
+      { label: "Payment method", value: "NGN Wallet" },
+    ],
+  },
+  {
+    id: "bill-hist-8",
+    reference: "WLC-BET-227451",
+    service: "betting",
+    title: "SportyBet wallet",
+    subtitle: "•••• 5780 · BALOGUN FATIMA · Dec 2, 2026",
+    amountNgn: "5000.00",
+    dateLabel: "Dec 2, 2026",
+    createdAt: "2026-12-02T10:30:00Z",
+    status: "SUCCESS",
+    details: [
+      { label: "Platform", value: "SportyBet" },
+      { label: "Betting account", value: "9012 445 780" },
+      { label: "Account name", value: "BALOGUN FATIMA" },
+      { label: "Payment method", value: "NGN Wallet" },
+    ],
+  },
+  {
+    id: "bill-hist-9",
+    reference: "WLC-BET-990216",
+    service: "betting",
+    title: "1xBet wallet",
+    subtitle: "•••• 8903 · EZE SOMTOCHUKWU · Nov 27, 2026",
+    amountNgn: "2500.00",
+    dateLabel: "Nov 27, 2026",
+    createdAt: "2026-11-27T19:45:00Z",
+    status: "REFUNDED",
+    refundReason: "Funding failed · refund returned to wallet",
+    retryHref: "/bills/betting?platform=1xbet&customerId=7742118903&amount=2500",
+    details: [
+      { label: "Platform", value: "1xBet" },
+      { label: "Betting account", value: "7742 118 903" },
+      { label: "Account name", value: "EZE SOMTOCHUKWU" },
+      { label: "Refund", value: "₦2,500.00 returned to your wallet" },
+      { label: "Payment method", value: "NGN Wallet" },
+    ],
+  },
+];
+
+const electricityProviderNames: Record<string, string> = {
+  ikedc: "Ikeja Electric (IKEDC)",
+  ekedc: "Eko Electricity (EKEDC)",
+  aedc: "Abuja Electricity (AEDC)",
+  phed: "Port Harcourt Electricity (PHED)",
+  ibedc: "Ibadan Electricity (IBEDC)",
+  kedco: "Kano Electricity (KEDCO)",
+};
+
+const bettingProviderNames: Record<string, string> = {
+  bet9ja: "Bet9ja",
+  sportybet: "SportyBet",
+  "1xbet": "1xBet",
+  betking: "BetKing",
+  "22bet": "22Bet",
+  nairabet: "NairaBet",
+};
+
+const customerNames = [
+  "ADEYEMI OLUWASEUN",
+  "VIVIAN VEREM",
+  "CHINEDU OKAFOR",
+  "FATIMA ABDULLAHI",
+  "TUNDE ADEBAYO",
+];
+
+const savedCustomerNames: Record<string, string> = {
+  "7029384756": "ADEYEMI OLUWASEUN",
+  "7030112458": "VIVIAN VEREM",
+  "9033847561": "ADEYEMI OLUWASEUN",
+  "5520884190": "VIVIAN VEREM",
+  "8094221330": "OKONKWO CHINEDU",
+  "9012445780": "BALOGUN FATIMA",
+  "7742118903": "EZE SOMTOCHUKWU",
+  "6620559114": "ADEWALE TOBI",
+  "04123345671": "ADEYEMI OLUWASEUN",
+  "05231178902": "OKAFOR CHIAMAKA",
+  "03418890213": "MUSA ABDULLAHI",
+  "07125560918": "EBIOWEI TAMUNO",
+};
+
+function buildEsimActivation(code: string, dataGb: number, seed: string): EsimActivation {
+  const smdpAddress = "rsp.wallecta.com";
+  const dataTag = formatEsimDataLabel(dataGb).replace(/\s+/g, "");
+  const activationCode = `WLT-${code}-${dataTag}`;
+  const digits = Number.parseInt(seed.replace(/\D/g, "").slice(-12) || "0", 10);
+  const iccid = `8925403${String(digits).padStart(12, "0").slice(-12)}`;
+  const lpa = `LPA:1$${smdpAddress}$${activationCode}`;
+  return {
+    iccid,
+    lpa,
+    smdpAddress,
+    activationCode,
+    qrCodeUrl: `https://qr.wallecta.com/esim/${code.toLowerCase()}-${dataTag.toLowerCase()}.png`,
+    oneTapInstallUrl: `https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=${encodeURIComponent(lpa)}`,
+  };
+}
+
+function esimOrderdates(expiresAt: string) {
+  return {
+    expiresAt,
+    activeUntilLabel: `Expires ${formatEsimDate(expiresAt)}`,
+  };
+}
+
+const stubEsimOrders: EsimOrderRecord[] = [
+  {
+    id: "esim-ord-1",
+    reference: "WLC-ESM-604122",
+    destinationId: "us",
+    destinationCode: "US",
+    destinationName: "United States",
+    region: "North America",
+    planId: "us-3gb-15d",
+    dataGb: 3,
+    dataLabel: "3 GB",
+    validityDays: 15,
+    amountNgn: "14000.00",
+    balanceAfterNgn: "190678.33",
+    status: "SUCCESS",
+    email: "vivian@wallecta.com",
+    dateLabel: "Nov 30, 2026",
+    createdAt: "2026-11-30T09:20:00Z",
+    ...esimOrderdates("2026-12-15T09:20:00Z"),
+    activation: buildEsimActivation("US", 3, "112233445566"),
+  },
+  {
+    id: "esim-ord-2",
+    reference: "WLC-ESM-511804",
+    destinationId: "gb",
+    destinationCode: "GB",
+    destinationName: "United Kingdom",
+    region: "Europe",
+    planId: "gb-1gb-7d",
+    dataGb: 1,
+    dataLabel: "1 GB",
+    validityDays: 7,
+    amountNgn: "8500.00",
+    balanceAfterNgn: "187678.33",
+    status: "SUCCESS",
+    email: "vivian@wallecta.com",
+    dateLabel: "Oct 12, 2026",
+    createdAt: "2026-10-12T11:05:00Z",
+    ...esimOrderdates("2026-10-19T11:05:00Z"),
+    activation: buildEsimActivation("GB", 1, "223344556677"),
+  },
+  {
+    id: "esim-ord-3",
+    reference: "WLC-ESM-498210",
+    destinationId: "ae",
+    destinationCode: "AE",
+    destinationName: "United Arab Emirates",
+    region: "Middle East",
+    planId: "ae-5gb-30d",
+    dataGb: 5,
+    dataLabel: "5 GB",
+    validityDays: 30,
+    amountNgn: "21500.00",
+    status: "REFUNDED",
+    email: "vivian@wallecta.com",
+    dateLabel: "Oct 3, 2026",
+    createdAt: "2026-10-03T16:40:00Z",
+    ...esimOrderdates("2026-11-02T16:40:00Z"),
+    refundReason: "eSIM issuance failed · refund returned to wallet",
+  },
+];
+
+function stubEsimDestination(idOrCode: string): EsimDestination | undefined {
+  const needle = idOrCode.trim().toLowerCase();
+  return esimCatalog.find(
+    (destination) => destination.id === needle || destination.code.toLowerCase() === needle,
+  );
+}
+
+function stubNowLabel(date = new Date()) {
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(date);
+}
+
+function stubShortDate(date = new Date()) {
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(date);
+}
+
+function stubCustomerName(customerId: string) {
+  const digits = customerId.replace(/\D/g, "");
+  if (savedCustomerNames[digits]) return savedCustomerNames[digits];
+  const last = Number(digits.slice(-1)) || 0;
+  return customerNames[last % customerNames.length];
+}
+
+function stubProviderName(service: BillVerifyArgs["service"], providerId: string) {
+  if (service === "cable") return cableProviderById(providerId).name;
+  if (service === "electricity") return electricityProviderNames[providerId] ?? "Electricity provider";
+  return bettingProviderNames[providerId] ?? "Betting platform";
+}
+
+function maskTail(value: string, visible = 4) {
+  const digits = value.replace(/\D/g, "");
+  return `•••• ${digits.slice(-visible)}`;
+}
+
+function generateToken() {
+  const groups: string[] = [];
+  for (let g = 0; g < 5; g += 1) {
+    let group = "";
+    for (let i = 0; i < 4; i += 1) group += Math.floor(Math.random() * 10);
+    groups.push(group);
+  }
+  return groups.join("-");
+}
+
+function generateExamCode(groups: number) {
+  const parts: string[] = [];
+  for (let g = 0; g < groups; g += 1) {
+    let part = "";
+    for (let i = 0; i < 4; i += 1) part += Math.floor(Math.random() * 10);
+    parts.push(part);
+  }
+  return parts.join(" ");
+}
+
+function headerValue(args: string | FetchArgs, name: string): string | null {
+  if (typeof args === "string") return null;
+  const headers = (args as { headers?: unknown }).headers;
+  if (!headers) return null;
+  const lower = name.toLowerCase();
+  if (typeof Headers !== "undefined" && headers instanceof Headers) return headers.get(name);
+  if (Array.isArray(headers)) {
+    const entry = headers.find((pair) => Array.isArray(pair) && String(pair[0]).toLowerCase() === lower);
+    return entry ? String(entry[1]) : null;
+  }
+  if (typeof headers === "object") {
+    const record = headers as Record<string, string>;
+    const key = Object.keys(record).find((item) => item.toLowerCase() === lower);
+    return key ? record[key] : null;
+  }
+  return null;
+}
+
+function isUtilityPayload(body: unknown): body is PayUtilityArgs {
+  if (!body || typeof body !== "object") return false;
+  const service = (body as { service?: unknown }).service;
+  return service === "electricity" || service === "cable" || service === "betting";
+}
 
 function ok<T>(data: T, message = "Success"): ApiSuccess<T> {
   return { success: true, message, data };
@@ -892,6 +1444,458 @@ export function resolveApiStub(args: string | FetchArgs): StubResult | null {
   if (url.startsWith("/bills/recent-purchases") && method === "GET") {
     return ok<AirtimePurchaseRecord[]>([...stubAirtimePurchases]);
   }
+  if (url === "/bills/verify" && method === "POST") {
+    const payload = body as BillVerifyArgs;
+    const digits = payload.customerId.replace(/\D/g, "");
+    const requiredLength = payload.service === "electricity" ? 11 : 10;
+    if (digits.length !== requiredLength) {
+      return fail(
+        400,
+        "INVALID_CUSTOMER_ID",
+        payload.service === "electricity"
+          ? "Enter a valid 11-digit meter number to verify."
+          : "Enter a valid 10-digit number to verify.",
+        "customerId",
+      );
+    }
+    if (/^0+$/.test(digits)) {
+      return fail(
+        404,
+        "CUSTOMER_NOT_FOUND",
+        "We couldn't find an account with that number. Check it and try again.",
+        "customerId",
+      );
+    }
+    const providerName = stubProviderName(payload.service, payload.provider);
+    let meta: string | undefined;
+    let currentPlanId: string | undefined;
+    if (payload.service === "cable") {
+      const renews = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+      meta = `Active · renews ${stubShortDate(renews)}`;
+      const provider = cableProviderById(payload.provider);
+      const knownPlanIds: Record<string, string> = {
+        "7029384756": "compact",
+        "7030112458": "max",
+        "9033847561": "super",
+        "5520884190": "entertainment",
+      };
+      currentPlanId =
+        knownPlanIds[digits] ??
+        provider.plans.find((plan) => plan.popular)?.id ??
+        provider.plans[0]?.id;
+    } else if (payload.service === "electricity") {
+      const disco = electricityDiscoById(payload.provider);
+      meta = `${disco.band} · ${disco.address}`;
+    } else {
+      meta = payload.provider === "1xbet" ? "Account active · Verified" : "Account active · KYC verified";
+    }
+    const verification: BillVerification = {
+      customerName: stubCustomerName(digits),
+      providerName,
+      customerId: digits,
+      meta,
+      currentPlanId,
+    };
+    return ok<BillVerification>(verification, `${providerName} account verified`);
+  }
+  if (url === "/bills/history" && method === "GET") {
+    return ok<BillHistoryRecord[]>([...stubBillHistory], "Bill history loaded");
+  }
+  if (url === "/bills/exam-pins" && method === "POST") {
+    const payload = body as BuyExamPinsArgs;
+    const pin = headerValue(args, "x-transaction-pin");
+    if (!pin || !/^\d{4}$/.test(pin)) {
+      return fail(400, "INVALID_PIN", "Enter your 4-digit transaction PIN.", "pin");
+    }
+    if (pin === "0000") {
+      return fail(401, "INVALID_PIN", "Incorrect transaction PIN.", "pin");
+    }
+
+    const board = examBoards.find((item) => item.id === payload.boardId);
+    if (!board) {
+      return fail(404, "EXAM_NOT_FOUND", "Choose an exam body to continue.", "boardId");
+    }
+    const quantity = Number(payload.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_EXAM_PINS) {
+      return fail(
+        400,
+        "INVALID_QUANTITY",
+        `Choose between 1 and ${MAX_EXAM_PINS} PINs.`,
+        "quantity",
+      );
+    }
+
+    const unitPrice = Number(board.priceNgn);
+    const amountNum = unitPrice * quantity;
+    if (amountNum > stubAvailableNgn + 0.005) {
+      return fail(
+        400,
+        "INSUFFICIENT_FUNDS",
+        "Your wallet balance is too low for this order. Top up your wallet and try again.",
+      );
+    }
+
+    stubAvailableNgn = Math.round((stubAvailableNgn - amountNum) * 100) / 100;
+    const now = new Date();
+    const createdAt = now.toISOString();
+    const dateLabel = stubNowLabel(now);
+    const reference = `WLC-EXM-${Date.now().toString().slice(-6)}`;
+    const amountNgn = amountNum.toFixed(2);
+    const unitPriceLabel = `₦${unitPrice.toLocaleString("en-US")}`;
+    const pins = Array.from({ length: quantity }, () => ({
+      pin: generateExamCode(3),
+      serial: generateExamCode(4),
+    }));
+    const receipt: ExamPinReceipt = {
+      reference,
+      boardId: board.id,
+      boardName: board.name,
+      quantity,
+      unitPriceNgn: board.priceNgn,
+      totalNgn: amountNgn,
+      status: "SUCCESS",
+      pins,
+      dateLabel,
+    };
+
+    stubBillHistory.unshift({
+      id: `bill-hist-${Date.now()}`,
+      reference,
+      service: "exam-pins",
+      title: `${board.shortName} PIN ×${quantity}`,
+      subtitle: `PIN delivered · ${dateLabel}`,
+      amountNgn,
+      dateLabel,
+      createdAt,
+      status: "SUCCESS",
+      pins,
+      details: [
+        { label: "Board", value: board.shortName },
+        { label: "Quantity", value: `${quantity} ${quantity === 1 ? "PIN" : "PINs"}` },
+        { label: "Unit price", value: unitPriceLabel },
+        { label: "Payment method", value: "NGN Wallet" },
+      ],
+    });
+
+    stubTransactions.unshift({
+      id: `tx-${Date.now()}`,
+      reference,
+      title: `${board.shortName} Result Checker`,
+      category: "BILLS",
+      categoryLabel: "Exam PINs",
+      detail: `${quantity} ${quantity === 1 ? "PIN" : "PINs"}`,
+      amount: amountNgn,
+      fee: "0.00",
+      direction: "DEBIT",
+      status: "SUCCESS",
+      createdAt,
+      createdAtLabel: "Just now",
+    });
+
+    return ok<ExamPinReceipt>(receipt, `${board.shortName} PIN${quantity === 1 ? "" : "s"} ready`);
+  }
+  if (url === "/bills/international-airtime" && method === "POST") {
+    const payload = body as BuyIntlAirtimeArgs;
+    const pin = headerValue(args, "x-transaction-pin");
+    if (!pin || !/^\d{4}$/.test(pin)) {
+      return fail(400, "INVALID_PIN", "Enter your 4-digit transaction PIN.", "pin");
+    }
+    if (pin === "0000") {
+      return fail(401, "INVALID_PIN", "Incorrect transaction PIN.", "pin");
+    }
+
+    const destination = intlDestinationById(payload.destinationId);
+    if (!destination) {
+      return fail(
+        404,
+        "DESTINATION_NOT_FOUND",
+        "Choose a destination country to continue.",
+        "destinationId",
+      );
+    }
+    const carrier = destination.carriers.find((item) => item.id === payload.carrierId);
+    if (!carrier) {
+      return fail(
+        404,
+        "CARRIER_NOT_FOUND",
+        `Choose a ${destination.country} operator to continue.`,
+        "carrierId",
+      );
+    }
+
+    const phone = String(payload.phone ?? "").replace(/\D/g, "");
+    if (phone.length < 7 || phone.length > 12) {
+      return fail(
+        400,
+        "INVALID_PHONE",
+        "Enter a valid recipient number (7–12 digits).",
+        "phone",
+      );
+    }
+
+    const amountLocal = Number(payload.amountLocal);
+    if (!Number.isFinite(amountLocal) || amountLocal < destination.minAmount) {
+      return fail(
+        400,
+        "INVALID_AMOUNT",
+        `Enter at least ${formatIntlLocalAmount(destination, destination.minAmount)} of airtime.`,
+        "amountLocal",
+      );
+    }
+    if (amountLocal > destination.maxAmount) {
+      return fail(
+        400,
+        "AMOUNT_LIMIT",
+        `Maximum ${formatIntlLocalAmount(destination, destination.maxAmount)} per top-up.`,
+        "amountLocal",
+      );
+    }
+
+    const amountNgnNum = Math.round(amountLocal * Number(destination.rateNgnPerUnit) * 100) / 100;
+    if (amountNgnNum > stubAvailableNgn + 0.005) {
+      return fail(
+        400,
+        "INSUFFICIENT_FUNDS",
+        "Your wallet balance is too low for this top-up. Add funds and try again.",
+      );
+    }
+
+    stubAvailableNgn = Math.round((stubAvailableNgn - amountNgnNum) * 100) / 100;
+    const now = new Date();
+    const createdAt = now.toISOString();
+    const dateLabel = stubNowLabel(now);
+    const reference = `WLC-INT-${Date.now().toString().slice(-6)}`;
+    const amountNgn = amountNgnNum.toFixed(2);
+    const localLabel = formatIntlLocalAmount(destination, amountLocal);
+    const rateLabel = formatIntlRate(destination);
+    const formattedPhone = `${destination.dialCode} ${phone}`;
+    const receipt: IntlAirtimeReceipt = {
+      reference,
+      destinationId: destination.id,
+      country: destination.country,
+      currency: destination.currency,
+      carrier: carrier.name,
+      phone: formattedPhone,
+      amountLocal,
+      amountNgn,
+      rateNgnPerUnit: destination.rateNgnPerUnit,
+      status: "SUCCESS",
+      dateLabel,
+    };
+
+    stubBillHistory.unshift({
+      id: `bill-hist-${Date.now()}`,
+      reference,
+      service: "intl-airtime",
+      title: `Intl airtime · ${destination.country}`,
+      subtitle: `${carrier.name} · ${dateLabel}`,
+      amountNgn,
+      dateLabel,
+      createdAt,
+      status: "SUCCESS",
+      details: [
+        { label: "Service", value: "International airtime" },
+        { label: "Recipient", value: `${destination.country} · ${carrier.name}` },
+        { label: "Phone number", value: formattedPhone },
+        { label: "Recipient gets", value: localLabel },
+        { label: "Rate", value: rateLabel },
+        { label: "Payment method", value: "NGN Wallet" },
+      ],
+    });
+
+    stubTransactions.unshift({
+      id: `tx-${Date.now()}`,
+      reference,
+      title: `Intl airtime · ${destination.country}`,
+      category: "BILLS",
+      categoryLabel: "International Airtime",
+      detail: `${carrier.name} · ${formattedPhone}`,
+      amount: amountNgn,
+      fee: "0.00",
+      direction: "DEBIT",
+      status: "SUCCESS",
+      createdAt,
+      createdAtLabel: "Just now",
+    });
+
+    return ok<IntlAirtimeReceipt>(
+      receipt,
+      `${localLabel} airtime sent to ${formattedPhone}`,
+    );
+  }
+  if (url === "/bills/pay" && method === "POST" && isUtilityPayload(body)) {
+    const payload = body;
+    const pin = headerValue(args, "x-transaction-pin");
+    if (!pin || !/^\d{6}$/.test(pin)) {
+      return fail(400, "INVALID_PIN", "Enter your 6-digit transaction PIN.", "pin");
+    }
+    if (pin === "000000") {
+      return fail(401, "INVALID_PIN", "Incorrect transaction PIN.", "pin");
+    }
+
+    const amountNum = Number(payload.amountNgn);
+    if (!Number.isFinite(amountNum) || amountNum <= 0) {
+      return fail(400, "INVALID_AMOUNT", "Enter an amount greater than ₦0.", "amount");
+    }
+    if (amountNum > stubAvailableNgn) {
+      return fail(
+        400,
+        "INSUFFICIENT_FUNDS",
+        "Your wallet balance is too low for this payment. Add funds and try again.",
+      );
+    }
+    if (payload.service === "betting" && amountNum > 500000) {
+      return fail(400, "AMOUNT_LIMIT", "Maximum ₦500,000 per funding.", "amount");
+    }
+    if (payload.service === "electricity" && amountNum < 500) {
+      return fail(400, "INVALID_AMOUNT", "Minimum ₦500 per meter top-up.", "amount");
+    }
+    if (payload.service === "electricity" && amountNum > 500000) {
+      return fail(400, "AMOUNT_LIMIT", "Maximum ₦500,000 per payment.", "amount");
+    }
+
+    const customerId = payload.customerId.replace(/\D/g, "");
+    const requiredLength = payload.service === "electricity" ? 11 : 10;
+    if (customerId.length !== requiredLength) {
+      return fail(
+        400,
+        "INVALID_CUSTOMER_ID",
+        payload.service === "electricity"
+          ? "Enter a valid 11-digit meter number."
+          : "Enter a valid 10-digit number.",
+        "customerId",
+      );
+    }
+    if (/^0+$/.test(customerId)) {
+      return fail(
+        404,
+        "CUSTOMER_NOT_FOUND",
+        "We couldn't find an account with that number. Check it and try again.",
+        "customerId",
+      );
+    }
+
+    stubAvailableNgn = Math.round((stubAvailableNgn - amountNum) * 100) / 100;
+    const now = new Date();
+    const dateLabel = stubNowLabel(now);
+    const createdAt = now.toISOString();
+    const prefix = payload.service === "electricity" ? "ELC" : payload.service === "cable" ? "CBL" : "BET";
+    const reference = `WLC-${prefix}-${Date.now().toString().slice(-6)}`;
+    const amountNgn = amountNum.toFixed(2);
+
+    let historyTitle = payload.providerName;
+    let categoryLabel = "Bills";
+    const details: BillHistoryRecord["details"] = [
+      { label: "Provider", value: payload.providerName },
+    ];
+    const receipt: UtilityReceipt = {
+      reference,
+      service: payload.service,
+      provider: payload.provider,
+      providerName: payload.providerName,
+      customerId,
+      customerName: payload.customerName,
+      amountNgn,
+      status: "SUCCESS",
+      message: "",
+      dateLabel,
+    };
+
+    if (payload.service === "cable") {
+      const months = payload.months;
+      const activeUntil = new Date(now);
+      activeUntil.setMonth(activeUntil.getMonth() + months);
+      const watchUntilLabel = stubNowLabel(activeUntil);
+      receipt.planName = payload.planName;
+      receipt.months = months;
+      receipt.watchUntilLabel = watchUntilLabel;
+      receipt.message = `${payload.providerName} ${payload.planName} renewed for ${months === 1 ? "1 month" : `${months} months`}`;
+      historyTitle = `${payload.providerName} ${payload.planName}`;
+      categoryLabel = "TV & Cable";
+      details.push(
+        { label: "Package", value: payload.planName },
+        { label: "Smartcard", value: customerId.replace(/^(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3") },
+        { label: "Account name", value: payload.customerName },
+        { label: "Duration", value: months === 1 ? "1 month" : `${months} months` },
+        { label: "Active until", value: watchUntilLabel },
+        { label: "Payment method", value: "NGN Wallet" },
+      );
+    } else if (payload.service === "electricity") {
+      const token = generateToken();
+      const disco = electricityDiscoById(payload.provider);
+      const units = `${(amountNum / disco.rateNgnPerKwh).toFixed(1)} kWh`;
+      receipt.meterType = payload.meterType;
+      receipt.token = token;
+      receipt.units = units;
+      receipt.message = `${payload.providerName} meter topped up successfully`;
+      historyTitle = `${payload.providerName} ${payload.meterType}`;
+      categoryLabel = "Electricity";
+      details.push(
+        {
+          label: payload.meterType === "postpaid" ? "Account number" : "Meter number",
+          value: customerId.replace(/^(\d{4})(\d{3})(\d{4})$/, "$1 $2 $3"),
+        },
+        { label: "Meter type", value: payload.meterType === "prepaid" ? "Prepaid" : "Postpaid" },
+        { label: "Account name", value: payload.customerName },
+        { label: "Units", value: units },
+      );
+    } else {
+      receipt.accountName = payload.accountName;
+      receipt.message = `${payload.providerName} wallet topped up successfully`;
+      historyTitle = `${payload.providerName} top-up`;
+      categoryLabel = "Betting";
+      details.push(
+        { label: "Betting account", value: customerId.replace(/^(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3") },
+        { label: "Platform", value: payload.providerName },
+        { label: "Account name", value: payload.accountName },
+      );
+    }
+
+    if (payload.service !== "cable") {
+      details.push({ label: "Payment method", value: "NGN Wallet" });
+    }
+
+    const historyRecord: BillHistoryRecord = {
+      id: `bill-hist-${Date.now()}`,
+      reference,
+      service: payload.service,
+      title: historyTitle,
+      subtitle:
+        payload.service === "betting"
+          ? `${maskTail(customerId)} · ${payload.customerName} · ${dateLabel}`
+          : `${maskTail(customerId)} · ${dateLabel}`,
+      amountNgn,
+      dateLabel,
+      createdAt,
+      status: "SUCCESS",
+      details,
+      token: receipt.token,
+    };
+    stubBillHistory.unshift(historyRecord);
+
+    const transactionTitle =
+      payload.service === "cable"
+        ? `${payload.providerName} ${payload.planName}`
+        : payload.service === "electricity"
+          ? `${payload.providerName} ${payload.meterType === "prepaid" ? "Prepaid" : "Postpaid"}`
+          : `${payload.providerName} Top-up`;
+    stubTransactions.unshift({
+      id: `tx-${Date.now()}`,
+      reference,
+      title: transactionTitle,
+      category: "BILLS",
+      categoryLabel,
+      detail: customerId,
+      amount: amountNgn,
+      fee: "0.00",
+      direction: "DEBIT",
+      status: "SUCCESS",
+      createdAt,
+      createdAtLabel: "Just now",
+    });
+
+    return ok<UtilityReceipt>(receipt, receipt.message);
+  }
   if (url === "/bills/pay" && method === "POST") {
     const payload = body as PayBillArgs;
     const plan = payload.planId ? stubDataPlans.find((p) => p.id === payload.planId) : undefined;
@@ -932,6 +1936,197 @@ export function resolveApiStub(args: string | FetchArgs): StubResult | null {
       },
       `${payload.network.toUpperCase()} ${payload.kind === "airtime" ? "airtime" : "data"} completed`,
     );
+  }
+  if (url === "/esims/destinations" && method === "GET") {
+    return ok<EsimDestination[]>(esimCatalog, "Destinations loaded");
+  }
+  if (url.startsWith("/esims/plans") && method === "GET") {
+    const rawParams =
+      typeof args === "string"
+        ? {}
+        : ((args.params as Record<string, string | undefined> | undefined) ?? {});
+    const queryString = url.includes("?") ? url.split("?")[1] : "";
+    const urlParams = new URLSearchParams(queryString);
+    const country = String(rawParams.country ?? urlParams.get("country") ?? "");
+    const destination = stubEsimDestination(country);
+    if (!destination) {
+      return fail(404, "DESTINATION_NOT_FOUND", "We couldn't find that destination.");
+    }
+    return ok<EsimPlan[]>(destination.plans, "Plans loaded");
+  }
+  if (url === "/esims/orders" && method === "GET") {
+    return ok<EsimOrderRecord[]>(stubEsimOrders.map((order) => ({ ...order })), "eSIM orders loaded");
+  }
+  if (url === "/esims/purchase" && method === "POST") {
+    const payload = body as EsimPurchaseArgs;
+    const pin = headerValue(args, "x-transaction-pin");
+    if (!pin || !/^\d{4}$/.test(pin)) {
+      return fail(400, "INVALID_PIN", "Enter your 4-digit transaction PIN.", "pin");
+    }
+    if (pin === "0000") {
+      return fail(401, "INVALID_PIN", "Incorrect transaction PIN.", "pin");
+    }
+    const destination = stubEsimDestination(payload.destinationId);
+    if (!destination) {
+      return fail(404, "DESTINATION_NOT_FOUND", "Choose a destination to continue.", "destinationId");
+    }
+    const plan = destination.plans.find((item) => item.id === payload.planId);
+    if (!plan) {
+      return fail(404, "PLAN_NOT_FOUND", "Choose a data plan to continue.", "planId");
+    }
+    const email = String(payload.email ?? "").trim();
+    if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email) || /[<>]/.test(email)) {
+      return fail(400, "INVALID_EMAIL", "Enter a valid email address to receive your eSIM.", "email");
+    }
+    const amountNum = Number(plan.priceNgn);
+    if (amountNum > stubAvailableNgn + 0.005) {
+      return fail(
+        400,
+        "INSUFFICIENT_FUNDS",
+        "Your wallet balance is too low for this plan. Top up your wallet and try again.",
+      );
+    }
+
+    stubAvailableNgn = Math.round((stubAvailableNgn - amountNum) * 100) / 100;
+    const now = new Date();
+    const createdAt = now.toISOString();
+    const dateLabel = stubNowLabel(now);
+    const reference = `WLC-ESM-${Date.now().toString().slice(-6)}`;
+    const expiresAt = computeEsimExpiry(now, plan.validityDays);
+    const amountNgn = amountNum.toFixed(2);
+    const orderId = `esim-ord-${Date.now()}`;
+    const activation = buildEsimActivation(destination.code, plan.dataGb, String(Date.now()));
+    const order: EsimOrderRecord = {
+      id: orderId,
+      reference,
+      destinationId: destination.id,
+      destinationCode: destination.code,
+      destinationName: destination.name,
+      region: destination.region,
+      planId: plan.id,
+      dataGb: plan.dataGb,
+      dataLabel: plan.dataLabel,
+      validityDays: plan.validityDays,
+      amountNgn,
+      balanceAfterNgn: stubAvailableNgn.toFixed(2),
+      status: "SUCCESS",
+      email,
+      dateLabel,
+      createdAt,
+      ...esimOrderdates(expiresAt),
+      activation,
+    };
+    stubEsimOrders.unshift(order);
+    stubTransactions.unshift({
+      id: `tx-${Date.now()}`,
+      reference,
+      title: `${destination.name} eSIM`,
+      category: "ESIM",
+      categoryLabel: "Travel eSIM",
+      detail: `${plan.dataLabel} · ${plan.validityDays} days`,
+      amount: amountNgn,
+      fee: "0.00",
+      direction: "DEBIT",
+      status: "SUCCESS",
+      createdAt,
+      createdAtLabel: "Just now",
+    });
+
+    return ok<EsimPurchaseReceipt>(
+      {
+        order,
+        activation,
+        reference,
+        amountNgn,
+        balanceAfterNgn: stubAvailableNgn.toFixed(2),
+        status: "SUCCESS",
+        dateLabel,
+      },
+      `${destination.name} eSIM ready to install`,
+    );
+  }
+  if (url.startsWith("/esims/orders/") && url.endsWith("/topup") && method === "POST") {
+    const orderId = url.split("/")[3] ?? "";
+    const payload = body as EsimTopupArgs;
+    const pin = headerValue(args, "x-transaction-pin");
+    if (!pin || !/^\d{4}$/.test(pin)) {
+      return fail(400, "INVALID_PIN", "Enter your 4-digit transaction PIN.", "pin");
+    }
+    if (pin === "0000") {
+      return fail(401, "INVALID_PIN", "Incorrect transaction PIN.", "pin");
+    }
+    const index = stubEsimOrders.findIndex((order) => order.id === orderId);
+    if (index === -1) {
+      return fail(404, "ORDER_NOT_FOUND", "We couldn't find that eSIM order.");
+    }
+    const existing = stubEsimOrders[index];
+    if (existing.status === "REFUNDED" || existing.status === "FAILED") {
+      return fail(400, "ORDER_NOT_ACTIVE", "This eSIM was refunded and can't be topped up.");
+    }
+    const destination = stubEsimDestination(existing.destinationId);
+    const plan = destination?.plans.find((item) => item.id === payload.planId);
+    if (!plan) {
+      return fail(404, "PLAN_NOT_FOUND", "Choose a top-up add-on to continue.", "planId");
+    }
+    const amountNum = Number(plan.priceNgn);
+    if (amountNum > stubAvailableNgn + 0.005) {
+      return fail(
+        400,
+        "INSUFFICIENT_FUNDS",
+        "Your wallet balance is too low for this add-on. Top up your wallet and try again.",
+      );
+    }
+
+    stubAvailableNgn = Math.round((stubAvailableNgn - amountNum) * 100) / 100;
+    const now = new Date();
+    const createdAt = now.toISOString();
+    const dateLabel = stubNowLabel(now);
+    const reference = `WLC-EST-${Date.now().toString().slice(-6)}`;
+    const amountNgn = amountNum.toFixed(2);
+    const previousDataGb = existing.dataGb;
+    const newDataGb = existing.dataGb + plan.dataGb;
+    const newExpiresAt = computeEsimTopupExpiry(existing.expiresAt, plan.validityDays, now);
+    const updated: EsimOrderRecord = {
+      ...existing,
+      dataGb: newDataGb,
+      dataLabel: formatEsimDataLabel(newDataGb),
+      validityDays: existing.validityDays + plan.validityDays,
+      balanceAfterNgn: stubAvailableNgn.toFixed(2),
+      ...esimOrderdates(newExpiresAt),
+    };
+    stubEsimOrders[index] = updated;
+    const receipt: EsimTopupReceipt = {
+      order: updated,
+      reference,
+      amountNgn,
+      balanceAfterNgn: stubAvailableNgn.toFixed(2),
+      status: "SUCCESS",
+      dateLabel,
+      addedDataLabel: plan.dataLabel,
+      addedDataGb: plan.dataGb,
+      addedDays: plan.validityDays,
+      previousDataGb,
+      newDataGb,
+      newDataLabel: formatEsimDataLabel(newDataGb),
+      newExpiresAt,
+      newActiveUntilLabel: updated.activeUntilLabel,
+    };
+    stubTransactions.unshift({
+      id: `tx-${Date.now()}`,
+      reference,
+      title: `${existing.destinationName} eSIM top-up`,
+      category: "ESIM",
+      categoryLabel: "Travel eSIM",
+      detail: `+${plan.dataLabel} · ${plan.validityDays} days`,
+      amount: amountNgn,
+      fee: "0.00",
+      direction: "DEBIT",
+      status: "SUCCESS",
+      createdAt,
+      createdAtLabel: "Just now",
+    });
+
+    return ok<EsimTopupReceipt>(receipt, `${existing.destinationName} eSIM topped up`);
   }
   if (url === "/giftcards/rates" && method === "GET") {
     return ok<GiftCardRateItem[]>(stubGiftCardRates);
@@ -1157,6 +2352,286 @@ export function resolveApiStub(args: string | FetchArgs): StubResult | null {
         status: "PROCESSING",
       },
       "One-time deposit address generated",
+    );
+  }
+
+  if (url === "/cards" && method === "GET") {
+    return ok<VirtualCard[]>(stubVirtualCards.map(cloneVirtualCard), "Cards loaded");
+  }
+  const cardFundMatch = url.match(/^\/cards\/([^/]+)\/fund$/);
+  if (cardFundMatch && method === "POST") {
+    const cardId = decodeURIComponent(cardFundMatch[1]);
+    const card = stubVirtualCards.find((item) => item.id === cardId);
+    if (!card) {
+      return fail(404, "CARD_NOT_FOUND", "This card could not be found.");
+    }
+    const pin = headerValue(args, "x-transaction-pin");
+    if (!pin || !/^\d{4}$/.test(pin)) {
+      return fail(400, "INVALID_PIN", "Enter your 4-digit transaction PIN.", "pin");
+    }
+    if (pin === "0000") {
+      return fail(401, "INVALID_PIN", "Incorrect transaction PIN.", "pin");
+    }
+    if (card.status === "FROZEN") {
+      return fail(409, "CARD_FROZEN", "Unfreeze this card before funding it.", "cardId");
+    }
+    const payload = body as Partial<FundVirtualCardArgs>;
+    const rawAmount = Number(payload.amount);
+    if (!Number.isFinite(rawAmount) || rawAmount <= 0) {
+      return fail(400, "INVALID_AMOUNT", "Enter an amount to continue.", "amount");
+    }
+    const amountNum = Math.round(rawAmount * 100) / 100;
+    const amountNgnNum = Math.round(amountNum * Number(card.rateNgnPerUnit) * 100) / 100;
+    if (amountNgnNum > stubAvailableNgn + 0.005) {
+      return fail(
+        400,
+        "INSUFFICIENT_FUNDS",
+        "Your wallet balance is too low for this top-up. Add funds and try again.",
+      );
+    }
+
+    stubAvailableNgn = Math.round((stubAvailableNgn - amountNgnNum) * 100) / 100;
+    card.balance = (Math.round((Number(card.balance) + amountNum) * 100) / 100).toFixed(2);
+    const now = new Date();
+    const createdAt = now.toISOString();
+    const reference = `WLC-CRD-${Date.now().toString().slice(-6)}`;
+    const amount = amountNum.toFixed(2);
+    const amountNgn = amountNgnNum.toFixed(2);
+    const activity: VirtualCardActivity = {
+      id: `card-tx-${Date.now()}`,
+      merchant: "Wallet top-up",
+      meta: "Just now · NGN wallet",
+      amount,
+      direction: "CREDIT",
+      status: "COMPLETED",
+    };
+    card.ledger.unshift(activity);
+    stubTransactions.unshift({
+      id: `tx-${Date.now()}`,
+      reference,
+      title: `${card.currency} Virtual Card Top-up`,
+      category: "CARD",
+      categoryLabel: "Virtual Card",
+      detail: `${formatCardMoney(amount, card.currency)} Funded`,
+      amount: amountNgn,
+      fee: "0.00",
+      direction: "DEBIT",
+      status: "SUCCESS",
+      createdAt,
+      createdAtLabel: "Just now",
+      metadata: { Card: `${card.name} •••• ${card.last4}`, Rate: card.rateLabel },
+    });
+    const receipt: FundVirtualCardReceipt = {
+      card: cloneVirtualCard(card),
+      amount,
+      amountNgn,
+      walletBalanceNgn: stubAvailableNgn.toFixed(2),
+      reference,
+      status: "SUCCESS",
+    };
+    return ok<FundVirtualCardReceipt>(
+      receipt,
+      `${card.name} funded with ${formatCardMoney(amount, card.currency)}`,
+    );
+  }
+  const cardFreezeMatch = url.match(/^\/cards\/([^/]+)\/freeze$/);
+  if (cardFreezeMatch && method === "PATCH") {
+    const cardId = decodeURIComponent(cardFreezeMatch[1]);
+    const card = stubVirtualCards.find((item) => item.id === cardId);
+    if (!card) {
+      return fail(404, "CARD_NOT_FOUND", "This card could not be found.");
+    }
+    const payload = body as { frozen?: unknown };
+    if (typeof payload.frozen !== "boolean") {
+      return fail(400, "INVALID_REQUEST", "Choose whether to freeze or unfreeze the card.");
+    }
+    if (payload.frozen) {
+      card.status = "FROZEN";
+      card.freezeReason = "Frozen by you. Unfreeze anytime.";
+    } else {
+      card.status = "ACTIVE";
+      card.freezeReason = null;
+    }
+    return ok<VirtualCard>(
+      cloneVirtualCard(card),
+      payload.frozen ? `${card.name} frozen` : `${card.name} unfrozen`,
+    );
+  }
+  const cardSensitiveMatch = url.match(/^\/cards\/([^/]+)\/sensitive$/);
+  if (cardSensitiveMatch && method === "GET") {
+    const cardId = decodeURIComponent(cardSensitiveMatch[1]);
+    const card = stubVirtualCards.find((item) => item.id === cardId);
+    if (!card) {
+      return fail(404, "CARD_NOT_FOUND", "This card could not be found.");
+    }
+    const pin = headerValue(args, "x-transaction-pin");
+    if (!pin || !/^\d{4}$/.test(pin)) {
+      return fail(400, "INVALID_PIN", "Enter your 4-digit transaction PIN.", "pin");
+    }
+    if (pin === "0000") {
+      return fail(401, "INVALID_PIN", "Incorrect transaction PIN.", "pin");
+    }
+    const sensitive = stubCardSensitive[card.id];
+    if (!sensitive) {
+      return fail(404, "CARD_NOT_FOUND", "This card could not be found.");
+    }
+    const details: CardSensitiveDetails = {
+      cardId: card.id,
+      number: sensitive.number,
+      expiry: card.expiry,
+      cvv: sensitive.cvv,
+      holder: card.holder,
+    };
+    return ok<CardSensitiveDetails>(details, "Card details revealed");
+  }
+
+  if (url === "/flights/search" && method === "POST") {
+    const args = flightSearchArgs(body);
+    const validation = validateFlightSearch(args);
+    if (!validation.valid) {
+      return fail(400, "INVALID_SEARCH", validation.message, validation.field);
+    }
+    return ok<FlightFare[]>(buildFlightFares(args), "Flights found");
+  }
+
+  if (url === "/flights/revalidate" && method === "POST") {
+    const raw = (body && typeof body === "object" ? body : {}) as Partial<FlightRevalidateArgs>;
+    const args = flightSearchArgs(raw);
+    const validation = validateFlightSearch(args);
+    if (!validation.valid) {
+      return fail(400, "INVALID_SEARCH", validation.message, validation.field);
+    }
+    const fareId = typeof raw.fareId === "string" ? raw.fareId : "";
+    const fare = buildFlightFares(args).find((item) => item.id === fareId);
+    if (!fare) {
+      return fail(404, "FARE_NOT_FOUND", "This fare is no longer available. Search again.", "fareId");
+    }
+    const now = Date.now();
+    const holdId = `hold-${now}-${Math.random().toString(36).slice(2, 8)}`;
+    const expiresAt = now + FLIGHT_HOLD_MS;
+    stubFlightHolds.set(holdId, {
+      holdId,
+      fare,
+      totalNgn: fare.totalNgn,
+      expiresAt,
+      used: false,
+    });
+    const lock: FlightFareLock = {
+      holdId,
+      fare,
+      totalNgn: fare.totalNgn,
+      expiresAt: new Date(expiresAt).toISOString(),
+      holdSeconds: Math.round(FLIGHT_HOLD_MS / 1000),
+    };
+    return ok<FlightFareLock>(lock, "Fare locked for 10 minutes");
+  }
+
+  if (url === "/flights/book" && method === "POST") {
+    const pin = headerValue(args, "x-transaction-pin");
+    if (!pin || !new RegExp(`^\\d{${FLIGHT_PIN_LENGTH}}$`).test(pin)) {
+      return fail(400, "INVALID_PIN", `Enter your ${FLIGHT_PIN_LENGTH}-digit transaction PIN.`, "pin");
+    }
+    if (pin === "0000") {
+      return fail(401, "INVALID_PIN", "Incorrect transaction PIN.", "pin");
+    }
+    const payload = (body && typeof body === "object" ? body : {}) as Partial<BookFlightArgs>;
+    const holdId = typeof payload.holdId === "string" ? payload.holdId : "";
+    const hold = stubFlightHolds.get(holdId);
+    if (!hold || hold.used) {
+      return fail(409, "FARE_HOLD_EXPIRED", "The fare hold expired. Search again.", "holdId");
+    }
+    if (Date.now() > hold.expiresAt) {
+      stubFlightHolds.delete(holdId);
+      return fail(409, "FARE_HOLD_EXPIRED", "The fare hold expired. Search again.", "holdId");
+    }
+    if (payload.fareId !== hold.fare.id) {
+      return fail(409, "FARE_CHANGED", "The fare changed. Search again and re-check the price.", "fareId");
+    }
+    const providedPassengers = Array.isArray(payload.passengers) ? payload.passengers : [];
+    const passengerCheck = validateFlightPassengers({
+      passengers: providedPassengers,
+      passengerCount: hold.fare.passengers,
+      international: isInternationalFlightRoute(hold.fare.from, hold.fare.to),
+      departDate: hold.fare.departDate,
+    });
+    if (!passengerCheck.valid) {
+      const issue = passengerCheck.issues[0];
+      return fail(
+        400,
+        "VALIDATION_ERROR",
+        issue?.message ?? "Check the passenger details and try again.",
+        issue?.field,
+      );
+    }
+    const total = Number(hold.totalNgn);
+    if (total > stubAvailableNgn + 0.005) {
+      return fail(
+        400,
+        "INSUFFICIENT_FUNDS",
+        "Your wallet balance is too low for this fare. Add funds and try again.",
+      );
+    }
+
+    stubAvailableNgn = Math.round((stubAvailableNgn - total) * 100) / 100;
+    hold.used = true;
+    const now = new Date();
+    const createdAt = now.toISOString();
+    const reference = makeFlightReference();
+    const fare = hold.fare;
+    const fromCity = flightAirportMap[fare.from]?.city ?? fare.from;
+    const toCity = flightAirportMap[fare.to]?.city ?? fare.to;
+    const receipt: FlightBookingReceipt = {
+      id: `flt-${Date.now()}`,
+      reference,
+      status: "CONFIRMED",
+      fare,
+      passengers: passengerCheck.passengers,
+      totalNgn: total.toFixed(2),
+      balanceAfterNgn: stubAvailableNgn.toFixed(2),
+      bookedAt: createdAt,
+    };
+    stubFlightBookings.set(receipt.id, receipt);
+    stubTransactions.unshift({
+      id: `tx-${Date.now()}`,
+      reference,
+      title: `${fromCity} to ${toCity} Flight`,
+      category: "FLIGHT",
+      categoryLabel: "Flights",
+      detail: `${fare.from} -> ${fare.to} • ${fare.trip === "round-trip" ? "Round trip" : "One-way"}`,
+      amount: total.toFixed(2),
+      fee: "0.00",
+      direction: "DEBIT",
+      status: "SUCCESS",
+      createdAt,
+      createdAtLabel: "Just now",
+      metadata: {
+        Route: `${fare.from} to ${fare.to}`,
+        Airline: fare.airlineName,
+        Passenger: passengerCheck.passengers.map(passengerFullName).join(", "),
+      },
+    });
+    return ok<FlightBookingReceipt>(receipt, "Flight booked. Your e-ticket is ready.");
+  }
+
+  const flightModificationMatch = url.match(/^\/flights\/([^/]+)\/modification-request$/);
+  if (flightModificationMatch && method === "POST") {
+    const bookingId = decodeURIComponent(flightModificationMatch[1]);
+    const booking = stubFlightBookings.get(bookingId);
+    if (!booking) {
+      return fail(404, "BOOKING_NOT_FOUND", "We couldn't find that booking.");
+    }
+    const payload = (body && typeof body === "object" ? body : {}) as Partial<FlightModificationArgs>;
+    if (typeof payload.reference === "string" && payload.reference !== booking.reference) {
+      return fail(400, "INVALID_REFERENCE", "The booking reference does not match.");
+    }
+    const receipt: FlightModificationReceipt = {
+      requestId: `mod-${Date.now()}`,
+      reference: booking.reference,
+      status: "RECEIVED",
+    };
+    return ok<FlightModificationReceipt>(
+      receipt,
+      `Modification request opened for ${booking.reference}. Support will review it.`,
     );
   }
 

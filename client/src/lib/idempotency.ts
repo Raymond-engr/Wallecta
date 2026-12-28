@@ -1,13 +1,16 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 
 export function useIdempotencyKey() {
   const key = useRef<string>(crypto.randomUUID());
-  return {
-    get: () => key.current,
-    renew: () => {
-      key.current = crypto.randomUUID();
-    },
-  };
+  return useMemo(
+    () => ({
+      get: () => key.current,
+      renew: () => {
+        key.current = crypto.randomUUID();
+      },
+    }),
+    [],
+  );
 }

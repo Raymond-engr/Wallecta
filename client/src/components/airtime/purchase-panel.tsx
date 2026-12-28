@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Delete, LockKeyhole, ShieldCheck, Smartphone, Wifi, X } from "lucide-react";
+import { Delete, LockKeyhole, ShieldCheck, Smartphone, Wifi, X } from "lucide-react";
+import { BackButton } from "@/components/app/back-button";
 import { toast } from "sonner";
 import { z } from "zod";
 import { FieldError } from "@/components/ui/field-error";
@@ -507,14 +508,7 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 {sheetStep === "pin" && (
-                  <button
-                    type="button"
-                    onClick={() => setSheetStep("review")}
-                    aria-label="Back to details"
-                    className="grid size-8 place-items-center rounded-full bg-surface text-navy hover:bg-brand/10"
-                  >
-                    <ArrowLeft className="size-4" aria-hidden />
-                  </button>
+                  <BackButton ariaLabel="Back to details" onClick={() => setSheetStep("review")} />
                 )}
                 <h2 className="text-base font-bold text-navy">
                   {sheetStep === "review" ? "Confirm Purchase" : "Enter Transaction PIN"}

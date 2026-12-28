@@ -6,13 +6,13 @@ import { SupportHeader } from "@/components/support/support-header";
 
 export const metadata: Metadata = { title: "Support" };
 
-/** Figma 75:1111. Four contact cards, then the FAQ (691) and the help card (393) side by side from xl. */
+/** Figma 75:1111. Four contact cards, then the FAQ and the help card stacked in a single centered column. */
 export default function SupportPage() {
   return (
     <div className="grid grid-cols-1 gap-5">
       <SupportHeader />
       <ContactCards />
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,691fr)_minmax(0,393fr)]">
+      <div className="flex flex-col gap-4">
         <Faq />
         <StillNeedHelp />
       </div>

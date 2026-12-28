@@ -65,17 +65,13 @@ import { SecurityNote } from "@/components/airtime/security-note";
 
 export const metadata: Metadata = { title: "Airtime & Data" };
 
-/** Figma 12:300. Two columns from xl. */
+/** Figma 12:300. Single centered column. */
 export default function AirtimePage() {
   return (
-    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)]">
-      <div className="grid min-w-0 grid-cols-1 gap-3.5">
-        <Hero />
-        <DataPlans />
-      </div>
-      <div className="grid min-w-0 grid-cols-1 content-start gap-2.5">
-        <SecurityNote />
-      </div>
+    <div className="flex flex-col gap-4">
+      <Hero />
+      <DataPlans />
+      <SecurityNote />
     </div>
   );
 }
