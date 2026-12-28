@@ -7,7 +7,7 @@ import { AppError } from '../errors';
 
 const MAX_ATTEMPTS = 5;
 const LOCK_MS = 30 * 60 * 1000;
-const PIN_FORMAT = /^\d{6}$/;
+const PIN_FORMAT = /^\d{4}$/;
 
 function locked(until?: Date): AppError {
   return new AppError(
@@ -64,7 +64,7 @@ async function verifyPin(hash: string, pin: string): Promise<boolean> {
 }
 
 /**
- * Checks the 6-digit `x-transaction-pin` header. After `requireAuth` and `validate`
+ * Checks the 4-digit `x-transaction-pin` header. After `requireAuth` and `validate`
  * (a malformed request must not burn an attempt) and before `idempotent` (a wrong
  * PIN must not consume the key).
  *
@@ -83,8 +83,8 @@ export async function requirePin(
   const pin = req.header('x-transaction-pin');
   if (!pin) throw new AppError('PIN_REQUIRED');
   if (!PIN_FORMAT.test(pin)) {
-    throw new AppError('VALIDATION_ERROR', 'The PIN is 6 digits', [
-      { field: 'x-transaction-pin', message: 'Use 6 digits' },
+    throw new AppError('VALIDATION_ERROR', 'The PIN is 4 digits', [
+      { field: 'x-transaction-pin', message: 'Use 4 digits' },
     ]);
   }
 

@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import type { IncomingHttpHeaders } from 'node:http';
-import { safeEqual } from '../../common/utils/crypto';
+import { safeEqual, sha256 } from '../../common/utils/crypto';
 import { env } from '../../config/env';
 import type { WebhookProvider } from '../../generated/prisma/client';
 
@@ -25,6 +25,21 @@ function textOf(value: unknown): string | undefined {
     : undefined;
 }
 
+/**
+ * `dedicatedaccount.*` and `customeridentification.*` carry no object id, only the customer.
+ * The payload hash keeps separate events apart, and a redelivery of one is still a duplicate.
+ */
+function customerEventId(
+  data: Record<string, unknown> | undefined
+): string | undefined {
+  const customer = data?.['customer'] as Record<string, unknown> | undefined;
+  const code =
+    textOf(customer?.['customer_code']) ?? textOf(data?.['customer_code']);
+  return code
+    ? `${code}:${sha256(JSON.stringify(data)).slice(0, 32)}`
+    : undefined;
+}
+
 /** Paystack: HMAC-SHA512 of the raw body with the secret key, in `x-paystack-signature`. */
 export const paystackVerifier: WebhookVerifier = {
   verify(rawBody, headers) {
@@ -46,7 +61,8 @@ export const paystackVerifier: WebhookVerifier = {
     const objectId =
       textOf(data?.id) ??
       textOf(data?.reference) ??
-      textOf(data?.transfer_code);
+      textOf(data?.transfer_code) ??
+      customerEventId(data);
     return objectId
       ? { eventId: `${event}:${objectId}`, eventType: event }
       : null;

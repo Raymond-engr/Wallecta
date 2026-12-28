@@ -1,100 +1,265 @@
+import { AppError } from '../../common/errors';
+import type { Tx } from '../../config/prisma';
+import { prisma } from '../../config/prisma';
 import type {
   Prisma,
   Transaction,
   TransactionCategory,
 } from '../../generated/prisma/client';
-import type { Tx } from '../../config/prisma';
-import { AppError } from '../../common/errors';
-import { notImplemented } from '../../common/utils/not-implemented';
-import type { ProviderOutcome } from '../../providers/types';
+import {
+  LEDGER_CATEGORY_OF,
+  OUTFLOW_CATEGORIES,
+  ledgerKey,
+} from './wallet.constants';
+import { withWalletTx } from './wallet.events';
+import { getUserFacts } from './wallet.accounts';
+import {
+  ZERO,
+  lockWallets,
+  planSpend,
+  postLegs,
+  toBalances,
+  type Leg,
+} from './wallet.ledger';
+import { assertOutflowAllowed } from './wallet.limits';
+import { assertMoney, createRow, findExisting } from './wallet.rows';
 import type {
   Balances,
-  BankPayoutRequest,
   NewTransaction,
+  SpendBucket,
   TransactionFilters,
 } from './wallet.types';
 
-// CONTRACTS section 8. Typed stubs: the wallet agent replaces every body and keeps every signature.
+// CONTRACTS section 8. Settlement (settle, begin, refund) is in wallet.settlement.ts.
 
-export const createWallet: (userId: string, tx: Tx) => Promise<void> = () =>
-  notImplemented('wallet.createWallet');
+export async function createWallet(userId: string, tx: Tx): Promise<void> {
+  await tx.wallet.upsert({
+    where: { userId },
+    update: {},
+    create: { userId },
+  });
+}
 
-export const getBalances: (userId: string) => Promise<Balances> = () =>
-  notImplemented('wallet.getBalances');
+export async function getBalances(userId: string): Promise<Balances> {
+  const wallet = await prisma.wallet.findUnique({ where: { userId } });
+  if (!wallet) throw new AppError('NOT_FOUND', 'Wallet not found');
+  return toBalances(wallet);
+}
 
-export const reserveDebit: (
+export const creditLedgerCategory = (category: TransactionCategory) =>
+  LEDGER_CATEGORY_OF[category] ?? 'PAYOUT';
+export const debitLedgerCategory = (category: TransactionCategory) =>
+  category === 'WITHDRAWAL' || category === 'P2P' || category === 'ADJUSTMENT'
+    ? category
+    : 'CAPTURE';
+
+const describe = (verb: string, t: { category: string; reference: string }) =>
+  `${verb} ${t.category.toLowerCase()} ${t.reference}`;
+
+/**
+ * Takes the money out of the buckets this category may spend and parks it in `LOCKED` until the
+ * provider answers. The same (user, idempotency key) returns the transaction made the first time.
+ */
+export async function reserveDebit(
   input: NewTransaction & { useBonus?: boolean },
   tx?: Tx
-) => Promise<Transaction> = () => notImplemented('wallet.reserveDebit');
+): Promise<Transaction> {
+  assertMoney(input, 'DEBIT');
+  const fee = input.fee ?? ZERO;
+  const total = input.amount.add(fee);
+  return withWalletTx(tx, async (db, events) => {
+    const facts = await getUserFacts(input.userId, db);
+    if (!facts) throw new AppError('NOT_FOUND', 'User not found');
+    const wallet = (await lockWallets(db, [input.userId])).get(input.userId);
+    if (!wallet) throw new AppError('NOT_FOUND', 'Wallet not found');
+    const existing = await findExisting(db, { input, direction: 'DEBIT' });
+    if (existing) return existing;
 
-export const openCredit: (
+    if (OUTFLOW_CATEGORIES.includes(input.category))
+      await assertOutflowAllowed(db, input.userId, facts.kycTier, total);
+    const plan = planSpend(wallet, total, input.category, input.useBonus);
+
+    const row = await createRow(db, {
+      input,
+      direction: 'DEBIT',
+      status: 'PENDING',
+    });
+    await db.walletHold.create({
+      data: {
+        transactionId: row.id,
+        walletId: wallet.id,
+        amount: total,
+        fromAvailable: plan.AVAILABLE,
+        fromRestricted: plan.RESTRICTED,
+        fromBonus: plan.BONUS,
+      },
+    });
+    const legs: Leg[] = (['BONUS', 'RESTRICTED', 'AVAILABLE'] as const).map(
+      (bucket) => ({
+        bucket,
+        direction: 'DEBIT',
+        amount: plan[bucket],
+        category: 'HOLD',
+        key: ledgerKey('hold', row.id, bucket, 'DEBIT'),
+        description: describe('Hold for', row),
+      })
+    );
+    legs.push({
+      bucket: 'LOCKED',
+      direction: 'CREDIT',
+      amount: total,
+      category: 'HOLD',
+      key: ledgerKey('hold', row.id, 'LOCKED', 'CREDIT'),
+      description: describe('Hold for', row),
+    });
+    await postLegs(db, wallet, row.id, legs);
+    events.push({ userId: input.userId, transactionId: row.id });
+    return row;
+  });
+}
+
+/** A credit that has not arrived yet. No money moves until `settleTransaction` succeeds. */
+export async function openCredit(
   input: NewTransaction,
   tx?: Tx
-) => Promise<Transaction> = () => notImplemented('wallet.openCredit');
+): Promise<Transaction> {
+  assertMoney(input, 'CREDIT');
+  return withWalletTx(tx, async (db, events) => {
+    await lockWallets(db, [input.userId]);
+    const existing = await findExisting(db, { input, direction: 'CREDIT' });
+    if (existing) return existing;
+    const row = await createRow(db, {
+      input,
+      direction: 'CREDIT',
+      status: 'PENDING',
+    });
+    events.push({ userId: input.userId, transactionId: row.id });
+    return row;
+  });
+}
 
-/**
- * PENDING to PROCESSING. True only for the caller that won the conditional update, and only
- * that caller may call the vendor (ARCHITECTURE section 7).
- */
-export const beginProviderCall: (
-  transactionId: string
-) => Promise<boolean> = () => notImplemented('wallet.beginProviderCall');
-
-export const settleTransaction: (
-  transactionId: string,
-  outcome: ProviderOutcome
-) => Promise<Transaction> = () => notImplemented('wallet.settleTransaction');
-
-export const creditNow: (
-  input: NewTransaction & { bucket: 'AVAILABLE' | 'RESTRICTED' | 'BONUS' },
+/** Puts money in now: a finished transaction in one step (referral bonus, admin credit, the receiving side of a transfer). */
+export async function creditNow(
+  input: NewTransaction & { bucket: SpendBucket },
   tx?: Tx
-) => Promise<Transaction> = () => notImplemented('wallet.creditNow');
+): Promise<Transaction> {
+  assertMoney(input, 'CREDIT');
+  const net = input.amount.sub(input.fee ?? ZERO);
+  return withWalletTx(tx, async (db, events) => {
+    const wallet = (await lockWallets(db, [input.userId])).get(input.userId);
+    if (!wallet) throw new AppError('NOT_FOUND', 'Wallet not found');
+    const existing = await findExisting(db, { input, direction: 'CREDIT' });
+    if (existing) return existing;
+    const row = await createRow(db, {
+      input,
+      direction: 'CREDIT',
+      status: 'SUCCESS',
+      settled: true,
+    });
+    await postLegs(db, wallet, row.id, [
+      {
+        bucket: input.bucket,
+        direction: 'CREDIT',
+        amount: net,
+        category: creditLedgerCategory(input.category),
+        key: ledgerKey('credit', row.id, input.bucket, 'CREDIT'),
+        description: describe('Credit for', row),
+      },
+    ]);
+    events.push({ userId: input.userId, transactionId: row.id });
+    return row;
+  });
+}
 
-export const debitNow: (
+/** Takes money out now: a finished debit in one step, with no provider to wait for. */
+export async function debitNow(
   input: NewTransaction,
-  tx?: Tx
-) => Promise<Transaction> = () => notImplemented('wallet.debitNow');
+  tx?: Tx,
+  only?: SpendBucket[]
+): Promise<Transaction> {
+  assertMoney(input, 'DEBIT');
+  const total = input.amount.add(input.fee ?? ZERO);
+  return withWalletTx(tx, async (db, events) => {
+    const facts = await getUserFacts(input.userId, db);
+    if (!facts) throw new AppError('NOT_FOUND', 'User not found');
+    const wallet = (await lockWallets(db, [input.userId])).get(input.userId);
+    if (!wallet) throw new AppError('NOT_FOUND', 'Wallet not found');
+    const existing = await findExisting(db, { input, direction: 'DEBIT' });
+    if (existing) return existing;
+    if (OUTFLOW_CATEGORIES.includes(input.category))
+      await assertOutflowAllowed(db, input.userId, facts.kycTier, total);
+    const plan = planSpend(wallet, total, input.category, false, only);
+    const row = await createRow(db, {
+      input,
+      direction: 'DEBIT',
+      status: 'SUCCESS',
+      settled: true,
+    });
+    const legs: Leg[] = (['RESTRICTED', 'AVAILABLE', 'BONUS'] as const).map(
+      (bucket) => ({
+        bucket,
+        direction: 'DEBIT',
+        amount: plan[bucket],
+        category: debitLedgerCategory(input.category),
+        key: ledgerKey('debit', row.id, bucket, 'DEBIT'),
+        description: describe('Debit for', row),
+      })
+    );
+    await postLegs(db, wallet, row.id, legs);
+    events.push({ userId: input.userId, transactionId: row.id });
+    return row;
+  });
+}
 
-export const refundTransaction: (
-  transactionId: string,
-  args: { reason: string; actorId?: string }
-) => Promise<Transaction> = () => notImplemented('wallet.refundTransaction');
-
-export const transferP2P: (args: {
-  fromUserId: string;
-  toUserId: string;
-  amount: Prisma.Decimal;
-  note?: string;
-}) => Promise<{ debit: Transaction; credit: Transaction }> = () =>
-  notImplemented('wallet.transferP2P');
-
-/**
- * One payout pipeline for every bank payout: fee, auto or manual queue (FEATURE_AUTO_BANK_PAYOUTS
- * and the limit), Paystack transfer, reversal handling. The withdrawal route calls it after the PIN
- * and OTP checks; gift card and crypto sells call it for a BANK payout.
- */
-export const requestBankPayout: (
-  args: BankPayoutRequest
-) => Promise<Transaction> = () => notImplemented('wallet.requestBankPayout');
-
-export const getTransaction: (
+export async function getTransaction(
   userId: string,
   transactionId: string
-) => Promise<Transaction> = () => notImplemented('wallet.getTransaction');
+): Promise<Transaction> {
+  const row = await prisma.transaction.findFirst({
+    where: { id: transactionId, userId },
+  });
+  if (!row) throw new AppError('NOT_FOUND', 'Transaction not found');
+  return row;
+}
 
-export const listTransactions: (
+/** One of the user's own transactions by its reference. Anyone else's, or none, is the same NOT_FOUND. */
+export async function getTransactionByReference(
+  userId: string,
+  reference: string
+): Promise<Transaction> {
+  const wanted = reference.trim();
+  const row = await prisma.transaction.findFirst({
+    where: { userId, reference: { in: [wanted, wanted.toUpperCase()] } },
+  });
+  if (!row) throw new AppError('NOT_FOUND', 'Transaction not found');
+  return row;
+}
+
+export async function listTransactions(
   userId: string,
   filters: TransactionFilters
-) => Promise<{ items: Transaction[]; total: number }> = () =>
-  notImplemented('wallet.listTransactions');
-
-/** Lets a service module say how to re-ask its vendor about a pending order. Called by the settlement sweeper. */
-export const registerStatusResolver: (
-  category: TransactionCategory,
-  resolve: (transaction: Transaction) => Promise<ProviderOutcome>
-) => void = () => {
-  throw new AppError(
-    'INTERNAL_ERROR',
-    'Not implemented: wallet.registerStatusResolver'
-  );
-};
+): Promise<{ items: Transaction[]; total: number }> {
+  const page = Math.max(filters.page ?? 1, 1);
+  const limit = Math.min(Math.max(filters.limit ?? 20, 1), 100);
+  const where: Prisma.TransactionWhereInput = {
+    userId,
+    ...(filters.category && { category: filters.category }),
+    ...(filters.status && { status: filters.status }),
+    ...((filters.from || filters.to) && {
+      createdAt: {
+        ...(filters.from && { gte: filters.from }),
+        ...(filters.to && { lte: filters.to }),
+      },
+    }),
+  };
+  const [items, total] = await Promise.all([
+    prisma.transaction.findMany({
+      where,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.transaction.count({ where }),
+  ]);
+  return { items, total };
+}

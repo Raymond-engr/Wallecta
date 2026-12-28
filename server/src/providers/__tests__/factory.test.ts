@@ -31,13 +31,14 @@ describe('provider factories', () => {
     expect(getEmailProvider()).toBe(fakeEmail);
   });
 
-  it('say plainly that a live adapter is not built yet, instead of falling back to the fake', () => {
+  it('say plainly that a live adapter is not built or not configured, instead of falling back to the fake', () => {
     env.PROVIDERS_MODE = 'live';
     expect(() => getBillsProvider()).toThrow(
       /live bills adapter has not been built/
     );
+    // The payments adapter exists; it refuses to start without its key.
     expect(() => getPaymentsProvider({ sandbox: false })).toThrow(
-      /live payments adapter/
+      /PAYSTACK_SECRET_KEY/
     );
   });
 

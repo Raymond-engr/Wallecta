@@ -33,3 +33,11 @@ partners. If an asset or flow is not offered, drop it and say so; do not invent 
 
 Surface, tier and flag gates tested; all outcomes tested; address validators have table tests;
 handoff records what the vendor does and does not support.
+
+## Integration facts (wave 0 and 1 are merged)
+
+- Read "Rules for modules that sell things" in `docs/handoff/wallet.md`. A crypto sell paid to a bank: credit the wallet first,
+  then `requestBankPayout` net of `getWithdrawalFee()`. Buy spends `AVAILABLE` only.
+- `CryptoTrade.transactionId` is nullable and a quote has no transaction. Use `pricingSnapshot` on the quote; for sells apply the
+  spread against the customer (see the pricing open question in `docs/handoff/platform-followups.md`).
+- Register `registerStatusResolver('CRYPTO', ...)`. Surface gating: `requireMainWeb` then `requireFeature('cryptoRamp')`.

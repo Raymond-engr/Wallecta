@@ -21,7 +21,7 @@ through its public stub and, in tests, replace it with a spy until wallet merges
   session. Web: `HttpOnly`, `Secure`, `SameSite=Lax` cookie scoped to the API host. Mobile
   (`X-App-Surface: mobile`): in the response body. Create `session:<sid>` in Redis; logout and password
   reset delete it.
-- **Password reset** (OTP) revokes all sessions. **PIN:** `POST /auth/pin` sets a 6-digit PIN once the
+- **Password reset** (OTP) revokes all sessions. **PIN:** `POST /auth/pin` sets a 4-digit PIN once the
   email is verified; `PATCH /auth/pin` changes it (old PIN, or password plus OTP).
 - Alert the user by email when the PIN locks (the PIN middleware enqueues it).
 

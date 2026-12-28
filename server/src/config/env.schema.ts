@@ -140,7 +140,7 @@ const envSchema = z.object({
   SEED_REVIEWER_PASSWORD: text.optional(),
   SEED_REVIEWER_PIN: z
     .string()
-    .regex(/^\d{6}$/, 'must be exactly 6 digits')
+    .regex(/^\d{4}$/, 'must be exactly 4 digits')
     .optional(),
 });
 

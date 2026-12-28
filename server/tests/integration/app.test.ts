@@ -59,7 +59,7 @@ const demoModule: AppModule = {
 
 const app = createApp({ modules: [demoModule] });
 const userIds: string[] = [];
-const PIN = '482915';
+const PIN = '4829';
 
 afterAll(async () => {
   await deleteUsers(userIds);
@@ -201,7 +201,7 @@ describeIntegration('the money route order, end to end', () => {
     expect(errorCode(await send(auth, randomUUID(), undefined))).toBe(
       'PIN_REQUIRED'
     );
-    expect(errorCode(await send(auth, randomUUID(), '000000'))).toBe(
+    expect(errorCode(await send(auth, randomUUID(), '0000'))).toBe(
       'INVALID_PIN'
     );
     const noKey = await request(app)

@@ -37,3 +37,12 @@ this, plus Reloadly's OAuth and FX behaviour, and write it in the handoff.
 
 Fake adapter covers success, failed, pending, a timeout, and a duplicate webhook; every error code is
 tested; the handoff lists service codes, shapes and what the sandbox could and could not prove.
+
+## Integration facts (wave 0 and 1 are merged)
+
+- Money: read "Rules for modules that sell things" in `docs/handoff/wallet.md`. Register `registerStatusResolver('BILLS', ...)` and
+  `registerReceiptSource('BILLS', ...)` at import time; the receipt source decrypts the utility token or pin for the owner only.
+- The wallet cannot tell airtime from electricity (both `BILLS`): **this module** must refuse Tier 0 for everything except airtime and data.
+- Prices: `getMarkup('bills')` needs a `pricing.markups.bills` row; the minimum airtime is the `bills.minAirtimeNgn` setting (default NGN 50, unverified against VTU.ng).
+- Notify with `enqueueNotification` and `NOTIFICATION_TYPES`; add env names `VTU_BASE_URL` and `VTU_WEBHOOK_SECRET` through a shared commit if they are not in `env.schema.ts`.
+- Frontend: put the exact request and response tables in your handoff.

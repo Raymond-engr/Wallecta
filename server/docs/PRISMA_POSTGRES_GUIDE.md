@@ -66,7 +66,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
 Put them in `JWT_ACCESS_SECRET`, `ENCRYPTION_KEY` and `BLIND_INDEX_KEY`. Fill the `SEED_*` values
-(an admin email and password, a reviewer email, password and 6-digit PIN). **Keep `.env` out of git
+(an admin email and password, a reviewer email, password and 4-digit PIN). **Keep `.env` out of git
 and back it up: losing `ENCRYPTION_KEY` makes encrypted data unreadable.**
 
 ```powershell

@@ -86,7 +86,7 @@ How the frontend learns the flags is not settled yet. The PRD puts `featureFlags
 - **Funding fees:** Paystack Checkout costs 1.5% capped at NGN 2,000. Transfers to the virtual account cost a flat NGN 50. The fee is taken from the credit, so the wallet receives the net amount. Show the net.
 - **Withdrawals:** the bank account name is resolved from the 10-digit account number before the button enables. A flat NGN 50 fee is added to the debit. Withdrawals above NGN 50,000 also need an email OTP.
 - **P2P:** free and instant by `@username` or email. Look up the recipient first and show their name. Confirm with the PIN.
-- **Transaction PIN:** 6 digits, set right after email verification. Every debit needs it. Five wrong tries lock PIN actions for 30 minutes. A wrong try returns `INVALID_PIN` with `remainingAttempts`. Show the count. On `PIN_LOCKED` disable the PIN modal and say when it unlocks.
+- **Transaction PIN:** 4 digits, set right after email verification. Every debit needs it. Five wrong tries lock PIN actions for 30 minutes. A wrong try returns `INVALID_PIN` with `remainingAttempts`. Show the count. On `PIN_LOCKED` disable the PIN modal and say when it unlocks.
 - **Email OTP:** also required for crypto sell payouts and for sign-ins from a device the backend does not recognise. Build one reusable OTP modal.
 - **Bonus balance:** spend-only. It can pay airtime, data, electricity and cable. It cannot be withdrawn.
 - **Beneficiaries:** saved phone numbers, meter numbers, smartcards, bank accounts and `@tags`. Each bills form has a "Select from Saved Beneficiaries" dropdown.

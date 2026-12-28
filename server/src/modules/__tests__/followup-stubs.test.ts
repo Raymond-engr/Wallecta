@@ -1,39 +1,12 @@
 import { Prisma } from '../../generated/prisma/client';
 import { describe, expect, it } from 'vitest';
-import { AppError } from '../../common/errors';
-import * as wallet from '../wallet';
+import type * as wallet from '../wallet';
 import type { NewTransaction } from '../wallet';
 
-// The stubs and types added by platform-followups (CONTRACTS sections 8 and 9).
+// The types added by platform-followups (CONTRACTS section 8). Its stubs (wallet.beginProviderCall and
+// requestBankPayout, createTicket, renderReceiptPdf) are real now and tested in their own modules.
 
 describe('followup stubs', () => {
-  it('the new async stubs reject with INTERNAL_ERROR naming what is missing', async () => {
-    const calls: [string, Promise<unknown>][] = [
-      ['wallet.beginProviderCall', wallet.beginProviderCall('t')],
-      [
-        'wallet.requestBankPayout',
-        wallet.requestBankPayout({
-          userId: 'u',
-          amount: new Prisma.Decimal('1000.00'),
-          bank: {
-            bankCode: '058',
-            accountNumber: '0123456789',
-            accountName: 'A',
-          },
-          source: 'GIFTCARD',
-          idempotencyKey: 'k',
-        }),
-      ],
-    ];
-    for (const [name, call] of calls) {
-      await expect(call).rejects.toBeInstanceOf(AppError);
-      await expect(call).rejects.toMatchObject({
-        code: 'INTERNAL_ERROR',
-        message: `Not implemented: ${name}`,
-      });
-    }
-  });
-
   it('NewTransaction carries the idempotency key, cost and pricing snapshot', () => {
     // Compile-time check: this object must type as a NewTransaction.
     const input: NewTransaction = {

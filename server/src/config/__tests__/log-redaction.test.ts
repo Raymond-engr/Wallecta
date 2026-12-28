@@ -56,7 +56,7 @@ describe('redact', () => {
   it('redacts at any depth, in arrays and in nested objects', () => {
     const input = {
       userId: 'u1',
-      body: { amount: '10.00', credentials: { password: 'p', pin: '123456' } },
+      body: { amount: '10.00', credentials: { password: 'p', pin: '1234' } },
       headers: {
         authorization: 'Bearer abc',
         'x-request-id': 'r1',

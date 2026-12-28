@@ -13,7 +13,7 @@ const seedEnv = z.object({
   SEED_ADMIN_PASSWORD: z.string().min(12),
   SEED_REVIEWER_EMAIL: z.email(),
   SEED_REVIEWER_PASSWORD: z.string().min(12),
-  SEED_REVIEWER_PIN: z.string().regex(/^\d{6}$/),
+  SEED_REVIEWER_PIN: z.string().regex(/^\d{4}$/),
 });
 
 // Money in JSON is a decimal string (DECISIONS D-06); rates are fractions.

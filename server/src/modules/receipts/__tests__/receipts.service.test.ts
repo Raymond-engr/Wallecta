@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, expect, it, vi } from 'vitest';
 import { disconnectPrisma, prisma } from '../../../config/prisma';
 import { disconnectRedis } from '../../../config/redis';
 import type {
@@ -7,7 +7,11 @@ import type {
   TransactionStatus,
   User,
 } from '../../../generated/prisma/client';
-import { createUser, deleteUsers } from '../../../../tests/helpers/factories';
+import {
+  createUser,
+  deleteUsers,
+  truncateAll,
+} from '../../../../tests/helpers/factories';
 import { describeIntegration } from '../../../../tests/helpers/infra';
 import { getReceipt, renderReceiptPdf } from '../receipts.service';
 import {
@@ -56,7 +60,10 @@ async function makeTransaction(
   });
 }
 
-beforeAll(async () => {
+beforeEach(async () => {
+  clearReceiptSources();
+  // Truncate (not deleteMany): ledger_entries are append-only and block DELETE on transactions.
+  await truncateAll();
   [ada, bayo] = await Promise.all([createUser(), createUser()]);
 });
 
