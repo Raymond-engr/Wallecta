@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
   ArrowDownLeft,
@@ -9,7 +9,6 @@ import {
   Check,
   Clock,
   Copy,
-  Delete,
   LockKeyhole,
   RefreshCw,
   ShieldCheck,
@@ -19,6 +18,9 @@ import {
 import { toast } from "sonner";
 import { z } from "zod";
 import { BackButton } from "@/components/app/back-button";
+import { PinPad } from "@/components/app/pin-pad";
+import { PurchaseCta } from "@/components/app/purchase-cta";
+import { EmptyState, ErrorFallback } from "@/components/app/state-notice";
 import { FieldError } from "@/components/ui/field-error";
 import { normaliseApiError } from "@/lib/api-error";
 import { useIdempotencyKey } from "@/lib/idempotency";
@@ -113,7 +115,12 @@ function formatCountdown(seconds: number): string {
 }
 
 export function CryptoTradePanel() {
-  const { data: ratesRes, isLoading: ratesLoading } = useGetCryptoRatesQuery();
+  const {
+    data: ratesRes,
+    isLoading: ratesLoading,
+    isError: ratesError,
+    refetch: refetchRates,
+  } = useGetCryptoRatesQuery();
   const [buyCrypto, { isLoading: isBuying }] = useBuyCryptoMutation();
   const [getSellQuote, { isLoading: isQuoting }] = useGetCryptoSellQuoteMutation();
   const [confirmSell, { isLoading: isConfirmingSell }] = useConfirmCryptoSellMutation();
@@ -143,12 +150,11 @@ export function CryptoTradePanel() {
   // Shared sheet, PIN, and receipt state
   const [errors, setErrors] = useState<FieldErrors>({});
   const [sheetStep, setSheetStep] = useState<SheetStep>("closed");
-  const [pinDigits, setPinDigits] = useState<string[]>(["", "", "", ""]);
+  const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState("");
   const [buyReceipt, setBuyReceipt] = useState<BuyCryptoReceipt | null>(null);
   const [sellReceipt, setSellReceipt] = useState<ConfirmCryptoSellReceipt | null>(null);
   const [copiedDeposit, setCopiedDeposit] = useState(false);
-  const pinRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   const selectedRate = useMemo(
     () => rates.find((r) => r.asset === asset) ?? rates[0],
@@ -197,12 +203,6 @@ export function CryptoTradePanel() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [sheetStep]);
-
-  useEffect(() => {
-    if (sheetStep === "pin" && window.matchMedia("(min-width: 640px)").matches) {
-      setTimeout(() => pinRefs.current[0]?.focus(), 50);
-    }
   }, [sheetStep]);
 
   const parsedBuyNgn = /^\d+(\.\d{1,2})?$/.test(amountNgn.trim())
@@ -334,7 +334,7 @@ export function CryptoTradePanel() {
         return;
       }
       setErrors({});
-      setPinDigits(["", "", "", ""]);
+      setPin("");
       setPinError("");
       setSheetStep("review");
       return;
@@ -358,54 +358,12 @@ export function CryptoTradePanel() {
     }
 
     setErrors({});
-    setPinDigits(["", "", "", ""]);
+    setPin("");
     setPinError("");
     setSheetStep("review");
   }
 
-  function handlePinChange(index: number, value: string) {
-    const digit = value.replace(/\D/g, "").slice(-1);
-    const next = [...pinDigits];
-    next[index] = digit;
-    setPinDigits(next);
-    if (pinError) setPinError("");
-    if (digit && index < 3) {
-      pinRefs.current[index + 1]?.focus();
-    }
-  }
-
-  function handlePinKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Backspace" && !pinDigits[index] && index > 0) {
-      pinRefs.current[index - 1]?.focus();
-    }
-  }
-
-  function pressNumpad(key: string) {
-    if (pinError) setPinError("");
-    if (key === "clear") {
-      setPinDigits(["", "", "", ""]);
-      return;
-    }
-    if (key === "back") {
-      const lastFilled = [...pinDigits].reverse().findIndex((d) => d !== "");
-      if (lastFilled !== -1) {
-        const idx = 3 - lastFilled;
-        const next = [...pinDigits];
-        next[idx] = "";
-        setPinDigits(next);
-      }
-      return;
-    }
-    const firstEmpty = pinDigits.findIndex((d) => d === "");
-    if (firstEmpty !== -1) {
-      const next = [...pinDigits];
-      next[firstEmpty] = key;
-      setPinDigits(next);
-    }
-  }
-
   async function handleConfirmOrder() {
-    const pin = pinDigits.join("");
     if (pin.length < 4) {
       setPinError("Enter your 4-digit transaction PIN");
       return;
@@ -422,7 +380,7 @@ export function CryptoTradePanel() {
             idempotencyKey: idempotencyKey.get(),
           }).unwrap(),
         );
-        setPinDigits(["", "", "", ""]);
+        setPin("");
         idempotencyKey.renew();
         setBuyReceipt(res.data);
         setSheetStep("buy-receipt");
@@ -437,14 +395,14 @@ export function CryptoTradePanel() {
             idempotencyKey: idempotencyKey.get(),
           }).unwrap(),
         );
-        setPinDigits(["", "", "", ""]);
+        setPin("");
         idempotencyKey.renew();
         setSellReceipt(res.data);
         setSheetStep("sell-deposit");
         toast.success(res.message);
       }
     } catch (err) {
-      setPinDigits(["", "", "", ""]);
+      setPin("");
       const normalized = normaliseApiError(err);
       if (normalized.code === "DUPLICATE_IDEMPOTENCY") {
         setSheetStep("closed");
@@ -541,6 +499,20 @@ export function CryptoTradePanel() {
                   <div key={i} className="h-[84px] animate-pulse rounded-2xl bg-navy/5" />
                 ))}
               </div>
+            ) : ratesError && rates.length === 0 ? (
+              <ErrorFallback
+                compact
+                title="Unable to load crypto rates"
+                onRetry={() => refetchRates()}
+              />
+            ) : rates.length === 0 ? (
+              <EmptyState
+                compact
+                imageSrc="/images/crypto/empty-orders.png"
+                imageAlt="No crypto assets available"
+                title="No crypto assets available"
+                description="Check back shortly for live crypto rates."
+              />
             ) : (
               <>
                 <div id="asset" className="grid grid-cols-3 gap-2 md:grid-cols-4 md:gap-2.5">
@@ -976,27 +948,26 @@ export function CryptoTradePanel() {
             </div>
 
             {side === "buy" ? (
-              <button
+              <PurchaseCta
+                className="mt-3"
                 type="submit"
-                className="mt-3 flex h-11 w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-hover"
-              >
-                Continue to Review
-              </button>
+                label="Continue to Review"
+                amount={parsedBuyNgn > 0 ? formatNaira(parsedBuyNgn.toFixed(2)) : null}
+              />
             ) : !lockedQuote || quoteExpired ? (
-              <button
+              <PurchaseCta
+                className="mt-3"
                 type="submit"
                 disabled={isQuoting}
-                className="mt-3 flex h-11 w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
-              >
-                {isQuoting ? "Locking Live Rate..." : "Get 20-Min Rate Quote"}
-              </button>
+                label={isQuoting ? "Locking Live Rate..." : "Get 20-Min Rate Quote"}
+              />
             ) : (
-              <button
+              <PurchaseCta
+                className="mt-3"
                 type="submit"
-                className="mt-3 flex h-11 w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-hover"
-              >
-                Confirm Sell Order
-              </button>
+                label="Confirm Sell Order"
+                amount={formatNaira(lockedQuote.payoutNgn)}
+              />
             )}
           </div>
         </form>
@@ -1098,7 +1069,7 @@ export function CryptoTradePanel() {
               </>
             )}
 
-            {/* STEP 2: 4-DIGIT PIN + MOBILE NUMPAD */}
+            {/* STEP 2: 4-DIGIT PIN */}
             {sheetStep === "pin" && (
               <>
                 <div className="flex items-center justify-between">
@@ -1117,63 +1088,21 @@ export function CryptoTradePanel() {
                   </button>
                 </div>
 
-                <p className="mt-2 text-center text-xs text-navy/70">
+                <p className="mt-2 mb-4 text-center text-xs text-navy/70">
                   Authorize this {side === "buy" ? "crypto purchase" : "crypto sell order"} with your 4-digit PIN.
                 </p>
 
-                <div className="mt-4 flex justify-center gap-3">
-                  {pinDigits.map((digit, idx) => (
-                    <input
-                      key={idx}
-                      ref={(el) => {
-                        pinRefs.current[idx] = el;
-                      }}
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={1}
-                      value={digit}
-                      onChange={(e) => handlePinChange(idx, e.target.value)}
-                      onKeyDown={(e) => handlePinKeyDown(idx, e)}
-                      aria-label={`PIN digit ${idx + 1}`}
-                      className="size-12 rounded-xl border border-navy/20 bg-surface text-center font-amount text-lg font-bold text-navy outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-                    />
-                  ))}
-                </div>
-
-                {pinError && (
-                  <p role="alert" className="mt-2.5 text-center text-xs font-semibold text-danger-strong">
-                    {pinError}
-                  </p>
-                )}
-
-                {/* Custom Touch Numpad on Mobile (< sm) */}
-                <div className="mt-4 grid grid-cols-3 gap-2 sm:hidden">
-                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "back"].map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => pressNumpad(key)}
-                      className="flex h-12 items-center justify-center rounded-xl bg-surface font-amount text-base font-bold text-navy active:bg-brand/15"
-                    >
-                      {key === "clear" ? (
-                        <span className="font-sans text-xs font-semibold text-navy/70">Clear</span>
-                      ) : key === "back" ? (
-                        <Delete className="size-5 text-navy/80" aria-hidden />
-                      ) : (
-                        key
-                      )}
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={() => void handleConfirmOrder()}
-                  className="mt-4 flex h-11 w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
-                >
-                  {isSubmitting ? "Processing..." : "Authorize & Submit"}
-                </button>
+                <PinPad
+                  value={pin}
+                  onChange={(next) => {
+                    setPin(next);
+                    if (pinError) setPinError("");
+                  }}
+                  onSubmit={() => void handleConfirmOrder()}
+                  isSubmitting={isSubmitting}
+                  error={pinError}
+                  submitLabel="Authorize & Submit"
+                />
               </>
             )}
 

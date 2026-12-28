@@ -1726,10 +1726,10 @@ export function resolveApiStub(args: string | FetchArgs): StubResult | null {
   if (url === "/bills/pay" && method === "POST" && isUtilityPayload(body)) {
     const payload = body;
     const pin = headerValue(args, "x-transaction-pin");
-    if (!pin || !/^\d{6}$/.test(pin)) {
-      return fail(400, "INVALID_PIN", "Enter your 6-digit transaction PIN.", "pin");
+    if (!pin || !/^\d{4}$/.test(pin)) {
+      return fail(400, "INVALID_PIN", "Enter your 4-digit transaction PIN.", "pin");
     }
-    if (pin === "000000") {
+    if (pin === "0000") {
       return fail(401, "INVALID_PIN", "Incorrect transaction PIN.", "pin");
     }
 

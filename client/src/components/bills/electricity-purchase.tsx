@@ -3,16 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   Check,
   CircleHelp,
   Loader2,
-  LockKeyhole,
   ShieldCheck,
 } from "lucide-react";
 import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
 import { PageHeader } from "@/components/app/page-header";
+import { PurchaseCta } from "@/components/app/purchase-cta";
+import { SavedPills } from "@/components/app/saved-pills";
 import { Sheet } from "@/components/app/sheet";
 import { normaliseApiError } from "@/lib/api-error";
 import {
@@ -767,40 +767,28 @@ export function ElectricityPurchase({
                 })}
               </div>
 
-              <div className="mb-2.5 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-navy/70">Saved</span>
-                {savedMeters.map((saved) => {
-                  const selected =
-                    isVerified && saved.discoId === discoId && saved.meterNumber === meter;
-                  return (
-                    <button
-                      key={saved.id}
-                      type="button"
-                      onClick={() => requestSavedMeter(saved)}
-                      aria-pressed={selected}
-                      aria-label={`Use saved ${saved.label} ${METER_TYPES[saved.meterType].label} meter`}
+              <SavedPills
+                className="mb-2.5"
+                title="Saved Meters"
+                items={savedMeters.map((saved) => ({
+                  id: saved.id,
+                  label: saved.label,
+                  sublabel: METER_TYPES[saved.meterType].label,
+                  selected:
+                    isVerified && saved.discoId === discoId && saved.meterNumber === meter,
+                  ariaLabel: `Use saved ${saved.label} ${METER_TYPES[saved.meterType].label} meter`,
+                  icon: (
+                    <span
                       className={cn(
-                        "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-                        selected
-                          ? "border-brand/40 bg-brand/10 text-navy"
-                          : "border-brand/20 bg-surface text-navy hover:border-brand/40",
+                        "size-2 rounded-full",
+                        savedDotStyles[saved.discoId] ?? "bg-navy/50",
                       )}
-                    >
-                      <span
-                        className={cn(
-                          "size-2 rounded-full",
-                          savedDotStyles[saved.discoId] ?? "bg-navy/50",
-                        )}
-                        aria-hidden="true"
-                      />
-                      {saved.label}
-                      <span className="text-[11px] font-medium text-navy/60">
-                        {METER_TYPES[saved.meterType].label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                      aria-hidden="true"
+                    />
+                  ),
+                  onClick: () => requestSavedMeter(saved),
+                }))}
+              />
 
               {pendingSavedId && (
                 <div
@@ -1040,7 +1028,7 @@ export function ElectricityPurchase({
               {amountValid ? `Total to pay ${formatNaira(totalMoney)}` : ""}
             </p>
 
-            <div className="sticky bottom-[70px] z-20 -mx-4 mt-4 border-t border-navy/10 bg-canvas/95 px-4 py-3 backdrop-blur sm:-mx-5 sm:px-5 lg:bottom-0">
+            <div className="mt-4 border-t border-navy/10 pt-4">
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 text-xs text-navy/70">
                 <p className="min-w-0 break-words">
                   {disco.name} {typeDef.label} ·{" "}
@@ -1069,40 +1057,27 @@ export function ElectricityPurchase({
                   </span>
                 </p>
               </div>
-              <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-xs text-navy/70">Total to pay</p>
-                  <p className="font-amount text-xl font-bold tabular-nums text-navy">{totalLabel}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={openReview}
-                  disabled={!canContinue}
-                  aria-describedby={!canContinue ? "electricity-continue-hint" : undefined}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-sm font-bold text-white shadow-[0_8px_20px_rgba(47,47,228,0.24)] transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[240px]"
-                >
-                  <LockKeyhole className="size-4" aria-hidden="true" />
-                  Pay bill
-                  {amountValid && (
-                    <span className="border-l border-white/30 pl-2.5 font-amount tabular-nums">
-                      {formatNaira(totalMoney)}
-                    </span>
-                  )}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </button>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <p className="text-xs font-medium text-navy/70">Total to pay</p>
+                <p className="font-amount text-xl font-bold tabular-nums text-navy">{totalLabel}</p>
               </div>
-              {!canContinue && (
-                <p id="electricity-continue-hint" className="mt-1 text-xs text-navy/70">
-                  {!isVerified
-                    ? `Verify your ${typeDef.meterLabel.toLowerCase()} to continue.`
-                    : amountDigits === ""
-                      ? "Enter an amount to continue."
-                      : "Enter a valid amount to continue."}
-                </p>
-              )}
-              <p className="mt-2 text-center text-xs text-navy/70">
-                Secured with your 6-digit PIN · {typeDef.amountHint}
-              </p>
+              <PurchaseCta
+                className="mt-3"
+                label="Pay bill"
+                amount={amountValid ? formatNaira(totalMoney) : null}
+                onClick={openReview}
+                disabled={!canContinue}
+                hintId="electricity-continue-hint"
+                hint={
+                  !canContinue
+                    ? !isVerified
+                      ? `Verify your ${typeDef.meterLabel.toLowerCase()} to continue.`
+                      : amountDigits === ""
+                        ? "Enter an amount to continue."
+                        : "Enter a valid amount to continue."
+                    : undefined
+                }
+              />
             </div>
         </section>
 

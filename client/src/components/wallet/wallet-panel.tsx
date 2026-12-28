@@ -1,21 +1,20 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
   Building2,
   Check,
   ChevronDown,
   Copy,
-  Delete,
   Download,
-  LockKeyhole,
   Send,
   Upload,
   UserCheck,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PinPad } from "@/components/app/pin-pad";
 import { FieldError } from "@/components/ui/field-error";
 import { normaliseApiError } from "@/lib/api-error";
 import { useIdempotencyKey } from "@/lib/idempotency";
@@ -68,9 +67,8 @@ export function WalletPanel() {
   // Errors & PIN sheet
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sheetStep, setSheetStep] = useState<SheetStep>("closed");
-  const [pinDigits, setPinDigits] = useState(["", "", "", ""]);
+  const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState("");
-  const pinRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const { data: virtualAcctRes } = useGetVirtualAccountQuery(undefined, {
     skip: !showVirtualAccount,
@@ -185,7 +183,7 @@ export function WalletPanel() {
       setErrors({ accountNumber: "Wait for account name resolution to complete" });
       return;
     }
-    setPinDigits(["", "", "", ""]);
+    setPin("");
     setPinError("");
     setSheetStep("confirm");
   };
@@ -210,53 +208,12 @@ export function WalletPanel() {
       setErrors({ recipient: "Wait for recipient lookup to complete" });
       return;
     }
-    setPinDigits(["", "", "", ""]);
+    setPin("");
     setPinError("");
     setSheetStep("confirm");
   };
 
-  const handlePinChange = (idx: number, raw: string) => {
-    const digit = raw.replace(/\D/g, "").slice(-1);
-    const next = [...pinDigits];
-    next[idx] = digit;
-    setPinDigits(next);
-    setPinError("");
-    if (digit && idx < 3) {
-      pinRefs.current[idx + 1]?.focus();
-    }
-  };
-
-  const handlePinKeyDown = (idx: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Backspace" && !pinDigits[idx] && idx > 0) {
-      pinRefs.current[idx - 1]?.focus();
-    }
-  };
-
-  const pressNumpad = (key: string) => {
-    setPinError("");
-    if (key === "clear") {
-      setPinDigits(["", "", "", ""]);
-      return;
-    }
-    if (key === "back") {
-      const lastFilled = pinDigits.findLastIndex((d) => d !== "");
-      if (lastFilled >= 0) {
-        const next = [...pinDigits];
-        next[lastFilled] = "";
-        setPinDigits(next);
-      }
-      return;
-    }
-    const firstEmpty = pinDigits.findIndex((d) => d === "");
-    if (firstEmpty >= 0) {
-      const next = [...pinDigits];
-      next[firstEmpty] = key;
-      setPinDigits(next);
-    }
-  };
-
   const handleConfirmPinSubmit = async () => {
-    const pin = pinDigits.join("");
     if (pin.length < 4) {
       setPinError("Enter your 4-digit transaction PIN");
       return;
@@ -290,10 +247,10 @@ export function WalletPanel() {
       }
       idempotencyKey.renew();
       setSheetStep("closed");
-      setPinDigits(["", "", "", ""]);
+      setPin("");
     } catch (err) {
       const apiErr = normaliseApiError(err);
-      setPinDigits(["", "", "", ""]);
+      setPin("");
       if (apiErr.code === "DUPLICATE_IDEMPOTENCY") {
         toast.success("Already processed.");
         setSheetStep("closed");
@@ -804,80 +761,18 @@ export function WalletPanel() {
             )}
 
             {sheetStep === "pin" && (
-              <div className="mt-4 space-y-4">
-                <div className="flex justify-center gap-3 sm:hidden">
-                  {pinDigits.map((d, i) => (
-                    <div
-                      key={i}
-                      className={cn(
-                        "grid size-12 place-items-center rounded-xl border font-amount text-lg font-bold",
-                        d ? "border-brand bg-brand/10 text-brand" : "border-navy/15 bg-surface text-navy/40",
-                      )}
-                    >
-                      {d ? "•" : ""}
-                    </div>
-                  ))}
-                </div>
-
-                <div className="hidden grid-cols-4 gap-3 px-4 sm:grid">
-                  {pinDigits.map((digit, idx) => (
-                    <input
-                      key={idx}
-                      ref={(el) => {
-                        pinRefs.current[idx] = el;
-                      }}
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={1}
-                      aria-label={`PIN digit ${idx + 1}`}
-                      value={digit}
-                      onChange={(e) => handlePinChange(idx, e.target.value)}
-                      onKeyDown={(e) => handlePinKeyDown(idx, e)}
-                      className="h-12 w-full rounded-xl border border-navy/20 bg-surface text-center font-amount text-lg font-bold text-navy outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
-                    />
-                  ))}
-                </div>
-
-                {pinError && (
-                  <p className="text-center text-xs font-medium text-danger-strong">{pinError}</p>
-                )}
-
-                <div className="grid grid-cols-3 gap-2 sm:hidden" role="group" aria-label="PIN keypad">
-                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "back"].map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => pressNumpad(key)}
-                      aria-label={
-                        key === "back" ? "Backspace" : key === "clear" ? "Clear PIN" : `Digit ${key}`
-                      }
-                      className={cn(
-                        "grid h-12 place-items-center rounded-xl font-amount text-base font-bold transition-colors active:scale-95",
-                        key === "clear" || key === "back"
-                          ? "bg-canvas text-xs font-semibold text-navy/75 hover:bg-surface"
-                          : "border border-navy/10 bg-surface text-navy hover:bg-brand/10",
-                      )}
-                    >
-                      {key === "back" ? (
-                        <Delete className="size-5" aria-hidden />
-                      ) : key === "clear" ? (
-                        "Clear"
-                      ) : (
-                        key
-                      )}
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={handleConfirmPinSubmit}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand text-sm font-bold text-white shadow-[0_8px_20px_rgba(47,47,228,0.24)] transition-colors hover:bg-brand-hover disabled:opacity-60"
-                >
-                  <LockKeyhole className="size-4" aria-hidden />
-                  {isSubmitting ? "Processing..." : "Confirm & Authorize"}
-                </button>
+              <div className="mt-4">
+                <PinPad
+                  value={pin}
+                  onChange={(next) => {
+                    setPin(next);
+                    if (pinError) setPinError("");
+                  }}
+                  onSubmit={() => void handleConfirmPinSubmit()}
+                  isSubmitting={isSubmitting}
+                  error={pinError}
+                  submitLabel="Confirm & Authorize"
+                />
               </div>
             )}
           </section>

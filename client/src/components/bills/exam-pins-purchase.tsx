@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   Check,
   Copy,
   CreditCard,
@@ -14,6 +13,7 @@ import {
 import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
 import { PageHeader } from "@/components/app/page-header";
+import { PurchaseCta } from "@/components/app/purchase-cta";
 import { Sheet } from "@/components/app/sheet";
 import { DetailList } from "@/components/bills/detail-list";
 import { BillHistoryCard } from "@/components/bills/history-card";
@@ -430,19 +430,12 @@ export function ExamPinsPurchase({ initialExam, initialQty }: ExamPinsPurchasePr
               </div>
             </div>
 
-            <button
-              type="button"
+            <PurchaseCta
+              className="mt-3"
+              label="Buy pins"
+              amount={totalLabel}
               onClick={openReview}
-              className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-sm font-bold text-white shadow-[0_8px_20px_rgba(47,47,228,0.24)] transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              <LockKeyhole className="size-4" aria-hidden="true" />
-              Buy pins
-              <span className="border-l border-white/30 pl-2.5 font-amount tabular-nums">{totalLabel}</span>
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </button>
-            <p className="mt-2 text-center text-xs leading-5 text-navy/70">
-              Confirmed with your {EXAM_PIN_LENGTH}-digit PIN.
-            </p>
+            />
         </section>
 
         <BillHistoryCard

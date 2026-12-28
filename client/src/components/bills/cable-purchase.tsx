@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   Check,
   CircleHelp,
   Loader2,
@@ -13,6 +12,8 @@ import {
 import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
 import { PageHeader } from "@/components/app/page-header";
+import { PurchaseCta } from "@/components/app/purchase-cta";
+import { SavedPills } from "@/components/app/saved-pills";
 import { Sheet } from "@/components/app/sheet";
 import { isInvalidPinError, PIN_LENGTH, usePinLockout } from "@/lib/pin-lockout";
 import { utilityReceiptToHistoryRecord } from "@/lib/bill-records";
@@ -427,33 +428,25 @@ export function CablePurchase({
                 </p>
               )}
 
-              <div className="mb-2.5 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-navy/70">Saved</span>
-                {savedCableAccounts.map((account) => {
-                  const selected =
-                    isVerified && account.providerId === providerId && account.customerId === smartcard;
-                  return (
-                    <button
-                      key={account.id}
-                      type="button"
-                      onClick={() => requestSavedAccount(account)}
-                      aria-pressed={selected}
-                      className={cn(
-                        "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-                        selected
-                          ? "border-brand/40 bg-brand/10 text-navy"
-                          : "border-brand/20 bg-surface text-navy hover:border-brand/40",
-                      )}
-                    >
-                      <span
-                        className={cn("size-2 rounded-full", savedDotStyles[account.providerId])}
-                        aria-hidden="true"
-                      />
-                      {account.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <SavedPills
+                className="mb-2.5"
+                title="Saved Smartcards"
+                items={savedCableAccounts.map((account) => ({
+                  id: account.id,
+                  label: account.label,
+                  selected:
+                    isVerified &&
+                    account.providerId === providerId &&
+                    account.customerId === smartcard,
+                  icon: (
+                    <span
+                      className={cn("size-2 rounded-full", savedDotStyles[account.providerId])}
+                      aria-hidden="true"
+                    />
+                  ),
+                  onClick: () => requestSavedAccount(account),
+                }))}
+              />
 
               {pendingSavedId && (
                 <div
@@ -731,29 +724,15 @@ export function CablePurchase({
               </div>
             )}
 
-            <button
-              type="button"
+            <PurchaseCta
+              className="mt-4"
+              label="Continue to payment"
+              amount={formatNaira(totalMoney)}
               onClick={openReview}
               disabled={!canContinue}
-              aria-describedby={!isVerified ? "cable-verify-hint" : undefined}
-              className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-sm font-bold text-white shadow-[0_8px_20px_rgba(47,47,228,0.24)] transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <LockKeyhole className="size-4" aria-hidden="true" />
-              Continue to payment
-              <span className="border-l border-white/30 pl-2.5 font-amount tabular-nums">
-                {formatNaira(totalMoney)}
-              </span>
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </button>
-            {!isVerified && (
-              <p id="cable-verify-hint" className="mt-2 text-center text-sm text-navy/70">
-                Verify your smartcard number to continue.
-              </p>
-            )}
-            <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-xs text-navy/70">
-              <ShieldCheck className="size-3.5 text-success-strong" aria-hidden="true" />
-              Confirmed with your 6-digit transaction PIN.
-            </p>
+              hintId="cable-verify-hint"
+              hint={!isVerified ? "Verify your smartcard number to continue." : undefined}
+            />
         </section>
 
         <BillHistoryCard title="Recent renewals" service="cable" limit={3} />

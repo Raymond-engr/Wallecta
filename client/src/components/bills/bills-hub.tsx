@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   ChevronRight,
@@ -16,12 +14,8 @@ import {
   Zap,
 } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
-import { Sheet } from "@/components/app/sheet";
-import { formatNaira } from "@/lib/money";
 import { card } from "@/lib/styles";
 import { cn } from "@/lib/utils";
-import type { BillHistoryRecord } from "@/types/api/bills";
-import { BillHistoryCard } from "./history-card";
 
 const services = [
   {
@@ -62,9 +56,6 @@ const services = [
 ];
 
 export function BillsHub() {
-  const router = useRouter();
-  const [retryRecord, setRetryRecord] = useState<BillHistoryRecord | null>(null);
-
   return (
     <div>
       <PageHeader
@@ -109,8 +100,6 @@ export function BillsHub() {
             </ul>
         </section>
 
-        <BillHistoryCard title="Recent bills" onRetry={setRetryRecord} />
-
         <section aria-labelledby="help-title" className={cn(card, "p-4")}>
             <div className="flex items-center gap-2.5">
               <span
@@ -150,61 +139,6 @@ export function BillsHub() {
             </ul>
         </section>
       </div>
-
-      <Sheet open={Boolean(retryRecord)} onClose={() => setRetryRecord(null)} title="Retry payment?">
-        {retryRecord && (
-          <div>
-            <p className="text-sm leading-6 text-navy/75">
-              This will reopen the same purchase with the service and recipient filled in so you can review
-              before paying again.
-            </p>
-
-            <div className="mt-4 rounded-2xl border border-navy/10 bg-surface p-4 text-center">
-              <p className="text-xs font-medium text-navy/70">Amount to pay</p>
-              <p className="mt-1 font-amount text-[26px] font-bold tabular-nums text-navy">
-                {formatNaira(retryRecord.amountNgn)}
-              </p>
-            </div>
-
-            <dl className="mt-4 rounded-2xl border border-navy/10 bg-white px-4">
-              {retryRecord.details.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-start justify-between gap-4 border-t border-navy/10 py-3 text-sm first:border-t-0"
-                >
-                  <dt className="text-navy/70">{row.label}</dt>
-                  <dd className="text-right font-semibold text-navy">{row.value}</dd>
-                </div>
-              ))}
-              {retryRecord.refundReason && (
-                <div className="flex items-start justify-between gap-4 border-t border-navy/10 py-3 text-sm">
-                  <dt className="text-navy/70">Previous refund</dt>
-                  <dd className="text-right font-semibold text-navy">{retryRecord.refundReason}</dd>
-                </div>
-              )}
-              <div className="flex items-start justify-between gap-4 border-t border-navy/10 py-3 text-sm">
-                <dt className="text-navy/70">Payment method</dt>
-                <dd className="text-right font-semibold text-navy">NGN Wallet</dd>
-              </div>
-            </dl>
-
-            <button
-              type="button"
-              onClick={() => {
-                const href = retryRecord.retryHref ?? "/bills/international-airtime";
-                setRetryRecord(null);
-                router.push(href);
-              }}
-              className="mt-4 min-h-12 w-full rounded-control bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              Review and retry
-            </button>
-            <p className="mt-2 text-center text-sm text-navy/70">
-              You&apos;ll review and confirm the recipient before paying.
-            </p>
-          </div>
-        )}
-      </Sheet>
     </div>
   );
 }

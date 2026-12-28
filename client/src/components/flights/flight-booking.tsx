@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { PinPad } from "@/components/app/pin-pad";
 import { PageHeader } from "@/components/app/page-header";
+import { PurchaseCta } from "@/components/app/purchase-cta";
 import { Sheet } from "@/components/app/sheet";
 import { DetailList } from "@/components/bills/detail-list";
 import { PurchaseHelpCard } from "@/components/bills/help-card";
@@ -1316,20 +1317,23 @@ export function FlightBooking() {
                     payment.
                   </p>
 
-                  <div className="mt-3.5 flex flex-col-reverse gap-2 min-[560px]:flex-row min-[560px]:justify-end">
+                  <div className="mt-3.5 flex flex-col gap-2">
+                    <PurchaseCta
+                      type="submit"
+                      disabled={holdExpired}
+                      label={holdExpired ? "Fare hold expired" : "Review payment"}
+                      amount={
+                        !holdExpired && activeFare
+                          ? formatNaira(activeFare.totalNgn, { decimals: 0 })
+                          : null
+                      }
+                    />
                     <button
                       type="button"
                       onClick={backToResults}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-control border border-brand/30 bg-white px-4 text-sm font-semibold text-brand transition-colors hover:bg-brand/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand min-[560px]:w-auto"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-control border border-brand/30 bg-white px-4 text-sm font-semibold text-brand transition-colors hover:bg-brand/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                     >
                       Back
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={holdExpired}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-control bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 min-[560px]:w-auto"
-                    >
-                      {holdExpired ? "Fare hold expired" : "Review payment"}
                     </button>
                   </div>
                 </form>

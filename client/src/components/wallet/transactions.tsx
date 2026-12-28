@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, Send } from "lucide-react";
 import { mapApiStatus, StatusBadge } from "@/components/app/status-badge";
+import { EmptyState, ErrorFallback } from "@/components/app/state-notice";
 import { TransactionReceiptModal } from "@/components/transactions/transaction-receipt-modal";
 import { formatNaira } from "@/lib/money";
 import { card } from "@/lib/styles";
@@ -15,7 +16,7 @@ const walletCategories = new Set(["DEPOSIT", "WITHDRAWAL", "P2P"]);
 
 export function WalletTransactions() {
   const [selectedTx, setSelectedTx] = useState<TransactionItem | null>(null);
-  const { data, isLoading } = useGetPagedTransactionsQuery({ page: 1, limit: 15 });
+  const { data, isLoading, isError, refetch } = useGetPagedTransactionsQuery({ page: 1, limit: 15 });
 
   const rows = (data?.data ?? [])
     .filter((tx) => walletCategories.has(tx.category))
@@ -39,10 +40,22 @@ export function WalletTransactions() {
               <div key={idx} className="h-14 animate-pulse rounded-xl bg-surface" />
             ))}
           </div>
+        ) : isError && rows.length === 0 ? (
+          <ErrorFallback
+            compact
+            className="mt-3"
+            title="Unable to load wallet activity"
+            onRetry={() => refetch()}
+          />
         ) : rows.length === 0 ? (
-          <p className="mt-4 text-xs text-navy/65">
-            Your recent deposits, withdrawals, and P2P transfers will appear here.
-          </p>
+          <EmptyState
+            compact
+            className="mt-3"
+            imageSrc="/images/transactions/empty-transactions.png"
+            imageAlt="No wallet activity yet"
+            title="No wallet activity yet"
+            description="Your recent deposits, withdrawals, and P2P transfers will appear here."
+          />
         ) : (
           <ul className="mt-2 divide-y divide-navy/10">
             {rows.map((tx) => {

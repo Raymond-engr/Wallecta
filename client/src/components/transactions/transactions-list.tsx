@@ -118,6 +118,17 @@ export function TransactionsList({
         </div>
       ) : rows.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-navy/10 bg-surface px-4 py-10 text-center">
+          {!isFiltered && (
+            <div className="relative mb-3 size-28">
+              <Image
+                src="/images/transactions/empty-transactions.png"
+                alt="No transactions yet"
+                fill
+                sizes="112px"
+                className="object-contain"
+              />
+            </div>
+          )}
           <p className="text-sm font-semibold text-navy">No transactions found</p>
           <p className="mt-1 text-xs text-navy/70">
             {isFiltered

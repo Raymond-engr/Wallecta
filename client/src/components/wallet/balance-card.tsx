@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Download, Eye, EyeOff, Upload } from "lucide-react";
+import { AlertCircle, ChevronRight, Download, Eye, EyeOff, RotateCw, Upload } from "lucide-react";
 import { formatNaira } from "@/lib/money";
 import { useGetWalletQuery } from "@/store/api/walletApi";
 
 export function BalanceCard({ showBonus = false }: { showBonus?: boolean }) {
   const [hidden, setHidden] = useState(false);
-  const { data, isLoading } = useGetWalletQuery();
+  const { data, isLoading, isError, refetch } = useGetWalletQuery();
 
   const available = data?.data.availableBalance;
   const bonus = data?.data.bonusBalance;
-  const formattedBalance = available ? formatNaira(available) : "₦204,678.33";
+  const formattedBalance = available ? formatNaira(available) : "₦0.00";
   const formattedBonus = bonus ? formatNaira(bonus) : "₦0.00";
   const money = (v: string) => (hidden ? "₦••••••" : v);
   const Icon = hidden ? EyeOff : Eye;
@@ -56,6 +56,22 @@ export function BalanceCard({ showBonus = false }: { showBonus?: boolean }) {
         >
           {isLoading && !data ? (
             <span className="inline-block h-9 w-44 animate-pulse rounded-lg bg-white/20 align-middle" />
+          ) : isError && !data ? (
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-white/90">
+              <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+              Balance unavailable
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  refetch();
+                }}
+                className="inline-flex items-center gap-1 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/25"
+              >
+                <RotateCw className="size-3" aria-hidden="true" />
+                Retry
+              </button>
+            </span>
           ) : (
             money(formattedBalance)
           )}

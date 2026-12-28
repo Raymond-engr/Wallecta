@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { mapApiStatus, StatusBadge } from "@/components/app/status-badge";
+import { EmptyState, ErrorFallback } from "@/components/app/state-notice";
 import { formatNaira } from "@/lib/money";
 import { card } from "@/lib/styles";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,7 @@ const tabs: { id: Kind; label: string }[] = [
 
 export function RecentPurchases() {
   const [kind, setKind] = useState<Kind>("airtime");
-  const { data, isLoading } = useGetRecentAirtimePurchasesQuery();
+  const { data, isLoading, isError, refetch } = useGetRecentAirtimePurchasesQuery();
   const rows = (data?.data ?? []).filter((item) => item.kind === kind).slice(0, 4);
 
   return (
@@ -60,6 +61,22 @@ export function RecentPurchases() {
             <div key={i} className="h-12 animate-pulse rounded-xl bg-navy/5" />
           ))}
         </div>
+      ) : isError && rows.length === 0 ? (
+        <ErrorFallback
+          compact
+          className="mt-3"
+          title="Unable to load recent top-ups"
+          onRetry={() => refetch()}
+        />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          compact
+          className="mt-3"
+          imageSrc="/images/airtime/empty-topups.png"
+          imageAlt="No top-ups yet"
+          title={`No ${kind === "airtime" ? "airtime" : "data"} top-ups yet`}
+          description={`Your recent ${kind === "airtime" ? "airtime" : "data bundle"} purchases will appear here.`}
+        />
       ) : (
         <ul className="mt-2 divide-y divide-navy/10">
           {rows.map(({ id, date, network, phone, amountNgn, status }) => {

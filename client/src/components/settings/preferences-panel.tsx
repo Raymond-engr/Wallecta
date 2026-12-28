@@ -2,6 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
+import { ErrorFallback } from "@/components/app/state-notice";
 import { normaliseApiError } from "@/lib/api-error";
 import { control } from "@/lib/styles";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,12 @@ export function PreferencesPanel({
 }: {
   section: Extract<SettingsSectionId, "notifications" | "appearance" | "language" | "privacy">;
 }) {
-  const { data } = useGetPreferencesQuery();
+  const {
+    data,
+    isLoading: prefsLoading,
+    isError: prefsError,
+    refetch: refetchPrefs,
+  } = useGetPreferencesQuery();
   const [updatePreferences, { isLoading }] = useUpdatePreferencesMutation();
 
   const prefs: UserPreferences = data?.data ?? {
@@ -67,6 +73,30 @@ export function PreferencesPanel({
     language: "en-NG",
     hideBalancesOnDashboard: false,
   };
+
+  if (prefsLoading && !data) {
+    return (
+      <section aria-label="Loading preferences" className={cn(panel, "px-4 py-6 sm:px-6")}>
+        <div className="h-6 w-48 animate-pulse rounded-lg bg-surface" />
+        <div className="mt-5 space-y-2.5">
+          {[0, 1, 2].map((idx) => (
+            <div key={idx} className="h-16 animate-pulse rounded-xl bg-surface" />
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (prefsError && !data) {
+    return (
+      <section aria-label="Preferences error" className={cn(panel, "px-4 py-6 sm:px-6")}>
+        <ErrorFallback
+          title="Unable to load your preferences"
+          onRetry={() => refetchPrefs()}
+        />
+      </section>
+    );
+  }
 
   const patch = async (updates: Partial<UserPreferences>, toastText = "Preferences saved") => {
     try {

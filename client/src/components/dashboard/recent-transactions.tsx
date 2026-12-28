@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChartNoAxesColumn, EllipsisVertical, Gift, Wallet, type LucideIcon } from "lucide-react";
 import { mapApiStatus, StatusBadge } from "@/components/app/status-badge";
+import { EmptyState, ErrorFallback } from "@/components/app/state-notice";
 import { card } from "@/lib/styles";
 import { formatNaira } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,7 @@ const categoryIcons: Partial<Record<TransactionCategory, LucideIcon>> = {
 
 /** Figma 18:206 (448x450). Shows the latest 3 transactions from RTK Query. */
 export function RecentTransactions() {
-  const { data, isLoading } = useGetTransactionsQuery({ page: 1, limit: 5 });
+  const { data, isLoading, isError, refetch } = useGetTransactionsQuery({ page: 1, limit: 5 });
   const rows = data?.data.slice(0, 3) ?? [];
 
   return (
@@ -38,6 +39,24 @@ export function RecentTransactions() {
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-[60px] animate-pulse rounded-xl bg-navy/5" />
           ))}
+        </div>
+      ) : isError && rows.length === 0 ? (
+        <div className="mx-[19px] my-3">
+          <ErrorFallback
+            compact
+            title="Unable to load recent transactions"
+            onRetry={() => refetch()}
+          />
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="mx-[19px] my-3">
+          <EmptyState
+            compact
+            imageSrc="/images/transactions/empty-transactions.png"
+            imageAlt="No transactions yet"
+            title="No transactions yet"
+            description="Your recent deposits, bills, and transfers will appear here."
+          />
         </div>
       ) : (
         <ul className="mx-[19px] mt-1.5 divide-y divide-navy/10">

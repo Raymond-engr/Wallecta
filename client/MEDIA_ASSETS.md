@@ -27,6 +27,11 @@ A quick-reference catalog of all available image, SVG, and visual assets under `
 | `/images/auth/coin-right.png` | PNG (1024×1024, transparent) | Floating 3D coin accent (right-angled). |
 | `/images/landing/coin-bitcoin.png` | PNG (1024×1024, transparent) | 3D Bitcoin coin illustration; best for crypto promos and service cards. |
 | `/images/auth/signup-cards.png` | PNG (1134×944, transparent) | 3D card + cube + shield artwork; great for empty right-pane whitespace or security/card promos (also wrapped by `<RightPaneArt />`). |
+| `/images/cards/empty-cards-stack.png` | PNG (1024×1024) | Isometric 3-card stack illustration for the `/cards` empty state. |
+| `/images/transactions/empty-transactions.png` | PNG (1024×1024) | 3D isometric ledger sheet illustration for empty transaction history states. |
+| `/images/airtime/empty-topups.png` | PNG (1024×1024) | 3D isometric smartphone & signal arcs illustration for `/airtime` empty top-ups state. |
+| `/images/gift-cards/empty-orders.png` | PNG (1024×1024) | 3D fanned gift card e-voucher illustration for `/gift-cards` empty state. |
+| `/images/crypto/empty-orders.png` | PNG (1024×1024) | 3D floating crypto tokens & swap arc illustration for `/crypto` empty state. |
 | `/images/gift-cards/hero.png` | PNG (1134×944, transparent) | Gift cards 3D hero artwork; fits gift card promos, banners, and service cards. |
 | `/images/landing/service-airtime.png` | PNG (1024×1024, transparent) | Airtime & data 3D service illustration. |
 | `/images/auth/pattern-bg.png` | PNG (1372×1952) | Blue geometric glyph pattern background; best for full-bleed blue showcase panels. |

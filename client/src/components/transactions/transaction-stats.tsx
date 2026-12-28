@@ -1,16 +1,28 @@
 "use client";
 
 import { Activity, ArrowDownLeft, ArrowUpRight, Coins } from "lucide-react";
+import { ErrorFallback } from "@/components/app/state-notice";
 import { formatNaira } from "@/lib/money";
 import { card } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { useGetWalletOverviewQuery, useGetWalletQuery } from "@/store/api/walletApi";
 
 export function TransactionStats() {
-  const { data: walletRes, isLoading: walletLoading } = useGetWalletQuery();
-  const { data: overviewRes, isLoading: overviewLoading } = useGetWalletOverviewQuery({ range: 30 });
+  const {
+    data: walletRes,
+    isLoading: walletLoading,
+    isError: walletError,
+    refetch: refetchWallet,
+  } = useGetWalletQuery();
+  const {
+    data: overviewRes,
+    isLoading: overviewLoading,
+    isError: overviewError,
+    refetch: refetchOverview,
+  } = useGetWalletOverviewQuery({ range: 30 });
 
   const isLoading = walletLoading || overviewLoading;
+  const isError = (walletError && !walletRes) || (overviewError && !overviewRes);
 
   const items = [
     {
@@ -55,6 +67,21 @@ export function TransactionStats() {
         {[0, 1, 2, 3].map((idx) => (
           <div key={idx} className={cn(card, "h-[88px] animate-pulse bg-surface")} />
         ))}
+      </section>
+    );
+  }
+
+  if (isError) {
+    return (
+      <section aria-label="Transaction summary">
+        <ErrorFallback
+          compact
+          title="Unable to load transaction summary"
+          onRetry={() => {
+            if (walletError) refetchWallet();
+            if (overviewError) refetchOverview();
+          }}
+        />
       </section>
     );
   }

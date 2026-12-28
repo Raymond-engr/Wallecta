@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 const STORAGE_KEY = "wallecta-pin-lockout";
 export const MAX_PIN_ATTEMPTS = 5;
 export const PIN_LOCK_MS = 30 * 60 * 1000;
-export const PIN_LENGTH = 6;
+export const PIN_LENGTH = 4;
 
 type LockState = { attempts: number; lockedUntil: number };
 
