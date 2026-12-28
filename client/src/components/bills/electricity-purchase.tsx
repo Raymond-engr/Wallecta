@@ -10,7 +10,9 @@ import {
   LockKeyhole,
   ShieldCheck,
 } from "lucide-react";
+import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
+import { PageHeader } from "@/components/app/page-header";
 import { Sheet } from "@/components/app/sheet";
 import { normaliseApiError } from "@/lib/api-error";
 import {
@@ -38,7 +40,6 @@ import { BillHistoryCard } from "./history-card";
 import { DetailList } from "./detail-list";
 import { PurchaseHelpCard } from "./help-card";
 import { ReceiptSheet } from "./receipt-sheet";
-import { PurchaseWalletCard } from "./wallet-card";
 
 const MIN_AMOUNT = 500;
 const MAX_AMOUNT = 500000;
@@ -563,27 +564,17 @@ export function ElectricityPurchase({
 
   return (
     <div>
-      <header className="mb-4">
-        <h1 className="text-xl font-bold leading-tight tracking-[-0.02em] text-navy sm:text-2xl">
-          Electricity
-        </h1>
-        <p className="mt-1 text-sm text-navy/70">
-          Pay prepaid or postpaid electricity bills from your NGN wallet.
-        </p>
-      </header>
+      <div className="mb-4 flex items-center gap-3">
+        <BackButton href="/bills" ariaLabel="Back to bills" />
+        <PageHeader
+          className="min-w-0 flex-1"
+          title="Electricity"
+          description="Pay prepaid or postpaid electricity bills from your NGN wallet."
+        />
+      </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)] xl:gap-6">
-        <div className="min-w-0">
-          <section id="electricity-buy" aria-labelledby="electricity-buy-title" className={cn(card, "p-4 sm:p-5")}>
-            <div className="border-b border-navy/10 pb-4">
-              <h2 id="electricity-buy-title" className="text-base font-bold text-navy sm:text-lg">
-                Pay your electricity bill
-              </h2>
-              <p className="mt-1 text-sm text-navy/70">
-                Pick your disco, verify the meter, enter an amount.
-              </p>
-            </div>
-
+      <div className="flex flex-col gap-4">
+        <section id="electricity-buy" aria-label="Pay electricity bill" className={cn(card, "p-4 sm:p-5")}>
             {retryNotice && (
               <p
                 role="status"
@@ -593,7 +584,7 @@ export function ElectricityPurchase({
               </p>
             )}
 
-            <div className="pt-4">
+            <div>
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-sm font-semibold text-navy">
                   <span className="grid size-5 place-items-center rounded-full bg-brand/10 font-amount text-[11px] font-bold text-brand">
@@ -1113,27 +1104,23 @@ export function ElectricityPurchase({
                 Secured with your 6-digit PIN · {typeDef.amountHint}
               </p>
             </div>
-          </section>
-        </div>
+        </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <PurchaseWalletCard />
-          <BillHistoryCard
-            title="Recent payments"
-            service="electricity"
-            limit={3}
-            onRetry={(record) => requestRecord(record, "retry")}
-            onRepeat={(record) => requestRecord(record, "repeat")}
-            repeatLabel="Pay again"
-          />
-          <PurchaseHelpCard
-            subtitle="We're online 24/7 for failed or delayed meter top-ups."
-            items={[
-              { icon: ShieldCheck, label: "Meter details confirmed before payment" },
-              { icon: Check, label: "Token and receipt saved to your history" },
-            ]}
-          />
-        </div>
+        <BillHistoryCard
+          title="Recent payments"
+          service="electricity"
+          limit={3}
+          onRetry={(record) => requestRecord(record, "retry")}
+          onRepeat={(record) => requestRecord(record, "repeat")}
+          repeatLabel="Pay again"
+        />
+        <PurchaseHelpCard
+          subtitle="We're online 24/7 for failed or delayed meter top-ups."
+          items={[
+            { icon: ShieldCheck, label: "Meter details confirmed before payment" },
+            { icon: Check, label: "Token and receipt saved to your history" },
+          ]}
+        />
       </div>
 
       <Sheet

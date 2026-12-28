@@ -13,10 +13,10 @@ import {
   Smartphone,
 } from "lucide-react";
 import { PinPad } from "@/components/app/pin-pad";
+import { PageHeader } from "@/components/app/page-header";
 import { Sheet } from "@/components/app/sheet";
 import { DetailList } from "@/components/bills/detail-list";
 import { PurchaseHelpCard } from "@/components/bills/help-card";
-import { PurchaseWalletCard } from "@/components/bills/wallet-card";
 import { normaliseApiError } from "@/lib/api-error";
 import {
   computeEsimTopupExpiry,
@@ -146,7 +146,7 @@ export function EsimPurchase({ initialDestination, initialPlan, initialEmail }: 
 
   const purchasingRef = useRef(false);
   const toppingRef = useRef(false);
-  const buyHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const buyHeadingRef = useRef<HTMLElement | null>(null);
   const stepFocusRef = useRef<HTMLDivElement | null>(null);
 
   const selectedDestination =
@@ -482,38 +482,20 @@ export function EsimPurchase({ initialDestination, initialPlan, initialEmail }: 
 
   return (
     <div>
-      <header className="mb-4">
-        <h1 className="text-xl font-bold leading-tight tracking-[-0.02em] text-navy sm:text-2xl">
-          Travel eSIMs
-        </h1>
-        <p className="mt-1 text-sm leading-6 text-navy/70">
-          Stay connected abroad with instant eSIM data. Pay from your NGN wallet and install with a QR
-          code.
-        </p>
-      </header>
+      <PageHeader
+        className="mb-4"
+        title="Travel eSIMs"
+        description="Stay connected abroad with instant eSIM data from your wallet."
+      />
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)] xl:gap-6">
-        <div className="min-w-0">
-          <section
-            id="esim-buy"
-            aria-labelledby="esim-buy-title"
-            className={cn(card, "p-4 sm:p-5")}
-          >
-            <div className="border-b border-navy/10 pb-4">
-              <h2
-                id="esim-buy-title"
-                ref={buyHeadingRef}
-                tabIndex={-1}
-                className="text-base font-bold text-navy outline-none sm:text-lg"
-              >
-                Buy a travel eSIM
-              </h2>
-              <p className="mt-1 text-sm leading-6 text-navy/70">
-                Pick a destination and plan, confirm your phone is ready, and tell us where to send your
-                QR code.
-              </p>
-            </div>
-
+      <div className="flex flex-col gap-4">
+        <section
+          id="esim-buy"
+          ref={buyHeadingRef}
+          tabIndex={-1}
+          aria-label="Buy a travel eSIM"
+          className={cn(card, "p-4 outline-none sm:p-5")}
+        >
             {retryNotice && (
               <p
                 role="status"
@@ -523,7 +505,7 @@ export function EsimPurchase({ initialDestination, initialPlan, initialEmail }: 
               </p>
             )}
 
-            <div className="pt-4">
+            <div>
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-sm font-semibold text-navy">
                   <span className="grid size-5 place-items-center rounded-full bg-brand/10 font-amount text-xs font-bold text-brand">
@@ -878,26 +860,20 @@ export function EsimPurchase({ initialDestination, initialPlan, initialEmail }: 
                 Secured with your 4-digit PIN · QR code appears right after payment
               </p>
             </div>
-          </section>
-        </div>
+        </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <PurchaseWalletCard
-            bonusNote="kept separate and not used for eSIM payments."
-          />
-          <EsimHistoryCard
-            onInstall={openInstall}
-            onTopup={openTopup}
-            onRetry={retryOrder}
-          />
-          <PurchaseHelpCard
-            subtitle="We're online 24/7 for activation or installation issues."
-            items={[
-              { icon: ShieldCheck, label: "QR code issued immediately after payment" },
-              { icon: Smartphone, label: "Works on eSIM-ready unlocked phones" },
-            ]}
-          />
-        </div>
+        <EsimHistoryCard
+          onInstall={openInstall}
+          onTopup={openTopup}
+          onRetry={retryOrder}
+        />
+        <PurchaseHelpCard
+          subtitle="We're online 24/7 for activation or installation issues."
+          items={[
+            { icon: ShieldCheck, label: "QR code issued immediately after payment" },
+            { icon: Smartphone, label: "Works on eSIM-ready unlocked phones" },
+          ]}
+        />
       </div>
 
       <EsimDestinationSheet

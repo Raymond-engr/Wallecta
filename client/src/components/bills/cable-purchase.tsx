@@ -10,7 +10,9 @@ import {
   LockKeyhole,
   ShieldCheck,
 } from "lucide-react";
+import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
+import { PageHeader } from "@/components/app/page-header";
 import { Sheet } from "@/components/app/sheet";
 import { isInvalidPinError, PIN_LENGTH, usePinLockout } from "@/lib/pin-lockout";
 import { utilityReceiptToHistoryRecord } from "@/lib/bill-records";
@@ -28,7 +30,6 @@ import { BillHistoryCard } from "./history-card";
 import { DetailList } from "./detail-list";
 import { PurchaseHelpCard } from "./help-card";
 import { ReceiptSheet } from "./receipt-sheet";
-import { PurchaseWalletCard } from "./wallet-card";
 
 const MONTH_OPTIONS = [1, 3, 6, 12] as const;
 
@@ -336,28 +337,18 @@ export function CablePurchase({
 
   return (
     <div>
-      <header className="mb-4">
-        <h1 className="text-xl font-bold leading-tight tracking-[-0.02em] text-navy sm:text-2xl">
-          TV &amp; Cable
-        </h1>
-        <p className="mt-1 text-sm text-navy/70">
-          Renew DStv, GOtv, StarTimes and Showmax from your NGN wallet.
-        </p>
-      </header>
+      <div className="mb-4 flex items-center gap-3">
+        <BackButton href="/bills" ariaLabel="Back to bills" />
+        <PageHeader
+          className="min-w-0 flex-1"
+          title="TV & Cable"
+          description="Renew DStv, GOtv, StarTimes and Showmax from your NGN wallet."
+        />
+      </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)] xl:gap-6">
-        <div className="min-w-0">
-          <section aria-labelledby="cable-buy-title" className={cn(card, "p-4 sm:p-5")}>
-            <div className="border-b border-navy/10 pb-4">
-              <h2 id="cable-buy-title" className="text-base font-bold text-navy sm:text-lg">
-                Renew your subscription
-              </h2>
-              <p className="mt-1 text-sm text-navy/70">
-                Pick a provider, verify your smartcard, then choose a package.
-              </p>
-            </div>
-
-            <div className="pt-4">
+      <div className="flex flex-col gap-4">
+        <section aria-label="Renew TV subscription" className={cn(card, "p-4 sm:p-5")}>
+            <div>
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-sm font-semibold text-navy">
                   <span className="grid size-5 place-items-center rounded-full bg-brand/10 font-amount text-[11px] font-bold text-brand">
@@ -763,21 +754,17 @@ export function CablePurchase({
               <ShieldCheck className="size-3.5 text-success-strong" aria-hidden="true" />
               Confirmed with your 6-digit transaction PIN.
             </p>
-          </section>
-        </div>
+        </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <PurchaseWalletCard />
-          <BillHistoryCard title="Recent renewals" service="cable" limit={3} />
-          <PurchaseHelpCard
-            subtitle="Support is available 24/7 for failed or delayed activations."
-            items={[
-              { icon: ShieldCheck, label: "Smartcard details confirmed before payment" },
-              { icon: LockKeyhole, label: "Encrypted wallet payment" },
-              { icon: Check, label: "Renewal receipt saved to your history" },
-            ]}
-          />
-        </div>
+        <BillHistoryCard title="Recent renewals" service="cable" limit={3} />
+        <PurchaseHelpCard
+          subtitle="Support is available 24/7 for failed or delayed activations."
+          items={[
+            { icon: ShieldCheck, label: "Smartcard details confirmed before payment" },
+            { icon: LockKeyhole, label: "Encrypted wallet payment" },
+            { icon: Check, label: "Renewal receipt saved to your history" },
+          ]}
+        />
       </div>
 
       <Sheet

@@ -15,13 +15,13 @@ import {
   Tv,
   Zap,
 } from "lucide-react";
+import { PageHeader } from "@/components/app/page-header";
 import { Sheet } from "@/components/app/sheet";
 import { formatNaira } from "@/lib/money";
 import { card } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import type { BillHistoryRecord } from "@/types/api/bills";
 import { BillHistoryCard } from "./history-card";
-import { PurchaseWalletCard } from "./wallet-card";
 
 const services = [
   {
@@ -67,33 +67,20 @@ export function BillsHub() {
 
   return (
     <div>
-      <header className="mb-4">
-        <h1 className="text-xl font-bold leading-tight tracking-[-0.02em] text-navy sm:text-2xl">
-          Bills &amp; Utilities
-        </h1>
-        <p className="mt-1 text-sm text-navy/70">
-          Pay electricity, renew TV, top up betting and buy exam PINs from one wallet.
-        </p>
-      </header>
+      <PageHeader
+        className="mb-4"
+        title="Bills & Utilities"
+        description="Pay electricity, TV, betting, exam PINs and international airtime."
+        trailing={
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand">
+            <ReceiptText className="size-3.5" aria-hidden="true" /> 5 services
+          </span>
+        }
+      />
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)] xl:gap-6">
-        <div className="min-w-0">
-          <section aria-labelledby="buy-title" className={cn(card, "p-4 sm:p-5")}>
-            <div className="flex items-start justify-between gap-3 border-b border-navy/10 pb-4">
-              <div>
-                <h2 id="buy-title" className="text-base font-bold text-navy sm:text-lg">
-                  What would you like to pay?
-                </h2>
-                <p className="mt-1 text-sm text-navy/70">
-                  Choose a service. Your wallet and PIN stay the same.
-                </p>
-              </div>
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand">
-                <ReceiptText className="size-3.5" aria-hidden="true" /> 5 services
-              </span>
-            </div>
-
-            <ul className="mt-4 flex flex-col gap-2" aria-label="Bill services">
+      <div className="flex flex-col gap-4">
+        <section aria-label="Pay a bill" className={cn(card, "p-4 sm:p-5")}>
+            <ul className="flex flex-col gap-2" aria-label="Bill services">
               {services.map(({ name, description, href, icon: Icon, iconClass }) => (
                 <li key={href}>
                   <Link
@@ -120,15 +107,11 @@ export function BillsHub() {
                 </li>
               ))}
             </ul>
-          </section>
-        </div>
+        </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <PurchaseWalletCard />
+        <BillHistoryCard title="Recent bills" onRetry={setRetryRecord} />
 
-          <BillHistoryCard title="Recent bills" onRetry={setRetryRecord} />
-
-          <section aria-labelledby="help-title" className={cn(card, "p-4")}>
+        <section aria-labelledby="help-title" className={cn(card, "p-4")}>
             <div className="flex items-center gap-2.5">
               <span
                 className="grid size-10 shrink-0 place-items-center rounded-full bg-brand/10 text-brand"
@@ -165,8 +148,7 @@ export function BillsHub() {
                 Encrypted wallet payment
               </li>
             </ul>
-          </section>
-        </div>
+        </section>
       </div>
 
       <Sheet open={Boolean(retryRecord)} onClose={() => setRetryRecord(null)} title="Retry payment?">

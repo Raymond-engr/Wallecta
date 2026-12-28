@@ -11,12 +11,13 @@ import {
   ReceiptText,
   ShieldCheck,
 } from "lucide-react";
+import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
+import { PageHeader } from "@/components/app/page-header";
 import { Sheet } from "@/components/app/sheet";
 import { DetailList } from "@/components/bills/detail-list";
 import { BillHistoryCard } from "@/components/bills/history-card";
 import { PurchaseHelpCard } from "@/components/bills/help-card";
-import { PurchaseWalletCard } from "@/components/bills/wallet-card";
 import { normaliseApiError } from "@/lib/api-error";
 import { examBoardById, examBoards, MAX_EXAM_PINS } from "@/lib/exam-pins-catalog";
 import { useIdempotencyKey } from "@/lib/idempotency";
@@ -99,7 +100,7 @@ export function ExamPinsPurchase({ initialExam, initialQty }: ExamPinsPurchasePr
   const [retryNotice, setRetryNotice] = useState("");
 
   const payingRef = useRef(false);
-  const buyHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const buyHeadingRef = useRef<HTMLElement | null>(null);
 
   const board = examBoardById(boardId);
   const unitPrice = Number(board.priceNgn);
@@ -246,39 +247,28 @@ export function ExamPinsPurchase({ initialExam, initialQty }: ExamPinsPurchasePr
 
   return (
     <div>
-      <header className="mb-4">
-        <h1 className="text-xl font-bold leading-tight tracking-[-0.02em] text-navy sm:text-2xl">
-          Exam Pins
-        </h1>
-        <p className="mt-1 text-sm leading-6 text-navy/70">
-          Buy WAEC, NECO, NABTEB and NBAIS result checker PINs from your NGN wallet.
-        </p>
-      </header>
+      <div className="mb-4 flex items-center gap-3">
+        <BackButton href="/bills" ariaLabel="Back to bills" />
+        <PageHeader
+          className="min-w-0 flex-1"
+          title="Exam Pins"
+          description="Buy WAEC, NECO, NABTEB and NBAIS result checker PINs."
+          trailing={
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand">
+              <LockKeyhole className="size-3.5" aria-hidden="true" /> Secured by PIN
+            </span>
+          }
+        />
+      </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)] xl:gap-6">
-        <div className="min-w-0">
-          <section id="exam-pins-buy" aria-labelledby="exam-pins-buy-title" className={cn(card, "p-4 sm:p-5")}>
-            <div className="border-b border-navy/10 pb-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2
-                    id="exam-pins-buy-title"
-                    ref={buyHeadingRef}
-                    tabIndex={-1}
-                    className="text-base font-bold text-navy outline-none sm:text-lg"
-                  >
-                    Buy exam result PINs
-                  </h2>
-                  <p className="mt-1 text-sm leading-6 text-navy/70">
-                    Pick an exam body, choose quantity and pay from your wallet.
-                  </p>
-                </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand">
-                  <LockKeyhole className="size-3.5" aria-hidden="true" /> Secured by PIN
-                </span>
-              </div>
-            </div>
-
+      <div className="flex flex-col gap-4">
+        <section
+          id="exam-pins-buy"
+          ref={buyHeadingRef}
+          tabIndex={-1}
+          aria-label="Buy exam PINs"
+          className={cn(card, "p-4 outline-none sm:p-5")}
+        >
             {retryNotice && (
               <p
                 role="status"
@@ -288,7 +278,7 @@ export function ExamPinsPurchase({ initialExam, initialQty }: ExamPinsPurchasePr
               </p>
             )}
 
-            <div className="pt-4">
+            <div>
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-sm font-semibold text-navy">
                   <span className="grid size-5 place-items-center rounded-full bg-brand/10 font-amount text-[11px] font-bold text-brand">
@@ -453,26 +443,22 @@ export function ExamPinsPurchase({ initialExam, initialQty }: ExamPinsPurchasePr
             <p className="mt-2 text-center text-xs leading-5 text-navy/70">
               Confirmed with your {EXAM_PIN_LENGTH}-digit PIN.
             </p>
-          </section>
-        </div>
+        </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <PurchaseWalletCard bonusNote="kept separate and not used for exam PIN orders." />
-          <BillHistoryCard
-            title="Recent PIN orders"
-            service="exam-pins"
-            limit={3}
-            onRetry={applyRecord}
-          />
-          <PurchaseHelpCard
-            subtitle="We're online 24/7 for failed or delayed PIN orders."
-            items={[
-              { icon: ReceiptText, label: "PIN and serial shown after payment" },
-              { icon: ShieldCheck, label: "Exam and quantity confirmed before payment" },
-              { icon: LockKeyhole, label: "Encrypted wallet payment" },
-            ]}
-          />
-        </div>
+        <BillHistoryCard
+          title="Recent PIN orders"
+          service="exam-pins"
+          limit={3}
+          onRetry={applyRecord}
+        />
+        <PurchaseHelpCard
+          subtitle="We're online 24/7 for failed or delayed PIN orders."
+          items={[
+            { icon: ReceiptText, label: "PIN and serial shown after payment" },
+            { icon: ShieldCheck, label: "Exam and quantity confirmed before payment" },
+            { icon: LockKeyhole, label: "Encrypted wallet payment" },
+          ]}
+        />
       </div>
 
       <Sheet

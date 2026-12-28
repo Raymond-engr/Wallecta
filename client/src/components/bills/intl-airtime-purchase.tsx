@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Globe, LockKeyhole, ShieldCheck } from "lucide-react";
+import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
+import { PageHeader } from "@/components/app/page-header";
 import { Sheet } from "@/components/app/sheet";
 import { DetailList } from "@/components/bills/detail-list";
 import { BillHistoryCard } from "@/components/bills/history-card";
 import { PurchaseHelpCard } from "@/components/bills/help-card";
-import { PurchaseWalletCard } from "@/components/bills/wallet-card";
 import { normaliseApiError } from "@/lib/api-error";
 import { useIdempotencyKey } from "@/lib/idempotency";
 import {
@@ -59,7 +60,7 @@ export function IntlAirtimePurchase({ initialRetryId }: { initialRetryId?: strin
 
   const payingRef = useRef(false);
   const retryAppliedRef = useRef(false);
-  const buyHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const buyHeadingRef = useRef<HTMLElement | null>(null);
   const phoneRef = useRef<HTMLInputElement | null>(null);
   const amountRef = useRef<HTMLInputElement | null>(null);
 
@@ -315,43 +316,28 @@ export function IntlAirtimePurchase({ initialRetryId }: { initialRetryId?: strin
 
   return (
     <div>
-      <header className="mb-4">
-        <h1 className="text-xl font-bold leading-tight tracking-[-0.02em] text-navy sm:text-2xl">
-          International Airtime
-        </h1>
-        <p className="mt-1 text-sm leading-6 text-navy/70">
-          Send airtime to US, UK, Canada and UAE numbers from your NGN wallet.
-        </p>
-      </header>
+      <div className="mb-4 flex items-center gap-3">
+        <BackButton href="/bills" ariaLabel="Back to bills" />
+        <PageHeader
+          className="min-w-0 flex-1"
+          title="International Airtime"
+          description="Send airtime to US, UK, Canada and UAE numbers from your NGN wallet."
+          trailing={
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand">
+              <LockKeyhole className="size-3.5" aria-hidden="true" /> Secured by PIN
+            </span>
+          }
+        />
+      </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)] xl:gap-6">
-        <div className="min-w-0">
-          <section
-            id="intl-airtime-buy"
-            aria-labelledby="intl-airtime-buy-title"
-            className={cn(card, "p-4 sm:p-5")}
-          >
-            <div className="border-b border-navy/10 pb-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2
-                    id="intl-airtime-buy-title"
-                    ref={buyHeadingRef}
-                    tabIndex={-1}
-                    className="text-base font-bold text-navy outline-none sm:text-lg"
-                  >
-                    Send international airtime
-                  </h2>
-                  <p className="mt-1 text-sm leading-6 text-navy/70">
-                    Top up a phone number abroad from your NGN wallet.
-                  </p>
-                </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand">
-                  <LockKeyhole className="size-3.5" aria-hidden="true" /> Secured by PIN
-                </span>
-              </div>
-            </div>
-
+      <div className="flex flex-col gap-4">
+        <section
+          id="intl-airtime-buy"
+          ref={buyHeadingRef}
+          tabIndex={-1}
+          aria-label="Send international airtime"
+          className={cn(card, "p-4 outline-none sm:p-5")}
+        >
             {retryNotice && (
               <p
                 role="status"
@@ -361,7 +347,7 @@ export function IntlAirtimePurchase({ initialRetryId }: { initialRetryId?: strin
               </p>
             )}
 
-            <div className="pt-4">
+            <div>
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-sm font-semibold text-navy">
                   <span className="grid size-5 place-items-center rounded-full bg-brand/10 font-amount text-[11px] font-bold text-brand">
@@ -631,26 +617,22 @@ export function IntlAirtimePurchase({ initialRetryId }: { initialRetryId?: strin
             <p className="mt-2 text-center text-xs leading-5 text-navy/70">
               Confirmed with your {INTL_PIN_LENGTH}-digit PIN.
             </p>
-          </section>
-        </div>
+        </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <PurchaseWalletCard bonusNote="kept separate and not used for international top-ups." />
-          <BillHistoryCard
-            title="Recent top-ups"
-            service="intl-airtime"
-            limit={3}
-            onRetry={applyRecord}
-          />
-          <PurchaseHelpCard
-            subtitle="We're online 24/7 for failed or delayed international top-ups."
-            items={[
-              { icon: Globe, label: "Top up numbers abroad" },
-              { icon: ShieldCheck, label: "Number and operator confirmed before payment" },
-              { icon: LockKeyhole, label: "Encrypted wallet payment" },
-            ]}
-          />
-        </div>
+        <BillHistoryCard
+          title="Recent top-ups"
+          service="intl-airtime"
+          limit={3}
+          onRetry={applyRecord}
+        />
+        <PurchaseHelpCard
+          subtitle="We're online 24/7 for failed or delayed international top-ups."
+          items={[
+            { icon: Globe, label: "Top up numbers abroad" },
+            { icon: ShieldCheck, label: "Number and operator confirmed before payment" },
+            { icon: LockKeyhole, label: "Encrypted wallet payment" },
+          ]}
+        />
       </div>
 
       <Sheet

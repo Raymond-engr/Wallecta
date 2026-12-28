@@ -15,8 +15,8 @@ import {
   Snowflake,
   Sun,
 } from "lucide-react";
-import { Change } from "@/components/app/change";
 import { PinPad } from "@/components/app/pin-pad";
+import { PageHeader } from "@/components/app/page-header";
 import { Sheet } from "@/components/app/sheet";
 import { DetailList } from "@/components/bills/detail-list";
 import { PurchaseHelpCard } from "@/components/bills/help-card";
@@ -36,7 +36,7 @@ import {
   useLazyGetCardSensitiveQuery,
   useSetCardFrozenMutation,
 } from "@/store/api/servicesApi";
-import { useGetWalletOverviewQuery, useGetWalletQuery, walletApi } from "@/store/api/walletApi";
+import { useGetWalletQuery, walletApi } from "@/store/api/walletApi";
 import type {
   CardSensitiveDetails,
   VirtualCardActivityStatus,
@@ -113,7 +113,6 @@ export function VirtualCards() {
   const dispatch = useAppDispatch();
   const { data: cardsRes } = useGetCardsQuery();
   const { data: walletRes } = useGetWalletQuery();
-  const { data: overviewRes } = useGetWalletOverviewQuery({ range: 7 });
   const [fundVirtualCard, { isLoading: isFunding }] = useFundVirtualCardMutation();
   const [setCardFrozen, { isLoading: isFreezing }] = useSetCardFrozenMutation();
   const [triggerSensitive, { isFetching: isRevealing }] = useLazyGetCardSensitiveQuery();
@@ -153,10 +152,6 @@ export function VirtualCards() {
     ? Number(walletRes.data.availableBalance)
     : 204678.33;
   const walletLabel = formatNaira(walletRes?.data.availableBalance ?? "204678.33");
-  const bonusLabel = formatNaira(walletRes?.data.bonusBalance ?? "1250.00");
-  const deposits7d = formatNaira(overviewRes?.data.deposits ?? "175000.00", { decimals: 0 });
-  const changeRaw = overviewRes?.data.depositsChangePercent ?? "20%";
-  const changeValue = Number.parseFloat(changeRaw.replace(/[^0-9.-]/g, "")) || 20;
 
   const parsedAmount = Number(fundAmountInput);
   const amountValid = Number.isFinite(parsedAmount) && parsedAmount > 0;
@@ -443,7 +438,16 @@ export function VirtualCards() {
 
   return (
     <div>
-      <h1 className="sr-only">Virtual Cards</h1>
+      <PageHeader
+        className="mb-4"
+        title="Virtual Cards"
+        description="Create and fund virtual cards for online spending."
+        trailing={
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">
+            <ShieldCheck className="size-3.5" aria-hidden="true" /> Tier 2
+          </span>
+        }
+      />
 
       {feedback && (
         <p
@@ -459,28 +463,13 @@ export function VirtualCards() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)] xl:gap-6">
-        <div className="flex min-w-0 flex-col gap-4">
-          <section aria-labelledby="cards-title" className={cn(cardSurface, "p-4 sm:p-5")}>
+      <div className="flex flex-col gap-4">
+        <section aria-label="Virtual cards" className={cn(cardSurface, "p-4 sm:p-5")}>
             <div className="border-b border-navy/10 pb-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 id="cards-title" className="text-base font-bold text-navy sm:text-lg">
-                    Your virtual cards
-                  </h2>
-                  <p className="mt-1 text-sm leading-6 text-navy/70">
-                    Fund from your NGN wallet. Spend in USD or NGN.
-                  </p>
-                </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand">
-                  <ShieldCheck className="size-3.5" aria-hidden="true" /> Tier 2
-                </span>
-              </div>
-
               <div
                 role="tablist"
                 aria-label="Choose a virtual card"
-                className="mt-3.5 flex gap-1.5 rounded-xl border border-navy/10 bg-surface p-1"
+                className="flex gap-1.5 rounded-xl border border-navy/10 bg-surface p-1"
               >
                 {cards.map((card) => {
                   const active = card.id === selectedCard.id;
@@ -788,81 +777,9 @@ export function VirtualCards() {
             {selectedCard.ledger.length === 0 && (
               <p className="mt-3 text-sm leading-6 text-navy/70">No card activity yet.</p>
             )}
-          </section>
-        </div>
+        </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <section
-            aria-label="NGN Wallet summary"
-            className={cn(cardSurface, "relative overflow-hidden bg-surface px-5 pb-[66px] pt-4")}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <h2 className="text-sm font-bold text-navy">NGN Wallet</h2>
-                <span className="size-4 rounded-full bg-brand/15" aria-hidden="true" />
-              </div>
-              <Link
-                href="/wallet"
-                className="inline-flex min-h-11 items-center gap-0.5 rounded-full bg-white px-2.5 text-xs font-semibold text-brand shadow-[0_1px_2px_rgba(6,6,74,0.08)] transition-colors hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                Fund <ChevronRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="mt-2.5 flex items-start justify-between gap-2.5">
-              <Link
-                href="/wallet"
-                aria-label={`View NGN wallet, available balance ${walletLabel}`}
-                className="inline-flex min-h-11 items-center font-amount text-2xl font-bold leading-tight tabular-nums text-navy hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                {walletLabel}
-              </Link>
-              <div className="text-right text-xs leading-5 text-navy/70">
-                <Change
-                  value={changeValue}
-                  className="justify-end text-xs font-bold leading-[18px] text-success-strong"
-                />
-                <span>vs. last week</span>
-              </div>
-            </div>
-
-            <dl className="relative z-10 mt-3.5 grid grid-cols-3 border-t border-navy/10 pt-3">
-              <div className="min-w-0 pr-2">
-                <dt className="truncate text-[11px] font-semibold leading-4 text-navy/70">
-                  Bonus Balance
-                </dt>
-                <dd className="mt-0.5 truncate font-amount text-xs font-bold tabular-nums text-brand sm:text-sm">
-                  {bonusLabel}
-                </dd>
-              </div>
-              <div className="min-w-0 border-l border-navy/10 px-2.5">
-                <dt className="truncate text-[11px] font-semibold leading-4 text-navy/70">
-                  7d Deposits
-                </dt>
-                <dd className="mt-0.5 truncate font-amount text-xs font-bold tabular-nums text-navy sm:text-sm">
-                  {deposits7d}
-                </dd>
-              </div>
-              <div className="min-w-0 border-l border-navy/10 pl-2.5">
-                <dt className="truncate text-[11px] font-semibold leading-4 text-navy/70">
-                  7d Card spend
-                </dt>
-                <dd className="mt-0.5 truncate font-amount text-xs font-bold tabular-nums text-navy sm:text-sm">
-                  {formatCardMoney("126.40", "USD")}
-                </dd>
-              </div>
-            </dl>
-
-            <Image
-              src="/images/crypto/portfolio-wave.svg"
-              alt=""
-              width={808}
-              height={76}
-              className="pointer-events-none absolute bottom-0 left-[-45%] h-16 w-[190%] max-w-none opacity-90"
-            />
-          </section>
-
-          <section aria-labelledby="rules-title" className={cn(cardSurface, "p-4")}>
+        <section aria-labelledby="rules-title" className={cn(cardSurface, "p-4")}>
             <div className="flex items-center justify-between gap-2">
               <h2 id="rules-title" className="text-sm font-bold text-navy">
                 Card rules
@@ -886,15 +803,14 @@ export function VirtualCards() {
             </ul>
           </section>
 
-          <PurchaseHelpCard
-            subtitle="Support is available 24/7."
-            items={[
-              { icon: CreditCard, label: "USD and NGN cards" },
-              { icon: ShieldCheck, label: "3DS codes appear when needed" },
-              { icon: LockKeyhole, label: "Encrypted wallet funding" },
-            ]}
-          />
-        </div>
+        <PurchaseHelpCard
+          subtitle="Support is available 24/7."
+          items={[
+            { icon: CreditCard, label: "USD and NGN cards" },
+            { icon: ShieldCheck, label: "3DS codes appear when needed" },
+            { icon: LockKeyhole, label: "Encrypted wallet funding" },
+          ]}
+        />
       </div>
 
       <Sheet

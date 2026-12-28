@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeftRight,
   ArrowRight,
   Check,
-  ChevronRight,
   Clock,
   CreditCard,
   Download,
@@ -21,6 +19,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { PinPad } from "@/components/app/pin-pad";
+import { PageHeader } from "@/components/app/page-header";
 import { Sheet } from "@/components/app/sheet";
 import { DetailList } from "@/components/bills/detail-list";
 import { PurchaseHelpCard } from "@/components/bills/help-card";
@@ -87,7 +86,6 @@ type Feedback = { tone: "success" | "error"; message: string };
 
 const FLOW_STEPS = ["Search", "Fare", "Passenger", "Payment"] as const;
 
-const round2 = (value: number) => Math.round(value * 100) / 100;
 
 const getNow = () => Date.now();
 const INITIAL_DATES = defaultFlightDates();
@@ -146,7 +144,6 @@ export function FlightBooking() {
   const [pinError, setPinError] = useState("");
 
   const [booking, setBooking] = useState<FlightBookingReceipt | null>(null);
-  const [flightSpend, setFlightSpend] = useState(0);
   const [ticketFeedback, setTicketFeedback] = useState("");
   const [modificationStatus, setModificationStatus] = useState("");
   const [modificationError, setModificationError] = useState("");
@@ -166,8 +163,6 @@ export function FlightBooking() {
   const walletBalance = walletRes?.data.availableBalance ?? "204678.33";
   const walletNumber = Number(walletBalance);
   const walletLabel = formatNaira(walletBalance);
-  const bonusLabel = formatNaira(walletRes?.data.bonusBalance ?? "1250.00");
-  const flightSpendLabel = formatNaira(flightSpend.toFixed(2));
   const totalFareNumber = Number(activeFare?.totalNgn ?? 0);
   const insufficient = Boolean(activeFare) && totalFareNumber > walletNumber + 0.005;
   const shortfall = Math.max(0, totalFareNumber - walletNumber);
@@ -543,7 +538,6 @@ export function FlightBooking() {
           draft.data.availableBalance = receipt.balanceAfterNgn;
         }),
       );
-      setFlightSpend((previous) => round2(previous + Number(receipt.totalNgn)));
       setBooking(receipt);
       setPin("");
       setPinError("");
@@ -646,7 +640,16 @@ export function FlightBooking() {
 
   return (
     <div>
-      <h1 className="sr-only">Flights</h1>
+      <PageHeader
+        className="mb-4"
+        title="Flights"
+        description="Book domestic and international flights from your NGN wallet."
+        trailing={
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand/[0.08] px-2.5 py-1 text-xs font-semibold text-brand">
+            <ShieldCheck className="size-3.5" aria-hidden="true" /> Sample fares
+          </span>
+        }
+      />
 
       {feedback && (
         <p
@@ -662,32 +665,15 @@ export function FlightBooking() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)] xl:gap-6">
-        <div className="min-w-0">
-          <section
-            ref={panelRef}
-            aria-labelledby="flight-title"
-            className={cn(cardSurface, "scroll-mt-24 p-4 sm:p-5")}
-          >
-            <div className="border-b border-navy/10 pb-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 id="flight-title" className="text-base font-bold text-navy sm:text-lg">
-                    Book a flight
-                  </h2>
-                  <p className="mt-1 text-sm leading-6 text-navy/70">
-                    Search fares, lock the live price, then add passenger details.
-                  </p>
-                </div>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand/[0.08] px-2.5 py-1 text-xs font-semibold text-brand">
-                  <ShieldCheck className="size-3.5" aria-hidden="true" /> Sample fares
-                </span>
-              </div>
-            </div>
-
+      <div className="flex flex-col gap-4">
+        <section
+          ref={panelRef}
+          aria-label="Flight booking"
+          className={cn(cardSurface, "scroll-mt-24 p-4 sm:p-5")}
+        >
             <ol
               aria-label="Booking progress"
-              className="my-3.5 grid grid-cols-4 gap-1"
+              className="mb-3.5 grid grid-cols-4 gap-1"
             >
               {FLOW_STEPS.map((label, index) => {
                 const active = index === flowStep;
@@ -1499,68 +1485,9 @@ export function FlightBooking() {
                 </button>
               </div>
             )}
-          </section>
-        </div>
+        </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <section
-            aria-labelledby="flight-wallet-title"
-            className={cn(cardSurface, "relative overflow-hidden bg-surface px-5 pb-[66px] pt-4")}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <h2 id="flight-wallet-title" className="text-sm font-bold text-navy">
-                  NGN Wallet
-                </h2>
-                <span className="size-4 rounded-full bg-brand/15" aria-hidden="true" />
-              </div>
-              <Link
-                href="/wallet"
-                className="inline-flex min-h-11 items-center gap-0.5 rounded-full bg-white px-2.5 text-xs font-semibold text-brand shadow-[0_1px_2px_rgba(6,6,74,0.08)] transition-colors hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                Fund <ChevronRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="mt-1.5">
-              <Link
-                href="/wallet"
-                aria-label={`View NGN wallet, available balance ${walletLabel}`}
-                className="inline-flex min-h-11 items-center font-amount text-2xl font-bold leading-tight tabular-nums text-navy hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                {walletLabel}
-              </Link>
-            </div>
-
-            <dl className="relative z-10 grid grid-cols-2 border-t border-navy/10 pt-3">
-              <div className="min-w-0 pr-2.5">
-                <dt className="text-[11px] font-semibold leading-4 text-navy/70">
-                  7d flight spend
-                </dt>
-                <dd className="mt-0.5 truncate font-amount text-xs font-bold tabular-nums text-navy sm:text-sm">
-                  {flightSpendLabel}
-                </dd>
-              </div>
-              <div className="min-w-0 border-l border-navy/10 pl-3">
-                <dt className="text-[11px] font-semibold leading-4 text-navy/70">
-                  Bonus Balance
-                </dt>
-                <dd className="mt-0.5 truncate font-amount text-xs font-bold tabular-nums text-brand sm:text-sm">
-                  {bonusLabel}
-                </dd>
-              </div>
-            </dl>
-
-            <Image
-              src="/images/crypto/portfolio-wave.svg"
-              alt=""
-              width={808}
-              height={76}
-              className="pointer-events-none absolute bottom-0 left-[-45%] h-16 w-[190%] max-w-none opacity-90"
-            />
-          </section>
-
-          <section aria-labelledby="flight-rules-title" className={cn(cardSurface, "p-4")}>
+        <section aria-labelledby="flight-rules-title" className={cn(cardSurface, "p-4")}>
             <div className="flex items-center justify-between gap-2">
               <h2 id="flight-rules-title" className="text-sm font-bold text-navy">
                 Fare rules
@@ -1609,15 +1536,14 @@ export function FlightBooking() {
             </div>
           </section>
 
-          <PurchaseHelpCard
-            subtitle="Support is available 24/7."
-            items={[
-              { icon: Plane, label: "Domestic and international routes" },
-              { icon: FileText, label: "E-ticket downloads as PDF" },
-              { icon: LockKeyhole, label: "Confirmed with your transaction PIN" },
-            ]}
-          />
-        </div>
+        <PurchaseHelpCard
+          subtitle="Support is available 24/7."
+          items={[
+            { icon: Plane, label: "Domestic and international routes" },
+            { icon: FileText, label: "E-ticket downloads as PDF" },
+            { icon: LockKeyhole, label: "Confirmed with your transaction PIN" },
+          ]}
+        />
       </div>
 
       <Sheet

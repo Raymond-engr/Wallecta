@@ -12,7 +12,9 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
+import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
+import { PageHeader } from "@/components/app/page-header";
 import { Sheet } from "@/components/app/sheet";
 import { normaliseApiError } from "@/lib/api-error";
 import { utilityReceiptToHistoryRecord } from "@/lib/bill-records";
@@ -34,7 +36,6 @@ import { BillHistoryCard } from "./history-card";
 import { DetailList } from "./detail-list";
 import { PurchaseHelpCard } from "./help-card";
 import { ReceiptSheet } from "./receipt-sheet";
-import { PurchaseWalletCard } from "./wallet-card";
 
 const MIN_AMOUNT = 100;
 const MAX_AMOUNT = 500000;
@@ -422,27 +423,17 @@ export function BettingPurchase({
 
   return (
     <div>
-      <header className="mb-4">
-        <h1 className="text-xl font-bold leading-tight tracking-[-0.02em] text-navy sm:text-2xl">
-          Betting
-        </h1>
-        <p className="mt-1 text-sm text-navy/70">
-          Send funds to your betting account from your NGN wallet.
-        </p>
-      </header>
+      <div className="mb-4 flex items-center gap-3">
+        <BackButton href="/bills" ariaLabel="Back to bills" />
+        <PageHeader
+          className="min-w-0 flex-1"
+          title="Betting"
+          description="Send funds to your betting account from your NGN wallet."
+        />
+      </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,657fr)_minmax(0,433fr)] xl:gap-6">
-        <div className="min-w-0">
-          <section id="betting-buy" aria-labelledby="betting-buy-title" className={cn(card, "p-4 sm:p-5")}>
-            <div className="border-b border-navy/10 pb-4">
-              <h2 id="betting-buy-title" className="text-base font-bold text-navy sm:text-lg">
-                Fund your betting account
-              </h2>
-              <p className="mt-1 text-sm text-navy/70">
-                Pick a platform, verify your account, enter an amount.
-              </p>
-            </div>
-
+      <div className="flex flex-col gap-4">
+        <section id="betting-buy" aria-label="Fund betting account" className={cn(card, "p-4 sm:p-5")}>
             {retryNotice && (
               <p
                 role="status"
@@ -452,7 +443,7 @@ export function BettingPurchase({
               </p>
             )}
 
-            <div className="pt-4">
+            <div>
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-sm font-semibold text-navy">
                   <span className="grid size-5 place-items-center rounded-full bg-brand/10 font-amount text-[11px] font-bold text-brand">
@@ -868,28 +859,24 @@ export function BettingPurchase({
               <ShieldCheck className="size-3.5 text-success-strong" aria-hidden="true" />
               Confirmed with your 6-digit transaction PIN.
             </p>
-          </section>
-        </div>
+        </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <PurchaseWalletCard bonusNote="kept separate and not used for betting top-ups." />
-          <BillHistoryCard
-            title="Recent fundings"
-            service="betting"
-            limit={3}
-            onRetry={(record) => requestRecord(record, "retry")}
-            onRepeat={(record) => requestRecord(record, "repeat")}
-          />
-          <PurchaseHelpCard
-            subtitle="We're online 24/7 for delayed or failed wallet credits."
-            items={[
-              { icon: Zap, label: "Betting account credited after payment" },
-              { icon: ShieldCheck, label: "Account name confirmed before funding" },
-              { icon: LockKeyhole, label: "Encrypted NGN wallet payment" },
-              { icon: ShieldAlert, label: "18+ · Play responsibly. Licensed operators only." },
-            ]}
-          />
-        </div>
+        <BillHistoryCard
+          title="Recent fundings"
+          service="betting"
+          limit={3}
+          onRetry={(record) => requestRecord(record, "retry")}
+          onRepeat={(record) => requestRecord(record, "repeat")}
+        />
+        <PurchaseHelpCard
+          subtitle="We're online 24/7 for delayed or failed wallet credits."
+          items={[
+            { icon: Zap, label: "Betting account credited after payment" },
+            { icon: ShieldCheck, label: "Account name confirmed before funding" },
+            { icon: LockKeyhole, label: "Encrypted NGN wallet payment" },
+            { icon: ShieldAlert, label: "18+ · Play responsibly. Licensed operators only." },
+          ]}
+        />
       </div>
 
       <Sheet
