@@ -3,16 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   Check,
   CircleHelp,
   Loader2,
-  LockKeyhole,
   ShieldCheck,
 } from "lucide-react";
 import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
 import { PageHeader } from "@/components/app/page-header";
+import { PurchaseCta } from "@/components/app/purchase-cta";
 import { Sheet } from "@/components/app/sheet";
 import { normaliseApiError } from "@/lib/api-error";
 import {
@@ -1040,7 +1039,7 @@ export function ElectricityPurchase({
               {amountValid ? `Total to pay ${formatNaira(totalMoney)}` : ""}
             </p>
 
-            <div className="sticky bottom-[70px] z-20 -mx-4 mt-4 border-t border-navy/10 bg-canvas/95 px-4 py-3 backdrop-blur sm:-mx-5 sm:px-5 lg:bottom-0">
+            <div className="mt-4 border-t border-navy/10 pt-4">
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 text-xs text-navy/70">
                 <p className="min-w-0 break-words">
                   {disco.name} {typeDef.label} ·{" "}
@@ -1069,40 +1068,27 @@ export function ElectricityPurchase({
                   </span>
                 </p>
               </div>
-              <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-xs text-navy/70">Total to pay</p>
-                  <p className="font-amount text-xl font-bold tabular-nums text-navy">{totalLabel}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={openReview}
-                  disabled={!canContinue}
-                  aria-describedby={!canContinue ? "electricity-continue-hint" : undefined}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-sm font-bold text-white shadow-[0_8px_20px_rgba(47,47,228,0.24)] transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[240px]"
-                >
-                  <LockKeyhole className="size-4" aria-hidden="true" />
-                  Pay bill
-                  {amountValid && (
-                    <span className="border-l border-white/30 pl-2.5 font-amount tabular-nums">
-                      {formatNaira(totalMoney)}
-                    </span>
-                  )}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </button>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <p className="text-xs font-medium text-navy/70">Total to pay</p>
+                <p className="font-amount text-xl font-bold tabular-nums text-navy">{totalLabel}</p>
               </div>
-              {!canContinue && (
-                <p id="electricity-continue-hint" className="mt-1 text-xs text-navy/70">
-                  {!isVerified
-                    ? `Verify your ${typeDef.meterLabel.toLowerCase()} to continue.`
-                    : amountDigits === ""
-                      ? "Enter an amount to continue."
-                      : "Enter a valid amount to continue."}
-                </p>
-              )}
-              <p className="mt-2 text-center text-xs text-navy/70">
-                Secured with your 6-digit PIN · {typeDef.amountHint}
-              </p>
+              <PurchaseCta
+                className="mt-3"
+                label="Pay bill"
+                amount={amountValid ? formatNaira(totalMoney) : null}
+                onClick={openReview}
+                disabled={!canContinue}
+                hintId="electricity-continue-hint"
+                hint={
+                  !canContinue
+                    ? !isVerified
+                      ? `Verify your ${typeDef.meterLabel.toLowerCase()} to continue.`
+                      : amountDigits === ""
+                        ? "Enter an amount to continue."
+                        : "Enter a valid amount to continue."
+                    : undefined
+                }
+              />
             </div>
         </section>
 

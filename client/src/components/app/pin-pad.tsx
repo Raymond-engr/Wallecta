@@ -62,7 +62,8 @@ export function PinPad({
   return (
     <div>
       <div
-        className="relative flex items-center justify-between gap-2"
+        className="relative grid gap-3"
+        style={{ gridTemplateColumns: `repeat(${pinLength}, minmax(0, 1fr))` }}
         onClick={() => {
           if (!inputDisabled) inputRef.current?.focus({ preventScroll: true });
         }}
@@ -75,7 +76,7 @@ export function PinPad({
               key={index}
               aria-hidden="true"
               className={cn(
-                "grid h-12 flex-1 max-w-[52px] place-items-center rounded-xl border bg-surface transition-colors",
+                "grid h-12 w-full place-items-center rounded-xl border bg-surface transition-colors",
                 filled ? "border-brand/60" : "border-navy/45",
                 active && "border-brand ring-2 ring-brand/20",
               )}

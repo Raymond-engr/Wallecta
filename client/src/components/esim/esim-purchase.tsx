@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { PinPad } from "@/components/app/pin-pad";
 import { PageHeader } from "@/components/app/page-header";
+import { PurchaseCta } from "@/components/app/purchase-cta";
 import { Sheet } from "@/components/app/sheet";
 import { DetailList } from "@/components/bills/detail-list";
 import { PurchaseHelpCard } from "@/components/bills/help-card";
@@ -812,7 +813,7 @@ export function EsimPurchase({ initialDestination, initialPlan, initialEmail }: 
               {formatEsimPrice(selectedPlan.priceNgn)}
             </p>
 
-            <div className="sticky bottom-[70px] z-20 -mx-4 mt-4 border-t border-navy/10 bg-canvas/95 px-4 py-3 backdrop-blur sm:-mx-5 sm:px-5 lg:bottom-0">
+            <div className="mt-4 border-t border-navy/10 pt-4">
               <p className="min-w-0 break-words text-xs leading-5 text-navy/70">
                 {selectedDestination.name} · <span className="font-semibold text-navy">{selectedPlan.dataLabel}</span>{" "}
                 · {selectedPlan.validityDays} days
@@ -828,37 +829,22 @@ export function EsimPurchase({ initialDestination, initialPlan, initialEmail }: 
                   {insufficient ? `${formatNaira(shortfall.toFixed(2))} short` : formatNaira(balanceAfter.toFixed(2))}
                 </span>
               </p>
-              <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-xs text-navy/70">Total to pay</p>
-                  <p className="font-amount text-xl font-bold tabular-nums text-navy">
-                    {formatEsimPrice(selectedPlan.priceNgn)}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  id="continueBtn"
-                  onClick={openReview}
-                  disabled={!canContinue}
-                  aria-describedby={!canContinue ? "esim-continue-hint" : undefined}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-sm font-bold text-white shadow-[0_8px_20px_rgba(47,47,228,0.24)] transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[240px]"
-                >
-                  <LockKeyhole className="size-4" aria-hidden="true" />
-                  Buy eSIM
-                  <span className="border-l border-white/30 pl-2.5 font-amount tabular-nums">
-                    {formatEsimPrice(selectedPlan.priceNgn)}
-                  </span>
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </button>
-              </div>
-              {!canContinue && (
-                <p id="esim-continue-hint" className="mt-1 text-xs leading-5 text-navy/70">
-                  {continueHint}
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <p className="text-xs font-medium text-navy/70">Total to pay</p>
+                <p className="font-amount text-xl font-bold tabular-nums text-navy">
+                  {formatEsimPrice(selectedPlan.priceNgn)}
                 </p>
-              )}
-              <p className="mt-2 text-center text-xs leading-5 text-navy/70">
-                Secured with your 4-digit PIN · QR code appears right after payment
-              </p>
+              </div>
+              <PurchaseCta
+                className="mt-3"
+                id="continueBtn"
+                label="Buy eSIM"
+                amount={formatEsimPrice(selectedPlan.priceNgn)}
+                onClick={openReview}
+                disabled={!canContinue}
+                hintId="esim-continue-hint"
+                hint={!canContinue ? continueHint : undefined}
+              />
             </div>
         </section>
 

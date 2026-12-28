@@ -99,38 +99,47 @@ export function BillHistoryCard({
             const Icon = ICONS[record.service];
             const canRetry = record.status === "FAILED" || record.status === "REFUNDED";
             const retryTarget = record.retryHref;
+            const showRetry = canRetry && Boolean(onRetry || retryTarget);
+            const showRepeat = !showRetry && Boolean(onRepeat && record.status === "SUCCESS");
             const statusLabel = mapApiStatus(record.status);
+            const receiptLabel =
+              record.token || (record.pins && record.pins.length > 0) ? "View receipt" : "Receipt";
             return (
-              <li key={record.id} className="flex items-start justify-between gap-3 py-3 last:pb-0">
-                <div className="flex min-w-0 items-start gap-2.5">
-                  <span
-                    className={cn("mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl", ICON_STYLES[record.service])}
-                    aria-hidden="true"
-                  >
-                    <Icon className="size-4" strokeWidth={1.8} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="break-words text-sm font-bold leading-snug text-navy">{record.title}</p>
-                    <p className="mt-0.5 break-words font-amount text-xs text-navy/70">{record.subtitle}</p>
-                    {record.refundReason && (
-                      <p className="mt-1 break-words text-xs font-medium text-danger-strong">{record.refundReason}</p>
-                    )}
+              <li key={record.id} className="py-3 last:pb-0">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-2.5">
+                    <span
+                      className={cn("mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl", ICON_STYLES[record.service])}
+                      aria-hidden="true"
+                    >
+                      <Icon className="size-4" strokeWidth={1.8} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-bold leading-snug text-navy">{record.title}</p>
+                      <p className="mt-0.5 break-words font-amount text-xs text-navy/70">{record.subtitle}</p>
+                      {record.refundReason && (
+                        <p className="mt-1 break-words text-xs font-medium text-danger-strong">{record.refundReason}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+                    <p className="font-amount text-sm font-bold tabular-nums text-navy">
+                      {formatNaira(record.amountNgn)}
+                    </p>
+                    <StatusBadge status={statusLabel} />
                   </div>
                 </div>
 
-                <div className="flex shrink-0 flex-col items-end gap-1 text-right">
-                  <p className="font-amount text-sm font-bold tabular-nums text-navy">
-                    {formatNaira(record.amountNgn)}
-                  </p>
-                  <StatusBadge status={statusLabel} />
-                  {canRetry && (onRetry || retryTarget) ? (
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  {showRetry ? (
                     onRetry ? (
                       <button
                         type="button"
                         onClick={() => onRetry(record)}
                         aria-label={`Retry ${record.title}`}
                         aria-haspopup="dialog"
-                        className="inline-flex min-h-11 items-center px-2 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                        className="-mr-2 ml-auto inline-flex min-h-11 items-center px-2 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                       >
                         Retry
                       </button>
@@ -138,32 +147,32 @@ export function BillHistoryCard({
                       <Link
                         href={retryTarget ?? "#"}
                         aria-label={`Retry ${record.title}`}
-                        className="inline-flex min-h-11 items-center px-2 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                        className="-mr-2 ml-auto inline-flex min-h-11 items-center px-2 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                       >
                         Retry
                       </Link>
                     )
                   ) : (
                     <>
-                      {onRepeat && record.status === "SUCCESS" && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveRecord(record)}
+                        aria-label={`View receipt for ${record.title}`}
+                        className="-ml-2 inline-flex min-h-11 items-center px-2 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                      >
+                        {receiptLabel}
+                      </button>
+                      {showRepeat && onRepeat && (
                         <button
                           type="button"
                           onClick={() => onRepeat(record)}
                           aria-label={`${repeatLabel} for ${record.title}`}
                           aria-haspopup="dialog"
-                          className="inline-flex min-h-11 items-center px-2 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                          className="-mr-2 inline-flex min-h-11 items-center px-2 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                         >
                           {repeatLabel}
                         </button>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => setActiveRecord(record)}
-                        aria-label={`View receipt for ${record.title}`}
-                        className="inline-flex min-h-11 items-center px-2 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                      >
-                        {record.token || (record.pins && record.pins.length > 0) ? "View receipt" : "Receipt"}
-                      </button>
                     </>
                   )}
                 </div>

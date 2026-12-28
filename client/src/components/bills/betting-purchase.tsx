@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   Check,
   CircleHelp,
   Loader2,
@@ -15,6 +14,7 @@ import {
 import { BackButton } from "@/components/app/back-button";
 import { PinPad } from "@/components/app/pin-pad";
 import { PageHeader } from "@/components/app/page-header";
+import { PurchaseCta } from "@/components/app/purchase-cta";
 import { Sheet } from "@/components/app/sheet";
 import { normaliseApiError } from "@/lib/api-error";
 import { utilityReceiptToHistoryRecord } from "@/lib/bill-records";
@@ -820,45 +820,34 @@ export function BettingPurchase({
               </div>
             )}
 
-            <button
-              type="button"
+            <PurchaseCta
+              className="mt-4"
+              label={`Send to ${platform.name}`}
+              amount={amountNumber > 0 ? formatNaira(totalMoney) : null}
               onClick={openReview}
               disabled={!canContinue}
-              aria-describedby={!canContinue ? "betting-continue-hint" : undefined}
-              className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-sm font-bold text-white shadow-[0_8px_20px_rgba(47,47,228,0.24)] transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <LockKeyhole className="size-4" aria-hidden="true" />
-              Send to {platform.name}
-              {amountNumber > 0 && (
-                <span className="border-l border-white/30 pl-2.5 font-amount tabular-nums">
-                  {formatNaira(totalMoney)}
-                </span>
-              )}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </button>
-            {!canContinue && (
-              <p id="betting-continue-hint" className="mt-2 text-center text-sm text-navy/70">
-                {verifying
-                  ? "Verifying your account…"
-                  : !isVerified
-                    ? "Verify your account to continue."
-                    : amountDigits === ""
-                      ? "Enter an amount to continue."
-                      : amountError || "Enter an amount between ₦100 and ₦500,000."}
-              </p>
-            )}
+              hintId="betting-continue-hint"
+              hint={
+                !canContinue
+                  ? verifying
+                    ? "Verifying your account…"
+                    : !isVerified
+                      ? "Verify your account to continue."
+                      : amountDigits === ""
+                        ? "Enter an amount to continue."
+                        : amountError || "Enter an amount between ₦100 and ₦500,000."
+                  : undefined
+              }
+              showPinNote={!lockout.isLocked}
+            />
             {lockout.isLocked && (
-              <p role="status" className="mt-2 text-center text-sm font-semibold text-danger-strong">
+              <p role="status" className="mt-2 text-center text-xs font-semibold text-danger-strong">
                 PIN entry is locked for {lockout.remainingLabel}.{" "}
                 <Link href="/settings?section=security" className="underline underline-offset-2">
                   Reset PIN in Settings
                 </Link>
               </p>
             )}
-            <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-xs text-navy/70">
-              <ShieldCheck className="size-3.5 text-success-strong" aria-hidden="true" />
-              Confirmed with your 6-digit transaction PIN.
-            </p>
         </section>
 
         <BillHistoryCard

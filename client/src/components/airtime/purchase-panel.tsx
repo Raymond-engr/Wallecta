@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Delete, LockKeyhole, ShieldCheck, Smartphone, Wifi, X } from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
+import { ShieldCheck, Smartphone, Wifi, X } from "lucide-react";
 import { BackButton } from "@/components/app/back-button";
+import { PinPad } from "@/components/app/pin-pad";
+import { PurchaseCta } from "@/components/app/purchase-cta";
 import { toast } from "sonner";
 import { z } from "zod";
 import { FieldError } from "@/components/ui/field-error";
@@ -103,9 +105,8 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
   });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [sheetStep, setSheetStep] = useState<SheetStep>("closed");
-  const [pinDigits, setPinDigits] = useState<string[]>(["", "", "", ""]);
+  const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState("");
-  const pinRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   const selectedNetwork = networkById[network];
   const planPages = useMemo(
@@ -117,21 +118,6 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
     () => allPlans.find((p) => p.id === plan) ?? planPages[0]?.[0],
     [allPlans, plan, planPages],
   );
-
-  useEffect(() => {
-    if (sheetStep === "closed") return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSheetStep("closed");
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [sheetStep]);
-
-  useEffect(() => {
-    if (sheetStep === "pin" && window.matchMedia("(min-width: 640px)").matches) {
-      setTimeout(() => pinRefs.current[0]?.focus(), 50);
-    }
-  }, [sheetStep]);
 
   function clearError(name: FieldName) {
     setErrors((prev) => (prev[name] ? { ...prev, [name]: undefined } : prev));
@@ -177,54 +163,12 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
     }
 
     setErrors({});
-    setPinDigits(["", "", "", ""]);
+    setPin("");
     setPinError("");
     setSheetStep("review");
   }
 
-  function handlePinChange(index: number, value: string) {
-    const digit = value.replace(/\D/g, "").slice(-1);
-    const next = [...pinDigits];
-    next[index] = digit;
-    setPinDigits(next);
-    if (pinError) setPinError("");
-    if (digit && index < 3) {
-      pinRefs.current[index + 1]?.focus();
-    }
-  }
-
-  function handlePinKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Backspace" && !pinDigits[index] && index > 0) {
-      pinRefs.current[index - 1]?.focus();
-    }
-  }
-
-  function pressNumpad(key: string) {
-    if (pinError) setPinError("");
-    if (key === "clear") {
-      setPinDigits(["", "", "", ""]);
-      return;
-    }
-    if (key === "back") {
-      const lastFilled = [...pinDigits].reverse().findIndex((d) => d !== "");
-      if (lastFilled !== -1) {
-        const idx = 3 - lastFilled;
-        const next = [...pinDigits];
-        next[idx] = "";
-        setPinDigits(next);
-      }
-      return;
-    }
-    const firstEmpty = pinDigits.findIndex((d) => d === "");
-    if (firstEmpty !== -1) {
-      const next = [...pinDigits];
-      next[firstEmpty] = key;
-      setPinDigits(next);
-    }
-  }
-
   async function handleConfirmPay() {
-    const pin = pinDigits.join("");
     if (pin.length < 4) {
       setPinError("Enter your 4-digit transaction PIN");
       return;
@@ -241,12 +185,12 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
           idempotencyKey: idempotencyKey.get(),
         }).unwrap(),
       );
-      setPinDigits(["", "", "", ""]);
+      setPin("");
       setSheetStep("closed");
       idempotencyKey.renew();
       toast.success(res.message);
     } catch (err) {
-      setPinDigits(["", "", "", ""]);
+      setPin("");
       const normalized = normaliseApiError(err);
       if (normalized.code === "DUPLICATE_IDEMPOTENCY") {
         setSheetStep("closed");
@@ -480,13 +424,12 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
             </div>
           )}
 
-          <button
+          <PurchaseCta
+            className="mt-1"
             type="submit"
-            className="mt-1 flex h-12 w-full items-center justify-center rounded-2xl bg-brand text-sm font-bold text-white shadow-[0_8px_20px_rgba(47,47,228,0.24)] transition-colors hover:bg-brand-hover"
-          >
-            {tab === "airtime" ? "Buy Airtime" : "Buy Data"}
-            {displayPrice ? ` (${displayPrice})` : ""}
-          </button>
+            label={tab === "airtime" ? "Buy Airtime" : "Buy Data"}
+            amount={displayPrice || null}
+          />
         </form>
       </section>
 
@@ -579,73 +522,18 @@ export function PurchasePanel({ initialTab, initialNetwork, initialPlan }: Props
                   <strong className="font-amount text-navy">{displayPrice}</strong> for{" "}
                   <strong className="text-navy">{selectedNetwork.name}</strong>.
                 </p>
-
-                {/* Mobile visual PIN slots (driven by custom numpad below) */}
-                <div className="grid grid-cols-4 gap-3 px-4 sm:hidden" aria-label="4-digit PIN display">
-                  {pinDigits.map((digit, idx) => (
-                    <div
-                      key={idx}
-                      className={cn(
-                        "grid h-12 place-items-center rounded-xl border bg-surface font-amount text-xl font-bold text-navy",
-                        digit ? "border-brand bg-brand/8" : "border-navy/20",
-                      )}
-                    >
-                      {digit ? "•" : ""}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Desktop / tablet keyboard PIN inputs */}
-                <div className="hidden grid-cols-4 gap-3 px-4 sm:grid">
-                  {pinDigits.map((digit, idx) => (
-                    <input
-                      key={idx}
-                      ref={(el) => {
-                        pinRefs.current[idx] = el;
-                      }}
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={1}
-                      aria-label={`PIN digit ${idx + 1}`}
-                      value={digit}
-                      onChange={(e) => handlePinChange(idx, e.target.value)}
-                      onKeyDown={(e) => handlePinKeyDown(idx, e)}
-                      className="h-12 w-full rounded-xl border border-navy/20 bg-surface text-center font-amount text-lg font-bold text-navy outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
-                    />
-                  ))}
-                </div>
-
-                {pinError && <p className="text-center text-xs font-medium text-danger-strong">{pinError}</p>}
-
-                {/* Custom Mobile Numpad */}
-                <div className="grid grid-cols-3 gap-2 sm:hidden" role="group" aria-label="PIN keypad">
-                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "back"].map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => pressNumpad(key)}
-                      aria-label={key === "back" ? "Backspace" : key === "clear" ? "Clear PIN" : `Digit ${key}`}
-                      className={cn(
-                        "grid h-12 place-items-center rounded-xl font-amount text-base font-bold transition-colors active:scale-95",
-                        key === "clear" || key === "back"
-                          ? "bg-canvas text-xs font-semibold text-navy/75 hover:bg-surface"
-                          : "border border-navy/10 bg-surface text-navy hover:bg-brand/10",
-                      )}
-                    >
-                      {key === "back" ? <Delete className="size-5" aria-hidden /> : key === "clear" ? "Clear" : key}
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  disabled={isPaying}
-                  onClick={handleConfirmPay}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand text-sm font-bold text-white shadow-[0_8px_20px_rgba(47,47,228,0.24)] transition-colors hover:bg-brand-hover disabled:opacity-60"
-                >
-                  <LockKeyhole className="size-4" aria-hidden />
-                  {isPaying ? "Processing..." : `Confirm & Pay ${displayPrice}`}
-                </button>
+                <PinPad
+                  value={pin}
+                  onChange={(next) => {
+                    setPin(next);
+                    if (pinError) setPinError("");
+                  }}
+                  onSubmit={() => void handleConfirmPay()}
+                  isSubmitting={isPaying}
+                  error={pinError}
+                  submitLabel="Confirm & pay"
+                  submitAmount={displayPrice}
+                />
               </div>
             )}
           </section>
